@@ -173,3 +173,27 @@ test('host 入口：干净工作区执行 save 时返回白话 nothing-to-commit
   assert.match(second.result.raw, /nothing to commit/i)
   H.cleanup(root)
 })
+
+test('host 入口：nlIntent 支持「存个档」，复合需求返回 needsAI 并可通过 diagnose(nl) 转交 AI', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'app.js', 'console.log(1)\n')
+  const { call } = await mountRepo(root)
+
+  const simple = await call({ action: 'nlIntent', text: '存个档叫完成初版' })
+  assert.equal(simple.ok, true)
+  assert.equal(simple.classified.action, 'save')
+  assert.equal(simple.plan.ok, true)
+  assert.match(simple.plan.scripts.join('\n'), /完成初版/)
+
+  const complex = await call({ action: 'nlIntent', text: '存个档，并排除一些不需要的内容' })
+  assert.equal(complex.ok, true)
+  assert.equal(complex.classified, null)
+  assert.equal(complex.needsAI, true)
+  assert.equal(complex.complex, true)
+
+  const handoff = await call({ action: 'diagnose', kind: 'nl', text: '存个档，并排除一些不需要的内容' })
+  assert.equal(handoff.ok, true)
+  assert.match(handoff.prompt, /存个档，并排除一些不需要的内容/)
+  assert.match(handoff.prompt, /app\.js/)
+  H.cleanup(root)
+})

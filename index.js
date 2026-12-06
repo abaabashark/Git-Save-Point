@@ -614,20 +614,38 @@ export function apply(ctx, config = {}) {
         return { ok: result.ok !== false, cwd, ...result }
       }
       case 'diagnose': {
-        const kind = body.kind === 'conflict' ? 'conflict' : 'error'
-        const prompt = kind === 'conflict'
-          ? GCONFLICT.buildDiagnosisPrompt({
+        const kind = body.kind === 'conflict' ? 'conflict' : body.kind === 'nl' ? 'nl' : 'error'
+        let prompt = ''
+        if (kind === 'conflict') {
+          prompt = GCONFLICT.buildDiagnosisPrompt({
             path: String(body.path || ''),
             count: Number(body.count || 0),
             text: String(body.text || ''),
           })
-          : [
+        } else if (kind === 'nl') {
+          const snap = await service.snapshot()
+          const changed = ((snap && snap.entries) || []).filter(e => e && !e.ignored).slice(0, 30)
+          const fileLines = changed.length
+            ? changed.map(e => `- [${e.state}] ${e.path}`).join('\n')
+            : '（当前没有未提交变更）'
+          prompt = [
+            '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
+            `用户指令：${String(body.text || '').trim()}`,
+            `当前代码仓：${cwd}`,
+            snap && snap.branch ? `当前分支：${snap.branch}` : '',
+            `当前待处理文件（共 ${((snap && snap.summary && snap.summary.changed) || 0)} 项，最多列出前 30 项）：`,
+            fileLines,
+            '请结合仓库现状帮我完成（如需排除临时/无关文件，请先合理更新 .gitignore 或按需暂存再存档）；涉及删除文件、重置历史或强推等高风险操作前请先向我确认。',
+          ].filter(Boolean).join('\n')
+        } else {
+          prompt = [
             '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
             body.raw ? `原始报错：${String(body.raw).slice(0, 2000)}` : '',
             body.plain ? `白话解释：${String(body.plain)}` : '',
             body.action ? `我当时想做的事：${String(body.action)}` : '',
             '请用中文说明：①为什么失败 ②最稳妥的修复步骤 ③以后怎么避免。',
           ].filter(Boolean).join('\n')
+        }
         let injected = false
         let note = ''
         try {
@@ -694,7 +712,10 @@ export function apply(ctx, config = {}) {
       case 'nlIntent': {
         const text = String(body.text ?? '')
         const classified = GINTENT.classifyIntent(text)
-        if (!classified) return { ok: true, cwd, classified: null }
+        if (!classified) return { ok: true, cwd, classified: null, needsAI: true, complex: false, text }
+        if (classified.action === 'delegateAI') {
+          return { ok: true, cwd, classified: null, needsAI: true, complex: true, text }
+        }
         const snapshot = await service.snapshot()
         const input = { ...body.input, ...classified.params }
         const plan = GINTENT.buildPlan(classified.action, input, snapshot)

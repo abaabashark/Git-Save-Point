@@ -61,7 +61,7 @@ function findAll(node, pred, out = []) {
 
 test('阶段 3 的冲突/诊断/设置/指令栏文案中英齐全', () => {
   const need = [
-    'nl.placeholder', 'nl.preview', 'nl.run', 'nl.cancel', 'nl.unknown', 'nl.title',
+    'nl.placeholder', 'nl.preview', 'nl.run', 'nl.cancel', 'nl.unknown', 'nl.complex', 'nl.askAi', 'nl.title',
     'conflict.resolveTitle', 'conflict.block', 'conflict.oursLabel', 'conflict.theirsLabel',
     'conflict.keepOurs', 'conflict.keepTheirs', 'conflict.keepBoth',
     'conflict.keepAllOurs', 'conflict.keepAllTheirs', 'conflict.aiDoctor', 'conflict.noBlocks',

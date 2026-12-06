@@ -32,6 +32,32 @@ describe('intent · classifyIntent', { skip: !hasGit }, () => {
     const r = I.classifyIntent('创建实验分支 try-new-idea')
     assert.strictEqual(r.action, 'branch')
     assert.strictEqual(r.params.branchName, 'try-new-idea')
+    const r2 = I.classifyIntent('开个实验分支叫 test-ui')
+    assert.strictEqual(r2.action, 'branch')
+    assert.strictEqual(r2.params.branchName, 'test-ui')
+    const r3 = I.classifyIntent('new branch called try-ui')
+    assert.strictEqual(r3.action, 'branch')
+    assert.strictEqual(r3.params.branchName, 'try-ui')
+  })
+
+  it('覆盖界面示例口语（含「存个档」与英文示例）及存档说明提取', () => {
+    assert.strictEqual(I.classifyIntent('存个档').action, 'save')
+    assert.strictEqual(I.classifyIntent('存一下').action, 'save')
+    assert.strictEqual(I.classifyIntent('save my work').action, 'save')
+    assert.strictEqual(I.classifyIntent('undo my last change').action, 'revert')
+    const named = I.classifyIntent('存个档叫修复按钮')
+    assert.strictEqual(named.action, 'save')
+    assert.strictEqual(named.params.message, '修复按钮')
+  })
+
+  it('含筛选/排除等复合需求时路由给 AI 助手，而不是盲目忽略后半句', () => {
+    const r1 = I.classifyIntent('存个档，并排除一些不需要的内容')
+    assert.strictEqual(r1.action, 'delegateAI')
+    assert.strictEqual(r1.complex, true)
+    const r2 = I.classifyIntent('帮我把临时目录加进 .gitignore 再提交')
+    assert.strictEqual(r2.action, 'delegateAI')
+    const r3 = I.classifyIntent('save my work but exclude temp files')
+    assert.strictEqual(r3.action, 'delegateAI')
   })
 })
 

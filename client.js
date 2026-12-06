@@ -406,7 +406,9 @@ window.__ModuleLoader__.load({
       'nl.example1': '存个档',
       'nl.example2': '开个实验分支叫 try-ui',
       'nl.example3': '撤销刚才的改动',
-      'nl.unknown': '我没听懂这句话，换个说法试试？',
+      'nl.unknown': '这条指令超出了本地单步快捷词范围，可以换个简单说法，或直接交给 AI 助手帮你处理。',
+      'nl.complex': '这句话包含筛选/排除等需要智能判断的步骤，本地快捷指令无法单独完成，建议直接交给 AI 助手处理。',
+      'nl.askAi': '交给 AI 助手帮我做',
       'nl.failed': '指令没能解析，请检查后重试',
       'nl.title': '自然语言指令',
       'nl.danger': '这条指令会改动文件，执行前请看一遍下面的真实命令。',
@@ -446,7 +448,9 @@ window.__ModuleLoader__.load({
       'nl.example1': 'save my work',
       'nl.example2': 'new branch called try-ui',
       'nl.example3': 'undo my last change',
-      'nl.unknown': "I couldn't understand that — try rephrasing",
+      'nl.unknown': "That goes beyond local single-step shortcuts — try rephrasing, or hand it to the AI assistant.",
+      'nl.complex': 'This request needs smart filtering or multi-step judgement beyond a single Git command — hand it to the AI assistant.',
+      'nl.askAi': 'Ask AI assistant to do this',
       'nl.failed': 'Could not parse that instruction',
       'nl.title': 'Plain-language command',
       'nl.danger': 'This will touch files — read the real command below first.',
@@ -3123,8 +3127,16 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         setNlBusy(true)
         const out = await api2('nlIntent', { text })
         setNlBusy(false)
-        if (!out || !out.ok) { setNlPrev({ error: (out && out.error && out.error.message) || fmt(t, 'nl.failed') }); return }
-        if (!out.classified || !out.plan) { setNlPrev({ error: fmt(t, 'nl.unknown') }); return }
+        if (!out || !out.ok) { setNlPrev({ text, error: (out && out.error && out.error.message) || fmt(t, 'nl.failed'), canAskAi: true }); return }
+        if (!out.classified || !out.plan) {
+          setNlPrev({
+            text,
+            error: fmt(t, out.complex ? 'nl.complex' : 'nl.unknown'),
+            complex: !!out.complex,
+            canAskAi: true,
+          })
+          return
+        }
         setNlPrev({
           text,
           actionKey: out.classified.action,
@@ -3148,7 +3160,17 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 
       const nlCard = nlPrev ? h('div', { className: 'gg-nl-prev' },
         nlPrev.error
-          ? h('div', { className: 'gg-err' }, nlPrev.error)
+          ? [
+            h('div', { className: nlPrev.complex ? 'gg-note' : 'gg-err', key: 'e' }, nlPrev.error),
+            nlPrev.canAskAi && nlPrev.text ? h(DiagnoseButton, {
+              key: 'ai', t, api2,
+              label: fmt(t, 'nl.askAi'),
+              className: 'gg-btn gg-go',
+              payload: { kind: 'nl', text: nlPrev.text },
+            }) : null,
+            h('div', { className: 'gg-cbtns', key: 'x' },
+              h('button', { className: 'gg-btn', onClick: () => { setNlPrev(null) } }, fmt(t, 'nl.cancel'))),
+          ]
           : [
             h('div', { className: 'gg-card-title', key: 't' },
               gitMode && nlPrev.plan && nlPrev.plan.titleGit ? nlPrev.plan.titleGit : ((nlPrev.plan && nlPrev.plan.title) || nlPrev.actionKey)),
