@@ -1,0 +1,5 @@
+﻿const fs = require('fs')
+const a = fs.readFileSync('_work/client.part1.js', 'utf8')
+const b = fs.readFileSync('_work/client.part2.js', 'utf8')
+fs.writeFileSync('client.js', a.replace(/\s*$/, '\n') + b, 'utf8')
+console.log('client.js bytes', fs.statSync('client.js').size, 'lines', fs.readFileSync('client.js','utf8').split('\n').length)

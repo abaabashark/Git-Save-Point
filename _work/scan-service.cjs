@@ -1,0 +1,8 @@
+﻿const fs = require('fs')
+const s = fs.readFileSync('lib/service.cjs', 'utf8')
+const lines = s.split('\n')
+console.log('total lines', lines.length)
+lines.forEach((l, i) => { if (/LOG_FORMAT|const .* = '\%|require\(|return \{|^  \}$/.test(l)) console.log((i+1) + ': ' + l.slice(0, 120)) })
+const i = s.lastIndexOf('return {')
+console.log('--- tail ---')
+console.log(s.slice(i, i + 700))

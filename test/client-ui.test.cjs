@@ -1,0 +1,205 @@
+// 客户端面板的"纯逻辑"测试：不需要 React 运行时，直接跑 client.js 导出的
+// __test 工具（字典、双模式回退、新文件视图、冲突行、树统计、店铺隔离）。
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+
+const clientPath = join(__dirname, '..', 'client.js')
+const clientSrc = readFileSync(clientPath, 'utf8')
+
+function loadClient() {
+  let loaded = null
+  const window = { __ModuleLoader__: { load(def) { loaded = def } } }
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
+    useEffect: () => {},
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+    useRef: (v) => ({ current: v }),
+  }
+  const requireFn = (name) => {
+    if (name === 'react') return React
+    throw new Error('unexpected require: ' + name)
+  }
+  new Function('window', 'require', 'document', clientSrc)(window, requireFn, { body: {} })
+  return loaded.factory(requireFn)
+}
+
+const mod = loadClient()
+const T = mod.__test
+const tr = dict => key => (dict[key] === undefined ? key : dict[key])
+
+test('中英字典键完全对齐（少一条文案就是界面上的一句英文/中文混搭）', () => {
+  const zh = Object.keys(T.DICTS.zh).sort()
+  const en = Object.keys(T.DICTS.en).sort()
+  assert.deepEqual(en, zh)
+  assert.ok(zh.length > 150, '字典规模：' + zh.length)
+})
+
+test('源码里用到的每个文案 key 都有中英定义', () => {
+  const keys = new Set()
+  // 只收 "带点的文案 key"：所有真实文案都是 a.b 形式，避免把变量名误判成 key
+  const re = /(?:fmt|tl)\([^,]+,\s*(?:[^,]+,\s*)?'([a-zA-Z][\w]*\.[\w.]+)'/g
+  let m
+  while ((m = re.exec(clientSrc))) keys.add(m[1])
+  const missing = []
+  for (const k of keys) {
+    if (k.endsWith('.')) continue // 动态拼接的前缀
+    if (T.DICTS.zh[k] === undefined) missing.push(k + ' (zh)')
+    if (T.DICTS.en[k] === undefined) missing.push(k + ' (en)')
+  }
+  assert.deepEqual(missing, [])
+  assert.ok(keys.size > 80, '收集到的 key 数：' + keys.size)
+})
+
+test('双模式：tl 在 Git 模式取命令文案，其它模式回落白话文案', () => {
+  const zh = T.DICTS.zh
+  const t = tr(zh)
+  const pairs = Object.keys(zh).filter(k => zh[k + '.git'] !== undefined && !k.endsWith('.git'))
+  assert.ok(pairs.length >= 15, '成对的双模式术语只有 ' + pairs.length + ' 个')
+
+  for (const k of pairs) {
+    assert.equal(T.tl(t, false, k), zh[k], k + ' 白话模式应取原文案')
+    assert.equal(T.tl(t, true, k), zh[k + '.git'], k + ' 命令模式应取 .git 文案')
+  }
+  // 没有 .git 版本时不能变成裸 key（老版本回归点）
+  assert.equal(T.tl(t, true, 'tab.title'), zh['tab.title'])
+})
+
+test('未跟踪新文件：文本被转成"全新增"行视图，不再显示"没有差异"', () => {
+  const diff = { path: 'new.md', mode: 'new', binary: false, text: 'alpha\nbeta\n', truncated: true }
+  const view = T.normalizeNewFileDiff(diff)
+  assert.equal(view.lineCount, 2)
+  assert.equal(view.hunks.length, 1)
+  assert.deepEqual(view.hunks[0].lines, ['+alpha', '+beta'])
+  assert.equal(view.truncated, true, '截断标记要保留')
+
+  // 空文件 / 二进制 / 普通 diff 原样返回
+  assert.equal(T.normalizeNewFileDiff({ mode: 'new', text: '', binary: false }).hunks, undefined)
+  assert.equal(T.normalizeNewFileDiff({ mode: 'new', text: 'x', binary: true }).hunks, undefined)
+  const normal = { mode: 'worktree', text: '@@ -1 +1 @@\n-a\n+b\n', binary: false }
+  assert.equal(T.normalizeNewFileDiff(normal), normal)
+})
+
+test('冲突行高亮：兼容 unified / combined diff 的行首前缀', () => {
+  const yes = ['<<<<<<< HEAD', '+<<<<<<< HEAD', '++<<<<<<< HEAD', ' =======', '-=======', '>>>>>>> feature', '+>>>>>>> feature', '||||||| base']
+  const no = ['++ normal add', '-- normal del', '=====', 'abc', '']
+  for (const line of yes) assert.equal(T.isConflictLine(line), true, JSON.stringify(line))
+  for (const line of no) assert.equal(T.isConflictLine(line), false, JSON.stringify(line))
+})
+
+test('DiffLines 给冲突行加 gg-conflict，增删行各归其类', () => {
+  const el = T.DiffLines({ hunks: [{ header: '@@ -1,2 +1,2 @@', oldStart: 1, newStart: 1, lines: [' keep', '+<<<<<<< HEAD', '+mine', '-theirs', '>>>>>>> other'] }] })
+  const rows = el.children[0].slice(1) // [0] 是 hunk 头
+  const cls = rows.map(r => r.props.className)
+  assert.equal(cls[0], 'gg-dl ')
+  assert.equal(cls[1], 'gg-dl gg-conflict')
+  assert.equal(cls[2], 'gg-dl gg-add')
+  assert.equal(cls[3], 'gg-dl gg-del')
+  assert.equal(cls[4], 'gg-dl gg-conflict')
+})
+
+test('buildSubTree：懒加载结果生成目录树，并把增删行一路累加', () => {
+  // basePath 内的直接成员 → 根层文件节点（它们本来就属于被展开的那个目录）
+  const files = [
+    { path: 'src/a.js', state: 'modified', stats: { adds: 3, dels: 1 } },
+    { path: 'src/b.js', state: 'added', untracked: true, adds: 5 },
+  ]
+  const nodes = T.buildSubTree(files, 'src')
+  assert.equal(nodes.length, 2)
+  const a = nodes.find(n => n.name === 'a.js')
+  assert.equal(a.dir, false)
+  assert.equal(a.stats.adds, 3)
+  assert.equal(a.stats.dels, 1)
+  assert.equal(nodes.find(n => n.name === 'b.js').stats.adds, 5)
+
+  // 子目录成员 → 目录节点聚合 summary 与 stats
+  const nested = T.buildSubTree([
+    { path: 'src/lib/x.js', state: 'modified', stats: { adds: 4, dels: 2 } },
+    { path: 'src/lib/y.js', state: 'added', adds: 1 },
+  ], 'src')
+  assert.equal(nested.length, 1)
+  const dir = nested[0]
+  assert.equal(dir.type, 'dir')
+  assert.equal(dir.path, 'src/lib')
+  assert.equal(dir.name, 'lib')
+  assert.equal(dir.children.length, 2)
+  assert.equal(dir.summary.changed, 2)
+  assert.equal(dir.stats.adds, 5)
+  assert.equal(dir.stats.dels, 2)
+})
+
+test('pruneChanged：只留下真正有改动的节点', () => {
+  const root = {
+    type: 'dir', path: '', children: [
+      { type: 'file', path: 'a.js', name: 'a.js', state: 'modified', stats: { adds: 1, dels: 0 } },
+      { type: 'file', path: 'b.js', name: 'b.js', state: 'clean', stats: { adds: 0, dels: 0 } },
+      { type: 'file', path: 'c.log', name: 'c.log', state: 'ignored', ignored: true },
+      { type: 'dir', path: 'lib', name: 'lib', stats: { adds: 2, dels: 0 }, children: [{ type: 'file', path: 'lib/x.js', name: 'x.js', state: 'added', stats: { adds: 2, dels: 0 } }] },
+    ],
+  }
+  const kept = T.pruneChanged(root)
+  assert.deepEqual(kept.children.map(n => n.name), ['a.js', 'lib'])
+  assert.equal(kept.children[1].stats.adds, 2)
+})
+
+test('store 按会话隔离：不同会话各自一份状态，互不覆盖', async () => {
+  const calls = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) })
+    return { ok: true, json: async () => ({ ok: true, snapshot: { repo: true, session: JSON.parse(init.body).sessionId } }) }
+  }
+  try {
+    const s1 = T.storeFor('session-a')
+    const s2 = T.storeFor('session-b')
+    assert.notEqual(s1, s2)
+    assert.equal(T.storeFor('session-a'), s1)
+
+    await T.refreshSnapshot('session-a')
+    await T.refreshSnapshot('session-b')
+    assert.equal(calls.length, 2)
+    assert.equal(calls[0].url, T.API_PATH)
+    assert.equal(calls[0].body.sessionId, 'session-a')
+    assert.equal(calls[1].body.sessionId, 'session-b')
+    assert.equal(s1.snap.session, 'session-a')
+    assert.equal(s2.snap.session, 'session-b')
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('切换仓库时，进行中的旧仓库 snapshot 响应不能回写覆盖新仓库', async () => {
+  let resolveOld = null
+  const realFetch = globalThis.fetch
+  globalThis.fetch = () => new Promise(resolve => {
+    resolveOld = () => resolve({
+      ok: true,
+      json: async () => ({ ok: true, version: 9, snapshot: { repo: true, root: 'C:/parent-repo' } }),
+    })
+  })
+  try {
+    const sid = 'session-race-test'
+    const inflight = T.refreshSnapshot(sid, 'poll')
+    // 切换仓库返回了新快照，直接 applySnapshot
+    T.applySnapshot(sid, { repo: true, root: 'C:/parent-repo/child-repo' }, 0, null)
+    assert.equal(T.storeFor(sid).snap.root, 'C:/parent-repo/child-repo')
+    // 此时旧仓库的请求才慢吞吞回来，绝不能把 snap 覆盖回 parent-repo
+    resolveOld()
+    await inflight
+    assert.equal(T.storeFor(sid).snap.root, 'C:/parent-repo/child-repo')
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('focusErrorLines：大段 CRLF warning 刷屏时优先提炼真正的 error/fatal 行', () => {
+  const warnings = Array.from({ length: 50 }, (_, i) => `warning: in the working copy of 'f${i}.txt', LF will be replaced by CRLF`).join('\n')
+  const raw = warnings + '\nerror: open("long.md"): Filename too long\nfatal: adding files failed'
+  const out = T.focusErrorLines(raw, 2000)
+  assert.match(out, /Filename too long/)
+  assert.match(out, /fatal: adding files failed/)
+  assert.match(out, /已折叠 50 行/)
+})

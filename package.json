@@ -1,0 +1,38 @@
+{
+  "name": "dsh-git-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 友好型 Git 守卫：Agent 改码后自动感知工作区变更，右栏面板可视化审查（完整工作树/行内 Diff/提交历史），新手存档-回档语义与真实 Git 命令双模式等价切换，高危操作二次确认 + 安全回退点。",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

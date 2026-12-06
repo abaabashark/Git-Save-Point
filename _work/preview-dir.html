@@ -1,0 +1,255 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>目录选择器预览</title>
+<style>
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:12.5px;color:#1f2328;background:#f6f8fa;display:flex;gap:16px;padding:16px}
+.light{width:480px}
+.dark{width:480px;background:#0d1117;color:#e6edf3}
+.gg-root{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:8px}
+.dark .gg-root{background:#0d1117;border-color:#30363d;color:#e6edf3}
+
+.gg-root{--gg-bg:var(--dsw-alias-bg-base,#fff);--gg-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gg-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gg-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gg-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gg-text:var(--dsw-alias-label-primary,#1f2328);--gg-text2:var(--dsw-alias-label-secondary,#59636e);--gg-text3:var(--dsw-alias-label-tertiary,#818b98);--gg-accent:var(--dsw-alias-brand-primary,#0969da);--gg-success:var(--dsw-alias-state-success-primary,#1a7f37);--gg-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gg-danger:var(--dsw-alias-state-error-primary,#cf222e);--gg-add:var(--dsw-alias-code-diff-added,#1a7f37);--gg-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gg-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gg-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gg-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;height:100%;min-height:0;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gg-text);background:var(--gg-bg)}
+.gg-head{padding:8px 10px 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--gg-border);flex:none}
+.gg-head-title{font-weight:600;font-size:12px}
+.gg-head-sub{font-size:11px;color:var(--gg-text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-mode{display:inline-flex;border:1px solid var(--gg-border);border-radius:6px;overflow:hidden;flex:none}
+.gg-mode-btn{padding:3px 8px;font-size:11px;border:0;background:transparent;color:var(--gg-text2);cursor:pointer}
+.gg-mode-btn.gg-on{background:var(--gg-bg2);color:var(--gg-text);font-weight:600}
+.gg-chip{font-size:10px;padding:1px 6px;border-radius:10px;border:1px solid var(--gg-border);color:var(--gg-text2);white-space:nowrap;flex:none}
+.gg-chip.gg-warn{color:var(--gg-warn);border-color:var(--gg-warn)}
+.gg-chip.gg-good{color:var(--gg-success);border-color:var(--gg-success)}
+.gg-chip.gg-bad{color:var(--gg-danger);border-color:var(--gg-danger)}
+.gg-btn{padding:3px 9px;font-size:11px;border:1px solid var(--gg-border);border-radius:6px;background:var(--gg-bg1);color:var(--gg-text);cursor:pointer;flex:none;font-family:inherit}
+.gg-btn:hover{background:var(--gg-bg2)}
+.gg-btn:disabled{opacity:.5;cursor:default}
+.gg-nav{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--gg-border);flex:none}
+.gg-nav-sp{flex:1}
+.gg-viewbtn{padding:2px 8px;font-size:11px;border:0;border-radius:6px;background:transparent;color:var(--gg-text2);cursor:pointer;font-family:inherit}
+.gg-viewbtn.gg-on{background:var(--gg-bg2);color:var(--gg-text);font-weight:600}
+.gg-toggleset{display:inline-flex;border:1px solid var(--gg-border);border-radius:6px;overflow:hidden;flex:none}
+.gg-body{flex:1;min-height:0;overflow:auto;padding:6px 6px 16px}
+.gg-summary{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--gg-bg1);border-bottom:1px solid var(--gg-border);flex:none;flex-wrap:wrap}
+.gg-summary-num{font-size:13px;font-weight:600}
+.gg-summary-sub{color:var(--gg-text2)}
+.gg-stat{font-size:11px}
+.gg-stat.gg-add{color:var(--gg-add)}.gg-stat.gg-del{color:var(--gg-del)}
+.gg-branchbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--gg-border);flex:none;flex-wrap:wrap}
+.gg-branchbar-label{font-size:11px;color:var(--gg-text2);flex:none}
+.gg-select{font:11px/1.4 inherit;color:var(--gg-text);background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:2px 6px;max-width:200px}
+.gg-tree-row{display:flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;cursor:default;min-width:0}
+.gg-tree-row.gg-click{cursor:pointer}
+.gg-tree-row.gg-click:hover{background:var(--gg-bg2)}
+.gg-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-tree-name.gg-dim{color:var(--gg-text3)}
+.gg-tree-caret{width:12px;flex:none;font-size:9px;color:var(--gg-text3);text-align:center}
+.gg-badge{font-size:10px;padding:0 5px;border-radius:8px;flex:none;white-space:nowrap}
+.gg-dots{font-size:10px;color:var(--gg-text2);flex:none;padding:2px 8px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
+.gg-dots:hover{color:var(--gg-text);text-decoration:underline}
+.gg-empty{padding:24px 12px;text-align:center;color:var(--gg-text2)}
+.gg-empty h4{margin:0 0 6px;color:var(--gg-text);font-size:13px}
+.gg-empty p{margin:0 0 12px;color:var(--gg-text2);font-size:11px}
+.gg-err{padding:8px 4px;color:var(--gg-danger);font-size:11px;white-space:pre-wrap}
+.gg-loading{padding:24px;text-align:center;color:var(--gg-text2)}
+.gg-diff{font-family:var(--gg-mono);font-size:11px}
+.gg-diff-head{display:flex;align-items:center;gap:6px;padding:6px 2px 8px;flex-wrap:wrap}
+.gg-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gg-mono)}
+.gg-hunk-h{color:var(--gg-accent);background:var(--gg-bg1);padding:1px 6px;border-radius:4px 4px 0 0}
+.gg-dl{display:flex;min-height:15px}
+.gg-dl-no{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--gg-text3);user-select:none}
+.gg-dl-c{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all;padding-right:8px;color:var(--gg-text)}
+.gg-dl.gg-add .gg-dl-c{background:var(--gg-add-bg)}
+.gg-dl.gg-add .gg-dl-no{color:var(--gg-add)}
+.gg-dl.gg-del .gg-dl-c{background:var(--gg-del-bg)}
+.gg-dl.gg-del .gg-dl-no{color:var(--gg-del)}
+.gg-dl.gg-conflict .gg-dl-c{background:rgba(210,153,34,.18);font-weight:600}
+.gg-dl.gg-conflict .gg-dl-no{color:var(--gg-warn)}
+.gg-conflict-guide{margin:8px 0;padding:8px 10px;border:1px solid var(--gg-warn);border-radius:8px;background:var(--gg-bg1)}
+.gg-note{font-size:11px;color:var(--gg-text2);padding:4px 2px}
+.gg-hist{padding:0 4px}
+.gg-hist-item{border:1px solid var(--gg-border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.gg-hist-row{display:flex;align-items:center;gap:8px;padding:7px 9px;cursor:pointer}
+.gg-hist-row:hover{background:var(--gg-bg2)}
+.gg-hist-hash{font-family:var(--gg-mono);font-size:10px;color:var(--gg-accent);background:var(--gg-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gg-hist-subj{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-hist-meta{font-size:10px;color:var(--gg-text2);flex:none}
+.gg-hist-detail{border-top:1px solid var(--gg-border);padding:6px 9px}
+.gg-hist-file{display:flex;gap:6px;font-size:11px;padding:1px 0;font-family:var(--gg-mono)}
+.gg-hist-file .gg-dots2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gg-text)}
+.gg-init{margin:10px 6px}
+.gg-banner{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;margin:4px 0 2px;padding:0 8px;border:1px solid var(--gg-success);border-radius:8px;background:var(--gg-bg1);cursor:pointer;color:var(--gg-text);overflow:hidden}
+.gg-banner:hover{background:var(--gg-bg2)}
+.gg-banner-title{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gg-banner-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.gg-banner-btn{flex:0 0 auto;white-space:nowrap;font-size:11px;line-height:1.5;color:var(--gg-success);border:1px solid var(--gg-success);border-radius:6px;padding:0 7px;background:transparent;cursor:pointer;font-family:inherit}
+.gg-banner-btn:hover{background:var(--gg-bg2)}
+.gg-banner-btn.gg-primary{color:var(--dsw-alias-bg-base,#fff);background:var(--gg-success);border-color:var(--gg-success)}
+.gg-check{flex:none;margin:0 2px 0 0;accent-color:var(--gg-accent)}
+.gg-actions{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--gg-border);flex:none}
+.gg-act{font-size:11px;padding:3px 8px}
+.gg-act.gg-risk{color:var(--gg-danger);border-color:var(--gg-danger)}
+.gg-act-sep{flex:none;width:1px;background:var(--gg-border);margin:2px 3px}
+.gg-actioncard{width:100%;border:1px solid var(--gg-border);border-radius:8px;padding:8px 10px;margin-top:4px;background:var(--gg-bg)}
+.gg-actioncard.gg-danger{border-color:var(--gg-danger)}
+.gg-card-title{font-size:12px;font-weight:600;color:var(--gg-text);margin-bottom:5px}
+.gg-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.gg-param{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--gg-text2);margin:6px 0}
+.gg-msg-row{display:flex;gap:6px;align-items:center}
+.gg-msg-row .gg-input{flex:1;min-width:0}
+.gg-input{background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;color:var(--gg-text);padding:4px 8px;font-size:11px;width:100%;font-family:inherit}
+.gg-input:focus{outline:none;border-color:var(--gg-accent)}
+.gg-opt{display:flex;align-items:flex-start;gap:6px;font-size:11px;color:var(--gg-text);margin:3px 0;cursor:pointer}
+.gg-opt input{margin-top:2px;accent-color:var(--gg-accent)}
+.gg-opt-hint{display:block;color:var(--gg-text2);font-size:10px}
+.gg-term{background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:6px 8px;margin:6px 0;font-family:var(--gg-mono);font-size:10px;max-height:200px;overflow:auto}
+.gg-term-cmd{color:var(--gg-accent);white-space:pre-wrap;margin:0}
+.gg-term-out{color:var(--gg-text2);white-space:pre-wrap;margin:2px 0}
+.gg-term-err{color:var(--gg-danger);white-space:pre-wrap;margin:2px 0}
+.gg-runresult{width:100%;border:1px solid var(--gg-border);border-radius:8px;padding:8px 10px;margin-top:4px;background:var(--gg-bg1)}
+.gg-runresult-head{display:flex;align-items:center;gap:6px}
+.gg-ok{color:var(--gg-success)}
+.gg-bad{color:var(--gg-danger)}
+.gg-btn.gg-go{color:var(--gg-success);border-color:var(--gg-success)}
+.gg-btn.gg-go:hover{background:var(--gg-bg2)}
+.gg-btn.gg-ghost{color:var(--gg-text2)}
+.gg-btn.gg-small{padding:1px 7px;font-size:11px}
+.gg-sec-h{font-size:12px;color:var(--gg-text);margin:4px 2px 8px}
+.gg-config{border:1px solid var(--gg-warn);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--gg-bg1)}
+.gg-config-title{font-size:12px;font-weight:600;color:var(--gg-text);margin-bottom:4px}
+.gg-stash-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--gg-border);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}
+.gg-stash-ref{font-family:var(--gg-mono);font-size:10px;color:var(--gg-accent);background:var(--gg-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gg-stash-subj{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-stash-meta{font-size:10px;color:var(--gg-text2);flex:none}
+
+.gg-dirwrap{padding:0 0 6px}
+.gg-dirpick{border:1px solid var(--gg-border);border-radius:10px;background:var(--gg-bg1);padding:8px 10px;margin:0 0 8px;box-sizing:border-box;max-width:100%;min-width:0}
+.gg-dirpick-compact{margin:0 0 6px}
+.gg-dir-head{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gg-text);margin-bottom:4px}
+.gg-dir-hint{margin:0 0 6px;font-size:10.5px;line-height:1.5;color:var(--gg-text3)}
+.gg-dir-crumb{display:block;font-size:10px;color:var(--gg-text3);margin-bottom:6px;word-break:break-all}
+.gg-dir-note{font-size:10.5px;color:var(--gg-text3);padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-dir-found{color:var(--gg-accent)}
+.gg-dir-list{max-height:240px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;min-width:0}
+.gg-dir-row{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gg-text);font:inherit;font-size:11.5px;cursor:pointer;overflow:hidden}
+.gg-dir-row:hover{background:var(--gg-bg2)}
+.gg-dir-row.gg-is-repo{font-weight:600}
+.gg-dir-icon{width:8px;height:8px;flex:none;border-radius:1.5px;background:var(--gg-text3);opacity:.7}
+.gg-dir-row.gg-is-repo .gg-dir-icon{background:var(--gg-accent);opacity:1}
+.gg-dir-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-dir-foot{display:flex;justify-content:flex-end;gap:6px;min-width:0}
+.gg-dir-row{display:flex;align-items:center;gap:2px;padding:0 2px 0 0;background:transparent;border:0;width:100%;max-width:100%;box-sizing:border-box}
+.gg-dir-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gg-text);font:inherit;font-size:11.5px;cursor:pointer;text-align:left;overflow:hidden}
+.gg-dir-row:hover .gg-dir-main{background:var(--gg-bg2)}
+.gg-dir-row.gg-sel .gg-dir-main{background:var(--gg-bg2);box-shadow:inset 0 0 0 1px var(--gg-accent)}
+.gg-dir-enter{flex:none;border:1px solid var(--gg-border);background:transparent;color:var(--gg-text3);border-radius:6px;font-size:9.5px;line-height:1.7;padding:0 5px;cursor:pointer;font-family:inherit}
+.gg-dir-enter:hover{color:var(--gg-accent);border-color:var(--gg-accent)}
+.gg-dir-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
+.gg-mini{padding:2px 6px;font-size:10.5px}
+.gg-cwd{display:inline-flex;align-items:center;gap:4px;max-width:120px;padding:1px 7px;border-radius:999px;border:1px solid var(--gg-border);background:transparent;color:var(--gg-text3);font:inherit;font-size:10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-cwd:hover{color:var(--gg-text);border-color:var(--gg-border2)}
+.gg-pill.gg-repo{color:var(--gg-success);border-color:var(--gg-success)}
+.gg-dir-crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+</style></head><body>
+<div class="light"><div class="gg-root">
+  <div class="gg-head"><strong>Git Guard</strong>
+    <button class="gg-cwd"><span class="gg-cwd-name">更换代码仓</span><span class="gg-cwd-caret">▾</span></button>
+    <span class="gg-pill gg-repo">仓库</span>
+    <span style="flex:1"></span><button class="gg-btn">刷新</button></div>
+  <div class="gg-dirwrap"><div class="gg-dirpick">
+  <div class="gg-dir-head"><strong>选择要管理的仓库目录</strong><span style="flex:1"></span><button class="gg-btn gg-mini">↑ 上一级</button></div>
+  <p class="gg-dir-hint">仓库在下一级？点进子目录，选中它就是当前要管理的仓库。</p>
+  <span class="gg-dir-crumb">工作区 /projects<br>/beta-api</span>
+  <div class="gg-dir-note">这个目录还不是仓库，可以就地开启版本保护</div>
+  <div class="gg-dir-note gg-dir-found">这个目录下发现 2 个仓库</div>
+  <div class="gg-dir-list">
+    <div class="gg-dir-row gg-is-repo">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">alpha-site</span>
+      <span class="gg-pill gg-repo">仓库</span>
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row gg-is-repo gg-sel">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">beta-api</span>
+      <span class="gg-pill gg-repo">仓库</span>
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">notes</span>
+      
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">scratch</span>
+      
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+  </div>
+  <div class="gg-dir-foot"><div class="gg-dir-actions">
+    <button class="gg-btn gg-ghost gg-small">回到工作区根</button>
+    <button class="gg-btn gg-ghost gg-small">取消选中</button>
+    <button class="gg-btn gg-go">管理这个目录</button>
+  </div></div>
+</div></div>
+</div></div>
+<div class="dark" style="--gg-bg:#0d1117;--gg-bg1:#161b22;--gg-bg2:#21262d;--gg-border:#30363d;--gg-border2:#3d444d;--gg-text:#e6edf3;--gg-text2:#adbac7;--gg-text3:#768390;--gg-accent:#2f81f7;--gg-success:#2da44e;--gg-warn:#d29922;--gg-danger:#f85149"><div class="gg-root">
+  <div class="gg-head"><strong>Git Guard</strong>
+    <button class="gg-cwd"><span class="gg-cwd-name">更换代码仓</span><span class="gg-cwd-caret">▾</span></button>
+    <span class="gg-pill gg-repo">仓库</span>
+    <span style="flex:1"></span><button class="gg-btn">刷新</button></div>
+  <div class="gg-dirwrap"><div class="gg-dirpick">
+  <div class="gg-dir-head"><strong>选择要管理的仓库目录</strong><span style="flex:1"></span><button class="gg-btn gg-mini">↑ 上一级</button></div>
+  <p class="gg-dir-hint">仓库在下一级？点进子目录，选中它就是当前要管理的仓库。</p>
+  <span class="gg-dir-crumb">工作区 /projects<br>/beta-api</span>
+  <div class="gg-dir-note">这个目录还不是仓库，可以就地开启版本保护</div>
+  <div class="gg-dir-note gg-dir-found">这个目录下发现 2 个仓库</div>
+  <div class="gg-dir-list">
+    <div class="gg-dir-row gg-is-repo">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">alpha-site</span>
+      <span class="gg-pill gg-repo">仓库</span>
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row gg-is-repo gg-sel">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">beta-api</span>
+      <span class="gg-pill gg-repo">仓库</span>
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">notes</span>
+      
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+    <div class="gg-dir-row">
+    <button class="gg-dir-main">
+      <span class="gg-dir-icon"></span>
+      <span class="gg-dir-name">scratch</span>
+      
+    </button>
+    <button class="gg-dir-enter">进入</button>
+  </div>
+  </div>
+  <div class="gg-dir-foot"><div class="gg-dir-actions">
+    <button class="gg-btn gg-ghost gg-small">回到工作区根</button>
+    <button class="gg-btn gg-ghost gg-small">取消选中</button>
+    <button class="gg-btn gg-go">管理这个目录</button>
+  </div></div>
+</div></div>
+</div></div>
+</body></html>

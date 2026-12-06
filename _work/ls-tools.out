@@ -1,0 +1,41 @@
+DIR D:\Software\Deepseek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-tools
+F LICENSE 1065
+F README.i18n.yaml 3426
+F README.md 16205
+F README.zh.md 15322
+D lib
+F lib\index.js 27559
+F lib\pipeline.js 35733
+F lib\shared-DGx6D7zk.js 25652
+D lib\types
+F lib\types\batch.js 11188
+F lib\types\contracts.js 3033
+F lib\types\error-codes.js 903
+F lib\types\events.js 45
+F lib\types\executor.js 895
+F lib\types\index.js 16708
+F lib\types\json-schema.js 25604
+F lib\types\pipeline.js 33229
+F lib\types\presentation.js 347
+F lib\types\schema.js 16383
+D locale
+F locale\de.json 137
+F locale\en.json 41
+F locale\es.json 155
+F locale\fr.json 140
+F locale\ja.json 158
+F locale\pt.json 153
+F locale\ru.json 215
+F locale\zh.json 125
+F package.json 2197
+D src
+F src\batch.ts 11684
+F src\contracts.ts 19244
+F src\error-codes.ts 1058
+F src\events.ts 3555
+F src\executor.ts 4770
+F src\index.ts 18334
+F src\json-schema.ts 26289
+F src\pipeline.ts 35112
+F src\presentation.ts 16880
+F src\schema.ts 26992

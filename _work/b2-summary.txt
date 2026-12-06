@@ -1,0 +1,156 @@
+[assistant • read]
+{"file_path":"C:\\Users\\caope\\Documents\\deepseek-harness\\default-workspace\\dsh-word-collab\\package.json"}
+
+[assistant • read]
+{"file_path":"C:\\Users\\caope\\Documents\\deepseek-harness\\default-workspace\\dsh-word-collab\\cordis.patch.yml"}
+
+[assistant • read]
+{"file_path":"D:\\Software\\Deepseek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-agent-preset\\skills\\dsh-doc\\references\\practices.md"}
+
+[assistant • read]
+{"file_path":"D:\\Software\\Deepseek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-agent-preset\\skills\\dsh-doc\\references\\user-actions.md"}
+
+[assistant • read]
+{"file_path":"D:\\Software\\Deepseek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-agent-preset\\skills\\dsh-doc\\references\\verification.md"}
+
+[tool • read]
+<path>C:\Users\caope\Documents\deepseek-harness\default-workspace\dsh-word-collab\package.json</path>
+<type>file</type>
+<content>
+1: {
+2:   "name": "dsh-word-collab",
+3:   "version": "0.8.0",
+4:   "private": true,
+5:   "type": "module",
+6:   "description": "Word 协作：按 Word 打印版式在右侧边栏查看和编辑 .docx——真实分页/标尺/页码/缩放/状态栏；格式工具条（字体/字号/加粗/斜体/下划线/删除线/颜色/突出显示/对齐/行距/缩进），含图片段落也可设置格式；审阅窗格逐条接受/拒绝修订；分段/合并；撤销；OMML 公式与 EMF/WMF 图元跨平台显示（无需额外安装）；AI 对话直接改写/加批注，写回 Word 原生修订与批注；read 支持按页渲染图片让多模态模型看公式和版面",
+7:   "license": "MIT",
+8:   "exports": {
+9:     ".": "./index.js",
+10:     "./client": "./client.js",
+11:     "./locale/*.json": "./locale/*.json",
+12:     "./icon": "./icon.svg"
+13:   },
+14:   "files": [
+15:     "index.js",
+16:     "client.js",
+17:     "lib",
+18:     "cordis.patch.yml",
+19:     "locale/*.json",
+20:     "README.md",
+21:     "INSTALL.md",
+22:     "icon.svg"
+23:   ],
+24:   "dsh": {
+25:     "bundle": {
+26:       "patch": "./cordis.patch.yml"
+27:     },
+28:     "client": {
+29:       "platform": "web",
+30:       "immediately": true
+31:     }
+32:   }
+33: }
+
+(End of file - total 33 lines)
+</content>
+
+[tool • read]
+<path>C:\Users\caope\Documents\deepseek-harness\default-workspace\dsh-word-collab\cordis.patch.yml</path>
+<type>file</type>
+<content>
+1: # Mounts the Word collaboration host plugin. The browser half is discovered
+2: # through the package's `dsh.client` manifest and `./client` export.
+3: - insert:
+4:     - id: word-collab
+5:       name: dsh-word-collab
+
+(End of file - total 5 lines)
+</content>
+
+[tool • read]
+<path>D:\Software\Deepseek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills\dsh-doc\references\practices.md</path>
+<type>file</type>
+<content>
+1: # Harness plugin practices
+2: 
+3: These rules follow from Harness mechanisms. Confirm every Service method, Event name, and dispatch mode named here before relying on it, through `cordis_inspect_query` (`Service`, `Event`) when available or the owning package's README and source; the installed Harness is the authority.
+4: 
+5: ## Principles
+6: 
+7: 1. **The session log is the only source of truth.** Anything the model sees must be reconstructable from committed session events; fork, resume, and replay derive from the log. Plugin memory is a derived cache.
+8: 2. **Registrations are effects owned by a context.** Plugin unload, agent disposal, slot collapse, and profile patches remove what was registered on the corresponding context. Choose the owning context. A registration on another context, such as `agent.ctx`, has two owners: keep its disposer in your plugin's own effect too, so either teardown removes it.
+9: 3. **The framework drives; the plugin computes.** Session projections, Conversation assembly, and slot rendering subscribe, cache, and publish for you. A plugin that subscribes, rescans, or writes DOM itself bypasses that incremental machinery.
+10: 4. **Extension points are shared; use the weakest mechanism that suffices.** From weakest to strongest: `ctx.tools.restrict()` can only remove tools; `ctx.tools.guard()` can only deny; waterfall listeners can rewrite and depend on registration order; `system-prompt/assemble` replaces the whole assembly. The stronger the mechanism, the more of other plugins' contributions you must preserve.
+11: 5. **Other plugins and other Harness versions read your data.** Unknown event types, older readers, and older cached state meet what you write; declare compatibility with the envelope fields and versions the Harness provides.
+12: 6. **Plugin UI is part of the Harness UI.** Users see one application, so a plugin uses the host's theme tokens, locale, and layout patterns, and matches the look and behavior of host components. Choose the rendering surface before writing any view; styling inside the wrong surface cannot recover consistency.
+13: 
+14: ## Stability
+15: 
+16: - A waterfall listener (`agent/pre-step`, `agent/request`, `llm/stream`, `tools/pre-execute`, `tools/execute`, `tools/post-execute`) that does not own the decision must return `next()`. When rewriting an `agent/pre-step` decision, spread it (`{ ...decision, messages }`) so fields such as `startsRequestSeries` survive.
+17: - A denial that must hold regardless of order is a `ctx.tools.guard()`; a guard is synchronous, so a decision that must await something, such as asking the user, returns `ask` from `tools/pre-execute`. Hiding tools from one agent is `ctx.tools.restrict()` on that agent's context; it keeps schema presentation, lookup, and execution aligned. Observe final tool outcomes on `tools/result`; use `tools/post-execute` only to transform a result. Do not listen to `system-prompt/assemble` to add or remove tools or text.
+18: - Add prompt text with `ctx.systemPrompt.section()`. Add per-agent context with `agent.inject()`; it is logged as `agent/inbox/spliced` at call time and enters the next admitted step. `agent/request` listeners cannot change request messages.
+19: - Register per-agent behavior on `agent.ctx`, obtained in an `agent/created` listener, so it is removed when that agent is disposed. Wrap it in one `agent.ctx.effect()` and also keep that disposer, keyed by agent, in your plugin's own effect; unloading the plugin does not dispose `agent.ctx` registrations by itself.
+20: - Put optional services in `inject` or `ctx.inject([...], ...)` so the plugin stays inactive in profiles without them instead of throwing.
+21: - Do not append session events with a new `type`. Readers accept an unknown stored event only when its envelope carries `ignorable: true`, and live `Session.append()` cannot set that marker, so the Session would refuse to reopen. `appendPluginRecord()` writes ignorable `plugin:` records, but it is reserved for DSH's experimental packages because a Session format migration keeps those records only on a best-effort basis. Derive state from existing events, or keep plugin-owned data in a storage service found through inspection.
+22: - Put tunable values in the plugin's `Config` so users change them in `cordis.patch.yml`; the user's patch layer survives upgrades.
+23: 
+24: ## Performance
+25: 
+26: - Keep per-session state derived from the log in a `ctx.sessionProjections` unit instead of subscribing to `session/event` and rescanning `session.events`. `apply(state, event)` is pure and synchronous and returns the same reference for events it ignores, so unchanged state costs nothing downstream. Read with `stateOf()`. A `view()` returns the same reference when its value is unchanged, which suppresses publication.
+27: - Keep projection state plain JSON and bump `stateVersion` when fields or fold semantics change. The projection cache then checkpoints it, cold reads replay only the tail, and stale checkpoints are discarded.
+28: - Wait on durable events such as `turn/end`, `assistant/message`, or `tool/result`; render live tokens from `agent/assistant-stream`. Do not poll `agent/status`. `whenIdle()` does not mean one follow-up finished: several inputs can share one running interval.
+29: - A timer that starts work calls `agent.followup()`, which wakes the agent; `agent.inject()` does not wake it, so injected context can wait in the inbox until other input arrives. Clear the timer in the owning effect.
+30: 
+31: ## UI
+32: 
+33: - Render plugin pages as React components in a slot. Do not serve an HTML page from the Host and embed it in an iframe: an iframe document does not receive the host's theme tokens, light/dark switching, or `ctx.locale`.
+34: - Style with the theme tokens (`--dsw-alias-*`) that `cordis_inspect_query` `Theme` lists when available; literal colors are for artwork only. A renamed token degrades appearance but never breaks rendering. Copy spacing, type sizes, and row patterns from an existing host page of the same kind; the Plugin Manager page is the reference for management lists.
+35: - Do not `require('@deepseek-ai/dsh-client-ui-primitives')` or load any other Harness Client package as a module; `dsh.client.inject` entries only order activation and stay allowed. They change without notice, and a throwing component blanks your slot entry (console: `slot entry crashed in '<slot>'`). Write your own controls instead: copy markup, CSS, and behavior from the primitive's `src/*.tsx` and `*.module.css`, or from the rendered host control in the connected page. Rename copied classes under your plugin's prefix, keep only `--dsw-alias-*` token references, and keep behavior users rely on, such as Modal focus and Escape handling, `role="switch"` with `aria-checked`, and Tooltip placement.
+36: - Contribute through slots: `ctx.slots.inject(ownerKey, () => ctx.slots.register(...))`. The callback's registrations are disposed when the owning declaration collapses and reinstalled when it returns. Read session data through the slot props' selector hooks, subscribing to the smallest slice. Do not write DOM outside your component or append to `document.body`.
+37: - Add a Chat row by registering an event definition with `ctx.uiConversation.events.register()` and its view in the `conversation.chat.node` slot under the definition's `kind`, which is the renderer key; the Conversation layer owns paging, Turn and Step placement, and incremental assembly.
+38: - When the Client needs a value derived from a session, declare `wire.view` on the Host projection. The value reaches the Client already computed; the Client does not fold session events itself.
+
+(End of file - total 38 lines)
+</content>
+
+[tool • read]
+<path>D:\Software\Deepseek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills\dsh-doc\references\user-actions.md</path>
+<type>file</type>
+<content>
+1: # User actions and agent tools
+2: 
+3: Expose the plugin UI's operations on application data and configuration to the agent. Pure view interactions, such as switching tabs or expanding details, do not need tools. Confirm the Host entry points and tools you use with `cordis_inspect_query` when available, otherwise in the owning package's README and source, before relying on them.
+4: 
+5: ## One operation, two callers
+6: 
+7: 1. Implement the operation once as a Host service method. It returns the result or an explicit status, and a failure carries its reason.
+8: 2. The UI action calls it through a Client-callable Host entry point found with inspection, such as a session command that `ctx.remote.commands.execute()` runs, and shows the returned failure.
+9: 3. Expose the operation through an agent tool with matching parameters and meaning. Related operations may share a tool with an `action` parameter. The tool calls the same method and returns its result as the tool result.
+10: 
+11: An action that grants or confirms authority, such as approving a tool call, answering a question the agent asked, or loosening a policy, stays user-only. Do not maintain separate operation logic in the UI and tool paths.
+12: 
+13: ## Verification
+14: 
+15: For operations available to both callers, perform the operation through the tool alone and compare its state changes, return values, and failures with the UI action. For user-only actions, verify that the agent cannot execute or authorize them.
+
+(End of file - total 15 lines)
+</content>
+
+[tool • read]
+<path>D:\Software\Deepseek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills\dsh-doc\references\verification.md</path>
+<type>file</type>
+<content>
+1: # Verify in the available environment
+2: 
+3: Prefer the authenticated page already connected to Harness. Do not launch a separate browser from shell commands, change `HOME`, inspect personal browser profiles, search for authentication tokens, or alter keychains to obtain a screenshot. For a visual-only request without browser control, limit verification to JavaScript syntax, manifest validation, and, with inspection tools, the live Client slot, then report that visual verification remains unavailable. Before or after installation, do not search for rasterizers, invoke Quick Look, extract SVG into preview files, emulate React/DOM, or implement a custom renderer to compensate for missing browser control. A screenshot of a mock page is not verification of the running plugin.
+4: 
+5: For a page or panel, verify that styles use only theme tokens, the plugin imports no Harness Client package such as `@deepseek-ai/dsh-client-ui-primitives`, the console shows no slot entry crash, and the view reads correctly in light and dark themes beside a comparable host page. Scale verification to the change's risk.
+6: 
+7: For any test subprocess or temporary resource, use a unique owned directory, bound execution, and await cleanup. A failed optional preview must not turn into environment repair or block installation.
+8: 
+9: ## User experience review
+10: 
+11: Before delivering a new plugin or a change to its user experience, run one UI/UX expert review through a subagent; without a subagent tool, perform the same review yourself and say so. Give the reviewer the user's goal, the plugin's location, and the available running-UI evidence. Ask it to check discoverability, the main user flow, feedback, and visual consistency. Apply the verification limits above when browser control is unavailable, and report any review or verification that could not run. Fix substantiated issues within the requested scope and verify the affected behavior before finishing.
+
+(End of file - total 11 lines)
+</content>

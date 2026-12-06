@@ -1,0 +1,6 @@
+DIR ..\dsh-agent
+src\runtime-types.ts:89: append(target: InboxTarget, message: UserMessage): void
+src\runtime-types.ts:96: prepend(target: InboxTarget, message: UserMessage): void
+src\runtime-types.ts:245: send(message: UserMessage, target: InboxTarget, wakeup: boolean): void
+src\runtime-types.ts:252: followup(message: UserMessage): void
+src\runtime-types.ts:261: steer(message: UserMessage): void

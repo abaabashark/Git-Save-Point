@@ -1,0 +1,350 @@
+// 阶段 3 宿主融合测试：Agent 工具权限边界、自动检查点、事件驱动刷新、
+// 冲突路由与配置开关。用假 ctx 模拟 DSH：tools.register / on / agents / effect。
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { pathToFileURL } = require('node:url')
+const H = require('./helpers.cjs')
+
+const ENTRY = path.join(__dirname, '..', 'index.js')
+const loadMod = () => import(pathToFileURL(ENTRY).href)
+
+// 这些用例只验证事件/工具接线，不开真实 fs 监听（否则测试进程会被 watcher 挂住）。
+// 真实文件监听的联调在 test/watcher-integration.test.cjs 里单独验证。
+process.env.GIT_GUARD_NO_WATCH = '1'
+
+function mount(root, extra = {}) {
+  const routes = []
+  const tools = []
+  const events = new Map()
+  const injected = []
+  const ctx = {
+    sessions: { get: () => undefined },
+    workingDirectory: { defaultDirectory: root },
+    connection: { fetch: { register(spec) { routes.push(spec); return () => {} } } },
+    tools: {
+      register(definition, options) {
+        tools.push({ definition, options })
+        return () => {}
+      },
+    },
+    on(event, handler) {
+      if (!events.has(event)) events.set(event, [])
+      events.get(event).push(handler)
+      return () => {}
+    },
+    agents: {
+      currentInitiator() {
+        return {
+          followup(message) { injected.push(message) },
+        }
+      },
+    },
+    effect(fn) { return fn() },
+    ...extra,
+  }
+  return { ctx, routes, tools, events, injected }
+}
+
+async function mountRepo(root, config = {}) {
+  const mod = await loadMod()
+  const h = mount(root)
+  mod.apply(h.ctx, config)
+  const call = body => h.routes[0].fetch({ json: async () => body }).then(r => r.json())
+  return { mod, call, ...h }
+}
+
+test('注册了 git_guard Agent 工具，且描述里写明破坏性操作 user-only', async () => {
+  const root = H.makeRepo()
+  const { tools } = await mountRepo(root)
+  assert.equal(tools.length, 1)
+  const def = tools[0].definition
+  assert.equal(def.name, 'git_guard')
+  assert.equal(typeof def.execute, 'function')
+  assert.equal(def.parameters.type, 'object')
+  assert.ok(def.parameters.properties.action.enum.includes('snapshot'))
+  assert.ok(def.parameters.properties.action.enum.includes('discard'))
+  assert.match(def.description, /user-only/)
+  // output.render 给模型一个文本块，避免宿主拿到 undefined
+  assert.deepEqual(def.output.render({}, { ok: true }), [{ type: 'text', text: '{"ok":true}' }])
+  H.cleanup(root)
+})
+
+test('Agent 不能执行破坏性操作：只返回 plan 与 requiresUserConfirmation', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'keep.txt', 'v1\n')
+  H.gitSync(root, ['add', '-A'])
+  H.gitSync(root, ['commit', '-q', '-m', 'v1'])
+  H.writeFile(root, 'keep.txt', 'v2\n')
+  const { tools, call } = await mountRepo(root)
+  const def = tools[0].definition
+
+  const res = await def.execute({ action: 'discard', paths: ['keep.txt'] }, {})
+  assert.equal(res.ok, false)
+  assert.equal(res.requiresUserConfirmation, true)
+  assert.equal(res.reason, 'user-only')
+  assert.equal(res.plan.action, 'discard')
+  // 工作区内容完全没动
+  assert.equal(fs.readFileSync(path.join(root, 'keep.txt'), 'utf8'), 'v2\n')
+  // 也没有偷偷留下恢复点
+  const rec = await call({ action: 'recoveries' })
+  assert.equal(rec.list.length, 0)
+
+  for (const action of ['revert', 'rollback', 'resetHard', 'clean', 'delete_branch', 'force_push', 'stashDrop']) {
+    const r = await def.execute({ action, branch: 'x' }, {})
+    assert.equal(r.ok, false, action)
+    assert.equal(r.requiresUserConfirmation, true, action)
+  }
+  assert.equal(fs.readFileSync(path.join(root, 'keep.txt'), 'utf8'), 'v2\n')
+  H.cleanup(root)
+})
+
+test('Agent 可以只读查询与安全动作：snapshot / branches / suggest_message / create_branch', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'a.md', '# hi\n')
+  const { tools } = await mountRepo(root)
+  const def = tools[0].definition
+
+  const snap = await def.execute({ action: 'snapshot' }, {})
+  assert.equal(snap.ok, true)
+  assert.ok(snap.snapshot.entries.some(e => e.path === 'a.md'))
+
+  const branches = await def.execute({ action: 'branches' }, {})
+  assert.equal(branches.ok, true)
+  assert.ok(branches.branches.some(b => b.name === branches.current))
+
+  const sug = await def.execute({ action: 'suggest_message' }, {})
+  assert.equal(sug.ok, true)
+  assert.ok(sug.suggestion.zh.length > 0)
+
+  const created = await def.execute({ action: 'create_branch', branch: 'ai/lab' }, {})
+  assert.equal(created.ok, true, JSON.stringify(created))
+  // 空仓库里 checkout -b 得到的是"未出生"分支，git branch 不列出它；
+  // 用 HEAD 指向判断更稳。
+  assert.equal(H.gitSync(root, ['symbolic-ref', '--short', 'HEAD']).trim(), 'ai/lab')
+
+  const unknown = await def.execute({ action: 'nonsense' }, {})
+  assert.equal(unknown.ok, false)
+  assert.equal(unknown.error, 'unknown-action')
+  H.cleanup(root)
+})
+
+test('checkpoint 工具产出 source=agent 的恢复点，面板能区分 AI 与手动', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'dirty.txt', 'x\n')
+  const { tools, call } = await mountRepo(root)
+  const def = tools[0].definition
+
+  const cp = await def.execute({ action: 'checkpoint', label: 'AI 改码前' }, {})
+  assert.equal(cp.ok, true)
+  assert.equal(cp.checkpoint.source, 'agent')
+
+  const manual = await call({ action: 'checkpoint', label: '我自己存的' })
+  assert.equal(manual.ok, true)
+  assert.equal(manual.recovery.source, 'manual')
+
+  const list = await call({ action: 'recoveries' })
+  const sources = list.list.map(r => r.source).sort()
+  assert.deepEqual(sources, ['agent', 'manual'])
+  H.cleanup(root)
+})
+
+test('tools/pre-execute 钩子：写文件类工具前自动拍保护点，且受开关与冷却约束', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'a.txt', 'dirty\n')
+  const { events, call } = await mountRepo(root)
+  const pre = events.get('tools/pre-execute') || []
+  assert.equal(pre.length, 1)
+  let nextCalled = false
+  const next = () => { nextCalled = true; return undefined }
+
+  await pre[0]({ toolName: 'write_file' }, next)
+  assert.equal(nextCalled, true, '必须放行写入，不能阻断 Agent')
+  let list = await call({ action: 'recoveries' })
+  assert.equal(list.list.length, 1)
+  assert.equal(list.list[0].source, 'agent')
+
+  // 冷却窗口内不重复拍
+  await pre[0]({ toolName: 'edit_file' }, next)
+  list = await call({ action: 'recoveries' })
+  assert.equal(list.list.length, 1)
+
+  // 只读工具不拍
+  await pre[0]({ toolName: 'read_file' }, next)
+  list = await call({ action: 'recoveries' })
+  assert.equal(list.list.length, 1)
+
+  // 关掉开关后不再拍（换一个工作区，避免冷却影响）
+  const root2 = H.makeRepo()
+  H.writeFile(root2, 'b.txt', 'dirty\n')
+  const second = await mountRepo(root2)
+  await second.call({ action: 'config', autoCheckpointBeforeAgent: false })
+  const pre2 = (second.events.get('tools/pre-execute') || [])[0]
+  await pre2({ toolName: 'write_file' }, next)
+  const list2 = await second.call({ action: 'recoveries' })
+  assert.equal(list2.list.length, 0)
+  assert.equal(list2.config.autoCheckpointBeforeAgent, false)
+  assert.ok(fs.existsSync(path.join(root2, '.git', 'git-guard-config.json')))
+
+  H.cleanup(root)
+  H.cleanup(root2)
+})
+
+test('config 路由：读写 autoCheckpointBeforeAgent 并持久化', async () => {
+  const root = H.makeRepo()
+  const { call } = await mountRepo(root, { autoCheckpointBeforeAgent: false })
+  const initial = await call({ action: 'snapshot' })
+  assert.equal(initial.config.autoCheckpointBeforeAgent, false)
+  const on = await call({ action: 'config', autoCheckpointBeforeAgent: true })
+  assert.equal(on.config.autoCheckpointBeforeAgent, true)
+  const saved = JSON.parse(fs.readFileSync(path.join(root, '.git', 'git-guard-config.json'), 'utf8'))
+  assert.equal(saved.autoCheckpointBeforeAgent, true)
+  H.cleanup(root)
+})
+
+test('conflicts / resolveConflict / resolveAllConflicts 路由真正改文件', async () => {
+  const root = H.makeRepo()
+  const body = ['top', '<<<<<<< HEAD', 'mine', '=======', 'theirs', '>>>>>>> other', 'bottom'].join('\n')
+  H.writeFile(root, 'merge 冲突.txt', `${body}\n`)
+  const { call } = await mountRepo(root)
+
+  const info = await call({ action: 'conflicts', path: 'merge 冲突.txt' })
+  assert.equal(info.ok, true)
+  assert.equal(info.count, 1)
+  assert.equal(info.blocks[0].oursPreview, 'mine')
+
+  const resolved = await call({ action: 'resolveConflict', path: 'merge 冲突.txt', blockId: 0, choice: 'both' })
+  assert.equal(resolved.ok, true)
+  assert.equal(resolved.remaining, 0)
+  assert.equal(fs.readFileSync(path.join(root, 'merge 冲突.txt'), 'utf8'), 'top\nmine\ntheirs\nbottom\n')
+
+  // 越界路径被拒绝
+  const bad = await call({ action: 'conflicts', path: '../../etc/passwd' })
+  assert.equal(bad.ok, false)
+  assert.equal(bad.error, 'bad-path')
+
+  // 一次性全解决
+  H.writeFile(root, 'merge 冲突.txt', `${body}\n${body}\n`)
+  const all = await call({ action: 'resolveAllConflicts', path: 'merge 冲突.txt', choice: 'theirs' })
+  assert.equal(all.ok, true)
+  assert.equal(all.remaining, 0)
+  assert.equal(fs.readFileSync(path.join(root, 'merge 冲突.txt'), 'utf8').includes('theirs'), true)
+  H.cleanup(root)
+})
+
+test('waitChange 长轮询：执行操作后立刻唤醒，而不是干等 8 秒', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'x.txt', 'hello\n')
+  const { call } = await mountRepo(root)
+  const first = await call({ action: 'snapshot' })
+  const version = first.version
+  assert.ok(version >= 0)
+
+  const pending = call({ action: 'waitChange', version, timeoutMs: 5000 })
+  const write = call({ action: 'checkpoint', label: '变化' })
+  const [changed] = await Promise.all([pending, write])
+  assert.equal(changed.ok, true)
+  assert.equal(changed.changed, true)
+  assert.ok(changed.version > version)
+  H.cleanup(root)
+})
+
+test('diagnose：把上下文塞进当前会话；没有 Agent 时降级返回 prompt', async () => {
+  const root = H.makeRepo()
+  const { call, injected } = await mountRepo(root)
+  const res = await call({ action: 'diagnose', kind: 'error', raw: 'fatal: 认证失败', plain: '登录信息过期' })
+  assert.equal(res.ok, true)
+  assert.equal(res.injected, true)
+  assert.equal(injected.length, 1)
+  assert.equal(injected[0].role, 'user')
+  assert.match(injected[0].content[0].text, /认证失败/)
+  assert.match(injected[0].content[0].text, /为什么失败/)
+
+  // 没有 agents 服务时优雅降级
+  const mod = await loadMod()
+  const h = mount(root, { agents: undefined })
+  mod.apply(h.ctx, {})
+  const plainCall = b => h.routes[0].fetch({ json: async () => b }).then(r => r.json())
+  const res2 = await plainCall({ action: 'diagnose', kind: 'conflict', path: 'a.js', count: 1, text: '<<<<<<< HEAD\nx\n' })
+  assert.equal(res2.ok, true)
+  assert.equal(res2.injected, false)
+  assert.match(res2.prompt, /<<<<<<< HEAD/)
+  H.cleanup(root)
+})
+
+test('tools/result 与 agent/turn-stopping 会触发版本推进（事件驱动刷新）', async () => {
+  const root = H.makeRepo()
+  const { events, call } = await mountRepo(root)
+  const base = (await call({ action: 'snapshot' })).version
+
+  const toolHandlers = events.get('tools/result') || []
+  assert.equal(toolHandlers.length, 1)
+  toolHandlers[0]({ toolName: 'write_file' }, { ok: true })
+
+  const after = await call({ action: 'waitChange', version: base, timeoutMs: 3000 })
+  assert.equal(after.changed, true, 'tools/result 应该推动版本号')
+
+  const turn = (events.get('agent/turn-stopping') || [])[0]
+  assert.equal(typeof turn, 'function')
+  turn({ agent: { id: 'a' }, turn: 1 })
+  const after2 = await call({ action: 'waitChange', version: after.version, timeoutMs: 3000 })
+  assert.equal(after2.changed, true, 'turn-stopping 也应该推动版本号')
+  H.cleanup(root)
+})
+
+test('没有 tools / agents 服务的老宿主仍能装载并服务 HTTP', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'a.txt', 'x\n')
+  const mod = await loadMod()
+  const routes = []
+  const ctx = {
+    sessions: { get: () => undefined },
+    workingDirectory: { defaultDirectory: root },
+    connection: { fetch: { register(spec) { routes.push(spec); return () => {} } } },
+    effect(fn) { return fn() },
+  }
+  mod.apply(ctx, {})
+  const call = b => routes[0].fetch({ json: async () => b }).then(r => r.json())
+  const snap = await call({ action: 'snapshot' })
+  assert.equal(snap.ok, true)
+  assert.ok(Array.isArray(snap.snapshot.entries))
+  H.cleanup(root)
+})
+
+// 真实宿主里 ctx.<service> 是注入守卫：没写进 inject 就读会抛
+// cannot get property "tools" without inject，整个插件装不起来。
+// 这里用一个"访问就抛"的 ctx 复现该行为，确保插件仍能装载（优雅降级）。
+test('宿主注入守卫拒绝直接访问 tools/agents 时，插件仍能装载并服务 HTTP', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'guard.txt', 'x\n')
+  const mod = await loadMod()
+  const routes = []
+  const guard = name => {
+    throw new Error(`cannot get property "${name}" without inject`)
+  }
+  const ctx = {
+    sessions: { get: () => undefined },
+    workingDirectory: { defaultDirectory: root },
+    connection: { fetch: { register(spec) { routes.push(spec); return () => {} } } },
+    effect(fn) { return fn() },
+    on() { return () => {} },
+    get(name) {
+      if (name === 'tools' || name === 'agents') return undefined
+      return undefined
+    },
+    get tools() { return guard('tools') },
+    get agents() { return guard('agents') },
+  }
+  assert.doesNotThrow(() => mod.apply(ctx, {}))
+  const call = b => routes[0].fetch({ json: async () => b }).then(r => r.json())
+  const snap = await call({ action: 'snapshot' })
+  assert.equal(snap.ok, true)
+  assert.ok(snap.snapshot.entries.some(e => e.path === 'guard.txt'))
+  const diag = await call({ action: 'diagnose', raw: 'boom', plain: '炸了' })
+  assert.equal(diag.ok, true)
+  assert.equal(diag.injected, false)
+  assert.ok(diag.prompt.length > 0)
+  H.cleanup(root)
+})
+

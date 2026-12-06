@@ -1,0 +1,5 @@
+# Mounts the Git Guard host plugin. The browser half is discovered
+# through the package's `dsh.client` manifest and `./client` export.
+- insert:
+    - id: git-guard
+      name: dsh-git-guard
