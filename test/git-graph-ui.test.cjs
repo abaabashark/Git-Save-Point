@@ -79,12 +79,41 @@ test('泳道色板：稳定、可回绕、够区分', () => {
   for (const c of set) assert.match(c, /^#[0-9a-f]{6}$/i)
 })
 
-test('活跃度条：零提交也有基线，峰值顶到最大高度', () => {
+test('活跃度条：零提交也有基线，峰值顶到最大高度（兼容纯数字数组和对象数组）', () => {
   assert.deepEqual(T.heatScale([], 16), [])
   assert.deepEqual(T.heatScale([{ count: 0 }, { count: 0 }], 16), [2, 2])
   const hs = T.heatScale([{ count: 1 }, { count: 4 }, { count: 2 }], 16)
   assert.equal(hs[1], 16, '峰值应等于最大高度')
   assert.ok(hs[0] >= 2 && hs[0] < hs[2] && hs[2] < hs[1], '应与提交数单调对应：' + hs.join(','))
+  const numHs = T.heatScale([0, 1, 4, 2], 16)
+  assert.deepEqual(numHs, [2, 4, 16, 8], '后端 heatBuckets 的纯数字数组必须正常缩放')
+})
+
+test('unwrapGraphPayload：正确解包宿主 { ok, cwd, graph: { commits, graph: { rows } } } 外层，历史不再误判为空', () => {
+  const hostOut = {
+    ok: true,
+    cwd: 'C:/repo',
+    graph: {
+      commits: [{ hash: 'a', parents: [], refs: [{ type: 'head', name: 'master', head: true }], subject: '初版', files: 1, adds: 2, dels: 0, date: '2026-12-07T02:59:00+08:00', author: 'me' }],
+      graph: { rows: [{ kind: 'commit', index: 0, hash: 'a', short: 'a', lane: 0, colorIndex: 0, parents: [], subject: '初版', isHead: true, refs: [{ type: 'head', name: 'master', head: true }], adds: 2, dels: 0, files: 1, date: '2026-12-07T02:59:00+08:00' }] },
+      heat: [0, 0, 1],
+      tags: [],
+      changed: 0,
+    },
+  }
+  const unwrapped = T.unwrapGraphPayload(hostOut)
+  assert.equal(unwrapped.commits.length, 1)
+  assert.equal(unwrapped.graph.rows.length, 1)
+  const el = T.CommitGraph({
+    api2: () => new Promise(() => {}), t, gitMode: false, snap: { summary: { changed: 0, files: 0, conflicts: 0 } },
+    onStart: () => {}, onQuickSave: () => {}, onMutated: () => {}, onGoFiles: () => {},
+    __initialData: unwrapped,
+  })
+  const text = flat(el)
+  assert.match(text, /初版/)
+  assert.match(text, /你在这里/)
+  assert.match(text, /master/)
+  assert.doesNotMatch(text, /还没有任何提交/)
 })
 
 test('可达集合：只沿父链回溯，不串到平行分支', () => {

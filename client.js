@@ -1302,12 +1302,28 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       return LANE_COLORS[i]
     }
 
+    /** 兼容后端 heatBuckets 返回的纯数字数组与单测的 {date,count} 对象数组。*/
+    function heatCountOf(d) {
+      if (typeof d === 'number') return Number.isFinite(d) ? d : 0
+      return d && typeof d.count === 'number' ? d.count : 0
+    }
+
     /** 把提交热力值映射成 1..maxH 的柱高（0 也给 2px，看起来像一条基线）。*/
     function heatScale(heat, maxH) {
       const h = maxH || 16
-      const counts = (heat || []).map(d => (d && typeof d.count === 'number' ? d.count : 0))
+      const counts = (heat || []).map(heatCountOf)
       const max = counts.reduce((a, b) => Math.max(a, b), 0)
       return counts.map(c => (max <= 0 ? 2 : Math.max(2, Math.round((c / max) * h))))
+    }
+
+    /** 兼容 host 路由返回外层 { ok, cwd, graph: { commits, graph: { rows }, heat, tags } }
+     *  与测试直接传入的扁平 { commits, graph: { rows }, heat, tags } 两种形态。*/
+    function unwrapGraphPayload(out) {
+      if (!out || typeof out !== 'object') return null
+      if (out.graph && typeof out.graph === 'object' && Array.isArray(out.graph.commits)) {
+        return out.graph
+      }
+      return out
     }
 
     /** 从某颗存档沿父链能走到的全部存档（用于"仅当前分支"过滤）。*/
@@ -1712,16 +1728,19 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 
     // ── 版本树：顶部活跃度条 ────────────────────────────────────────────────────
     function HeatStrip({ heat, t, tags, commits }) {
-      const hs = heatScale(heat, 16)
-      const peak = (heat || []).reduce((m, d) => Math.max(m, (d && d.count) || 0), 0)
+      const list = heat || []
+      const hs = heatScale(list, 16)
+      const peak = list.reduce((m, d) => Math.max(m, heatCountOf(d)), 0)
       return h('div', { className: 'gg-heat', title: fmt(t, 'graph.heat') },
         (hs.length ? hs : [2]).map((hgt, i) => {
-          const d = (heat || [])[i] || {}
+          const item = list[i]
+          const cnt = heatCountOf(item)
+          const dateLabel = (item && typeof item === 'object' && item.date) ? item.date : (list.length ? ('-' + (list.length - 1 - i) + 'd') : '')
           return h('span', {
             key: 'h' + i,
-            className: 'gg-heat-bar' + (d.count && d.count === peak && peak > 0 ? ' gg-hot' : ''),
+            className: 'gg-heat-bar' + (cnt && cnt === peak && peak > 0 ? ' gg-hot' : ''),
             style: { height: hgt + 'px' },
-            title: (d.date || '') + ' · ' + ((d.count || 0) + ''),
+            title: (dateLabel ? dateLabel + ' · ' : '') + String(cnt),
           })
         }),
         h('span', { className: 'gg-heat-meta' },
@@ -1737,9 +1756,9 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       if (active) cls.push('gg-on')
       if (focus) cls.push('gg-focus')
       if (row.gap) cls.push('gg-anim')
-      const refs = row.refs || []
+      const refs = Array.isArray(row.refs) ? row.refs : []
       const tags = refs.filter(r => r.type === 'tag')
-      const branches = refs.filter(r => r.type === 'branch')
+      const branches = refs.filter(r => r.type === 'branch' || (r.type === 'head' && r.name && r.name !== 'HEAD'))
       const remotes = refs.filter(r => r.type === 'remote')
       const here = refs.some(r => r.type === 'head' || r.head) || row.isHead
       const adds = row.adds || 0
@@ -1815,7 +1834,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         const name = String(tagName || '').trim()
         const out = await api2('createTag', { hash, name })
         if (!out || !out.ok) {
-          setTagErr(fmt(t, out && out.result && out.result.error === 'bad-tag' ? 'graph.tag.bad' : 'common.error'))
+          const errCode = (out && out.tag && out.tag.error) || (out && out.result && out.result.error)
+          setTagErr(fmt(t, errCode === 'bad-tag' ? 'graph.tag.bad' : 'common.error'))
           return
         }
         setTagName('')
@@ -1831,8 +1851,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         h('div', { className: 'gg-drawer-actions' },
           h('button', {
             className: 'gg-btn gg-dact gg-go',
-            onClick: () => onStart('branch', { branchName: 'copy-' + (row.short || 'save') }),
-          }, tl(t, gitMode, 'graph.drawer.openCopy'), h('small', null, 'git checkout -b copy-' + (row.short || ''))),
+            onClick: () => onStart('branch', { branchName: 'copy-' + (row.short || 'save'), hash }),
+          }, tl(t, gitMode, 'graph.drawer.openCopy'), h('small', null, 'git checkout -b copy-' + (row.short || '') + ' ' + (row.short || ''))),
           h('button', {
             className: 'gg-btn gg-dact',
             onClick: () => onStart('rollback', { hash }),
@@ -1893,7 +1913,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       }, [api2, hash, path, parents])
       if (!diff) return h('div', { className: 'gg-note' }, fmt(t, 'common.loading'))
       if (!diff.ok) return h('div', { className: 'gg-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
-      const view = diff.diff || {}
+      const view = diff.file || diff.diff || {}
       if (view.binary) return h('div', { className: 'gg-note' }, fmt(t, 'diff.binary'))
       const hunks = view.hunks || []
       if (hunks.length === 0) return h('div', { className: 'gg-note' }, fmt(t, 'diff.empty'))
@@ -1936,8 +1956,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
             path ? h('div', { className: 'gg-diff', key: 'diff' },
               !diff ? h('div', { className: 'gg-note' }, fmt(t, 'common.loading'))
                 : !diff.ok ? h('div', { className: 'gg-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
-                  : (diff.diff && diff.diff.hunks && diff.diff.hunks.length
-                    ? h(DiffLines, { hunks: diff.diff.hunks, t })
+                  : ((diff.file || diff.diff) && (diff.file || diff.diff).hunks && (diff.file || diff.diff).hunks.length
+                    ? h(DiffLines, { hunks: (diff.file || diff.diff).hunks, t })
                     : h('div', { className: 'gg-note' }, fmt(t, 'diff.empty')))) : null,
           ])
     }
@@ -1985,7 +2005,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
           if (!alive) return
           if (!out || !out.ok) { setErr((out && out.error && out.error.message) || fmt(t, 'graph.err')); return }
           setErr('')
-          setData(out)
+          setData(unwrapGraphPayload(out))
         })
         return () => { alive = false }
       }, [api2, scope, refreshKey])
@@ -1995,8 +2015,9 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       const total = commits.length
       const lanes = []
       for (const c of commits) {
-        for (const r of c.refs || []) {
-          if ((r.type === 'branch' || r.type === 'remote') && lanes.indexOf(r.name) < 0) lanes.push(r.name)
+        const refList = Array.isArray(c.refs) ? c.refs : []
+        for (const r of refList) {
+          if ((r.type === 'branch' || r.type === 'remote' || (r.type === 'head' && r.name && r.name !== 'HEAD')) && lanes.indexOf(r.name) < 0) lanes.push(r.name)
         }
       }
 
@@ -3316,7 +3337,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       // 仅供自动化测试（不影响宿主装载）：纯函数 + 字典 + 冲突行组件。
       __test: {
         DICTS, fmt, tl, buildSubTree, pruneChanged, normalizeNewFileDiff,
-        laneColor, lanePath, heatScale, reachableCommits, collapseRuns, visibleLayout,
+        laneColor, lanePath, heatScale, unwrapGraphPayload, reachableCommits, collapseRuns, visibleLayout,
         CONFLICT_LINE_RE, isConflictLine, DiffLines,
         GG_CSS, GG_GRAPH_CSS, GG_P3_CSS, GG_MAP_CSS,
         ROW_H, LANE_W, LANE_COLORS, bannerLayout,

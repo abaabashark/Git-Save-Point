@@ -197,3 +197,27 @@ test('host 入口：nlIntent 支持「存个档」，复合需求返回 needsAI 
   assert.match(handoff.prompt, /app\.js/)
   H.cleanup(root)
 })
+
+test('host 入口：graph 路由返回完整提交图（含正确 headHash、对象数组 refs、根提交单文件对比）', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'a.txt', 'hello\n')
+  const { call } = await mountRepo(root)
+  const s1 = await call({ action: 'execute', actionKey: 'save', input: { message: '第一档' }, confirmed: true })
+  assert.equal(s1.ok, true)
+
+  const out = await call({ action: 'graph', limit: 30, scope: 'all' })
+  assert.equal(out.ok, true)
+  const payload = out.graph
+  assert.ok(payload && Array.isArray(payload.commits) && payload.commits.length === 1)
+  assert.ok(Array.isArray(payload.commits[0].refs), 'refs 必须是解析后的对象数组，不能是原始字符串')
+  assert.ok(payload.graph && Array.isArray(payload.graph.rows) && payload.graph.rows.length === 1)
+  assert.equal(payload.graph.headHash, payload.commits[0].hash, 'headHash 必须匹配 HEAD 提交（不能传对象导致 null）')
+  assert.equal(payload.graph.rows[0].isHead, true)
+
+  // 根提交没有父提交时，compareFile(hash, hash, path) 也要能看到新增内容
+  const rootHash = payload.commits[0].hash
+  const fdiff = await call({ action: 'compareFile', from: rootHash, to: rootHash, path: 'a.txt' })
+  assert.equal(fdiff.ok, true)
+  assert.ok(fdiff.file && fdiff.file.hunks && fdiff.file.hunks.length > 0, '根提交单文件 diff 不应为空')
+  H.cleanup(root)
+})
