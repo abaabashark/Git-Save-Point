@@ -7,7 +7,7 @@ const { join } = require('node:path')
 
 const clientSrc = readFileSync(join(__dirname, '..', 'client.js'), 'utf8')
 
-function loadClient() {
+function loadClient(hooks = {}) {
   let loaded = null
   const window = { __ModuleLoader__: { load(def) { loaded = def } } }
   const React = {
@@ -17,6 +17,7 @@ function loadClient() {
     useCallback: (fn) => fn,
     useMemo: (fn) => fn(),
     useRef: (v) => ({ current: v }),
+    ...hooks,
   }
   const requireFn = (name) => {
     if (name === 'react') return React
@@ -73,7 +74,7 @@ function homeProps(extra) {
   return {
     calls,
     props: {
-      t, gitMode: false, snap, autoCp: true,
+      t, gitMode: false, snap, aiAvailable: true,
       onQuickSave: () => calls.push(['quick']),
       onStart: (action, input) => calls.push(['start', action, input]),
       onView: view => calls.push(['view', view]),
@@ -82,17 +83,17 @@ function homeProps(extra) {
     },
   }
 }
-test('GG_HUB_CSS: 三档尺寸、七种语义色、零裸 hex', () => {
+test('GG_HUB_CSS: single-column navigation and themed controls', () => {
   const css = T.GG_HUB_CSS
   assert.equal(typeof css, 'string')
   assert.ok(css.length > 600)
-  for (const name of ['gg-tile-lg', 'gg-tile-md', 'gg-tile-sm', 'gg-hub', 'gg-hero', 'gg-subbar', 'gg-tile-badge', 'gg-conflict-hero']) {
+  for (const name of ['gg-hub-primary', 'gg-hub-nav', 'gg-hub-command', 'gg-hub-pending', 'gg-tile-go', 'gg-hub', 'gg-hero', 'gg-subbar']) {
     assert.match(css, new RegExp('\\.' + name + '\\b'), name)
   }
   for (const name of ['gg-tone-save', 'gg-tone-ai', 'gg-tone-primary', 'gg-tone-branch', 'gg-tone-warn', 'gg-tone-danger', 'gg-tone-neutral']) {
     assert.match(css, new RegExp('\\.' + name + '\\b'), name)
   }
-  assert.match(css, /color-mix\(in srgb, var\(--gg-/)
+  assert.match(css, /color-mix\(in srgb,\s*var\(--gg-/)
   assert.doesNotMatch(css.replace(/var\([^)]*\)/g, ''), /#[0-9a-fA-F]{3,8}\b/)
   // 注入与导出
   assert.ok(T.GGStyles().children[0].includes(css))
@@ -103,80 +104,155 @@ test('GG_CSS: 紫色/青色语义变量带 DSH 回退', () => {
   assert.match(T.GG_CSS, /--gg-teal:\s*var\(--dsw-alias-color-cyan-primary\s*,\s*#0e7c86\)/)
 })
 
-test('HomeHub 有改动：分层结构、尺寸与色类', () => {
-  const { calls, props } = homeProps()
+const primary = tree => buttons(tree).filter(n => hasClass(n, 'gg-hub-primary'))
+const clean = { ...snap, summary: { changed: 0, staged: 0, untracked: 0, conflicts: 0 } }
+
+test('HomeHub keeps six destinations stable and the command entry compact', () => {
+  const { props, calls } = homeProps()
   const tree = T.HomeHub(props)
-  const text = textOf(tree)
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-hero')).length, 1)
-  assert.match(text, /default-workspace\/git-guard/)
-  assert.match(text, /main/)
-  assert.match(text, /↑1/)
-  assert.match(text, /↓2/)
-  assert.match(text, /\+10/)
-  assert.match(text, /-2/)
+  const nav = findAll(tree, n => n.type === 'nav')[0]
+  const links = buttons(nav)
+  assert.equal(links.length, 6)
+  for (const link of links) {
+    assert.equal(findAll(link, n => hasClass(n, 'gg-tile-go')).length, 1)
+    link.props.onClick()
+  }
+  assert.deepEqual(calls, [
+    ['view', 'files'], ['view', 'history'], ['view', 'branches'],
+    ['start', 'sync', {}], ['view', 'stash'], ['view', 'recovery'],
+  ])
+  assert.match(textOf(nav), /↑1 ↓2/)
+  byText(tree, '用一句话操作 Git')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['view', 'nl'])
+  assert.equal(byText(tree, '撤回改动').length, 0)
+  assert.equal(byText(tree, 'AI 审查改动').length, 0)
+})
 
-  const lg = buttons(tree).filter(n => hasClass(n, 'gg-tile-lg'))
-  const md = buttons(tree).filter(n => hasClass(n, 'gg-tile-md'))
-  const sm = buttons(tree).filter(n => hasClass(n, 'gg-tile-sm'))
-  assert.equal(lg.length, 3)
-  assert.equal(md.length, 6)
-  assert.equal(sm.length, 4)
-
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-lg') && hasClass(n, 'gg-tone-save')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-lg') && hasClass(n, 'gg-tone-primary')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-lg') && hasClass(n, 'gg-tone-ai')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-md') && hasClass(n, 'gg-tone-ai')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-md') && hasClass(n, 'gg-tone-branch')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-sm') && hasClass(n, 'gg-tone-warn')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-sm') && hasClass(n, 'gg-tone-danger')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tile-sm') && hasClass(n, 'gg-tone-neutral')))
-
-  const quick = byText(tree, '一键快速存档')[0]
-  assert.equal(quick.props.disabled, false)
-  const msg = byText(tree, '写说明存档')[0]
-  assert.equal(msg.props.disabled, false)
-  msg.props.onClick()
-  assert.deepEqual(calls.pop(), ['start', 'save', {}])
-  byText(tree, 'AI 智能存档')[0].props.onClick()
+test('HomeHub explains the actual quick-save scope and distinguishes immediate, custom and proposed saves', () => {
+  const { props, calls } = homeProps({ latestCommit: { subject: '修复排序', date: '2026-12-07T09:00:00Z' } })
+  const tree = T.HomeHub(props)
+  assert.match(textOf(tree), /3 个文件有改动/)
+  assert.match(textOf(tree), /main/)
+  assert.match(textOf(tree), /仅保存 1 个文件的已暂存内容/)
+  assert.match(textOf(tree), /修复排序/)
+  assert.equal(findAll(tree, n => n.type === 'time')[0].props.dateTime, props.latestCommit.date)
+  assert.equal(primary(tree).length, 1)
+  assert.match(textOf(primary(tree)[0]), /AI 智能存档/)
+  assert.match(textOf(tree), /让 AI 为这 3 个文件分组/)
+  primary(tree)[0].props.onClick()
   assert.deepEqual(calls.pop(), ['agent', 'smartSave', {}])
+  byText(tree, '快速存档')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['quick'])
+  byText(tree, '写存档说明')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['start', 'save', {}])
+  const all = T.HomeHub({ ...props, snap: { ...snap, summary: { ...snap.summary, staged: 0 } } })
+  assert.match(textOf(all), /保存全部 3 个改动文件/)
+  const directories = T.HomeHub({ ...props, snap: { ...snap, summary: { changed: 2, untrackedDirs: 1 } } })
+  assert.match(textOf(directories), /为这 2 项改动分组/)
+  assert.match(textOf(directories), /含新目录中的文件/)
+})
+
+test('HomeHub prioritizes conflicts and reviewable proposals', () => {
+  const proposal = { id: 'p', groups: [{}, {}] }
+  const { props, calls } = homeProps({ proposal, task: { phase: 'waiting' }, onReviewProposal: p => calls.push(['review', p.id]) })
+  const review = T.HomeHub(props)
+  assert.match(textOf(primary(review)[0]), /查看存档方案/)
+  assert.match(textOf(review), /2 组/)
+  primary(review)[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['review', 'p'])
+  const conflict = T.HomeHub({ ...props, snap: { ...snap, summary: { ...snap.summary, conflicts: 2 } } })
+  assert.match(textOf(primary(conflict)[0]), /处理 2 个冲突文件/)
+  primary(conflict)[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['view', 'files'])
+  assert.equal(byText(conflict, '快速存档').length, 0)
+})
+
+test('HomeHub explains waiting, delay and failure and keeps manual saves available', () => {
+  const { props, calls } = homeProps()
+  for (const [phase, expected] of [['sending', /正在发送/], ['waiting', /等待 AI/], ['delayed', /暂未返回/]]) {
+    const tree = T.HomeHub({ ...props, task: { phase } })
+    assert.match(textOf(findAll(tree, n => n.props && n.props.role === 'status')[0]), expected)
+    assert.match(textOf(tree), /当前对话/)
+    assert.equal(byText(tree, '让 AI 为这').length, 0)
+    assert.equal(byText(tree, '重新请求分组').length, phase === 'delayed' ? 1 : 0)
+    byText(tree, '写存档说明')[0].props.onClick()
+    assert.deepEqual(calls.pop(), ['start', 'save', {}])
+  }
+  const failed = T.HomeHub({ ...props, task: { phase: 'failed', text: '会话连接已断开' } })
+  assert.match(textOf(failed), /会话连接已断开/)
+  primary(failed)[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['quick'])
+  byText(failed, '重新请求分组')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['agent', 'smartSave', {}])
+  const offline = T.HomeHub({ ...props, aiAvailable: false })
+  assert.match(textOf(primary(offline)[0]), /快速存档/)
+  assert.match(textOf(offline), /无法使用 AI 分组/)
+  assert.equal(byText(offline, '重新请求分组').length, 0)
+  const disconnected = T.HomeHub({ ...props, aiAvailable: false, aiUnavailableReason: '连接会话后即可分组' })
+  assert.match(textOf(disconnected), /连接会话后即可分组/)
+})
+
+test('HomeHub sends clean worktrees to history or to a sync preview when ahead', () => {
+  const { props, calls } = homeProps({ snap: clean })
+  const ahead = T.HomeHub(props)
+  assert.match(textOf(ahead), /工作区干净/)
+  assert.equal(byText(ahead, '快速存档').length, 0)
+  primary(ahead)[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['start', 'sync', {}])
+  const history = T.HomeHub({ ...props, snap: { ...clean, aheadBehind: null } })
+  primary(history)[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['view', 'history'])
+})
+
+test('HomeHub renders an active action or result in place and keeps repository navigation', () => {
+  const { props } = homeProps({ feedback: { type: 'div', props: {}, children: ['Review this action'] } })
+  const tree = T.HomeHub(props)
+  assert.equal(primary(tree).length, 0)
+  assert.match(textOf(tree), /Review this action/)
+  assert.equal(buttons(findAll(tree, n => n.type === 'nav')[0]).length, 6)
+})
+
+test('AI 智能存档在两种模式和各种仓库状态下都有唯一的同名入口', () => {
+  const { props, calls } = homeProps()
+  for (const gitMode of [false, true]) {
+    for (const [extra, disabled, explanation] of [
+      [{}, false, /分组/],
+      [{ snap: clean }, true, /没有待存档的改动/],
+      [{ aiAvailable: false }, true, /无法使用 AI/],
+      [{ snap: { ...snap, summary: { ...snap.summary, conflicts: 1 } } }, true, /解决文件冲突后/],
+      [{ task: { phase: 'waiting' } }, true, /等待 AI/],
+      [{ saving: true }, true, /正在存档/],
+      [{ confirming: true, feedback: '确认执行' }, true, /完成或取消/],
+      [{ feedback: '已完成' }, false, /分组/],
+    ]) {
+      const tree = T.HomeHub({ ...props, gitMode, ...extra })
+      const entries = byText(tree, 'AI 智能存档')
+      assert.equal(entries.length, 1)
+      assert.equal(entries[0].props.disabled, disabled)
+      assert.match(textOf(tree), explanation)
+      if (!disabled) {
+        entries[0].props.onClick()
+        assert.deepEqual(calls.pop(), ['agent', 'smartSave', {}])
+      }
+    }
+    const review = T.HomeHub({ ...props, gitMode, aiAvailable: false, proposal: { id: 'ready', groups: [] },
+      onReviewProposal: p => calls.push(['review', p.id]) })
+    byText(review, 'AI 智能存档')[0].props.onClick()
+    assert.deepEqual(calls.pop(), ['review', 'ready'])
+  }
+})
+
+test('FilesPanel places AI review and guarded discard next to the affected files', () => {
+  const { props, calls } = homeProps({ selected: new Set() })
+  const tree = T.FilesPanel(props)
   byText(tree, 'AI 审查改动')[0].props.onClick()
   assert.deepEqual(calls.pop(), ['agent', 'reviewChanges', {}])
-
-  // 入口跳转
-  byText(tree, '改动文件')[0].props.onClick()
-  assert.deepEqual(calls.pop(), ['view', 'files'])
-  byText(tree, '分支管理')[0].props.onClick()
-  assert.deepEqual(calls.pop(), ['view', 'branches'])
-  byText(tree, '同步远程')[0].props.onClick()
-  assert.deepEqual(calls.pop(), ['start', 'sync', {}])
-  byText(tree, '撤回改动')[0].props.onClick()
-  assert.deepEqual(calls.pop(), ['start', 'revert', {}])
-  byText(tree, '保护设置')[0].props.onClick()
-  assert.deepEqual(calls.pop(), ['view', 'settings'])
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-conflict-hero')).length, 0)
-})
-
-test('HomeHub 无改动：存档禁用 + 安心提示', () => {
-  const clean = { ...snap, summary: { changed: 0, staged: 0, untracked: 0, conflicts: 0, files: 0 }, stats: { adds: 0, dels: 0 } }
-  const { props } = homeProps({ snap: clean })
-  const tree = T.HomeHub(props)
-  assert.match(textOf(tree), /工作区干净/)
-  assert.equal(byText(tree, '一键快速存档')[0].props.disabled, true)
-  assert.equal(byText(tree, '写说明存档')[0].props.disabled, true)
-})
-
-test('HomeHub 有冲突：置顶急救区跳改动文件', () => {
-  const bad = { ...snap, summary: { ...snap.summary, conflicts: 2 } }
-  const { calls, props } = homeProps({ snap: bad })
-  const tree = T.HomeHub(props)
-  const hero = findAll(tree, n => hasClass(n, 'gg-conflict-hero'))
-  assert.equal(hero.length, 1)
-  assert.match(textOf(hero[0]), /处理 2 个冲突文件/)
-  const btn = buttons(hero[0])[0]
-  assert.ok(hasClass(btn, 'gg-tile-lg'))
-  assert.ok(hasClass(btn, 'gg-tone-danger'))
-  btn.props.onClick()
-  assert.deepEqual(calls.pop(), ['view', 'files'])
+  assert.equal(byText(tree, '撤回改动').length, 0)
+  const picked = T.FilesPanel({ ...props, selected: new Set(['foo.js']) })
+  byText(picked, '丢弃改动')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['start', 'discard', {}])
+  assert.equal(byText(T.FilesPanel({ ...props, aiAvailable: false }), 'AI 审查改动').length, 0)
+  assert.equal(byText(T.FilesPanel({ ...props, task: { phase: 'waiting' } }), 'AI 审查改动')[0].props.disabled, false)
 })
 
 test('SubpageBar：返回、标题与右侧插槽', () => {
@@ -249,15 +325,13 @@ test('GitGuardPanel 默认落在大厅', () => {
   assert.equal(findAll(tree, n => hasClass(n, 'gg-nav')).length, 0)
 })
 
-test('HomeHub：AI 智能存档、AI 审查与改码护栏', () => {
+test('HomeHub：AI 改码护栏的二次确认与恢复点', () => {
   const { calls, props } = homeProps({
     latestAgentRecovery: { id: 'r1', label: 'AI 改码前', createdAt: Date.UTC(2026, 11, 7, 8, 0, 0) },
     onRestoreRecovery: r => calls.push(['restore', r.id]),
   })
   const tree = T.HomeHub(props)
   const text = textOf(tree)
-  assert.match(text, /AI 智能存档/)
-  assert.match(text, /AI 审查改动/)
   assert.match(text, /AI 改码前已自动备份/)
   assert.ok(findAll(tree, n => hasClass(n, 'gg-guard')).length === 1)
   byText(tree, '退回 AI 改码前')[0].props.onClick()
@@ -357,15 +431,128 @@ test('DiffView：AI 冲突推荐徽标、理由与 custom 融合预览', () => {
   assert.deepEqual(calls.pop(), ['agent', 'smartConflict', { path: 'src/a.js' }])
 })
 
-test('GitGuardPanel：有提议时顶栏下方自动出现托盘', () => {
+test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
   const id = 'hub-tray-panel'
-  const st = T.storeFor(id)
+  const slots = []
+  let cursor = 0
+  const panel = loadClient({
+    useState(init) {
+      const slot = cursor++
+      if (!(slot in slots)) slots[slot] = typeof init === 'function' ? init() : init
+      return [slots[slot], value => { slots[slot] = typeof value === 'function' ? value(slots[slot]) : value }]
+    },
+  }).__test
+  const render = () => {
+    cursor = 0
+    return panel.GitGuardPanel({ t, ggSessionId: id })
+  }
+  const st = panel.storeFor(id)
   st.snap = snap
   st.proposals = [{
     id: 'p1', kind: 'commits', summary: '建议 1 笔',
     groups: [{ message: 'feat: x', paths: ['a.js'] }], exclude: [],
   }]
+  const tree = render()
+  assert.equal(findAll(tree, n => hasClass(n, 'gg-tray')).length, 0)
+  byText(tree, '查看存档方案')[0].props.onClick()
+  const review = render()
+  assert.equal(findAll(review, n => hasClass(n, 'gg-tray')).length, 1)
+  assert.match(textOf(review), /建议 1 笔/)
+})
+
+test('GitGuardPanel keeps a pending conflict review accessible on the home page', () => {
+  const id = 'hub-conflict-tray'
+  const st = T.storeFor(id)
+  st.snap = snap
+  st.proposals = [{ id: 'p1', kind: 'conflict', path: 'config.js', decisions: [] }]
   const tree = T.GitGuardPanel({ t, ggSessionId: id })
   assert.equal(findAll(tree, n => hasClass(n, 'gg-tray')).length, 1)
-  assert.match(textOf(tree), /AI 智能存档方案/)
+  assert.match(textOf(tree), /config\.js/)
+})
+
+test('慢速存档在首页和输入框两处立即反馈，连续点击只提交一次', async ctx => {
+  const client = loadClient().__test
+  const props = { t, ggSessionId: 'slow-save' }
+  const st = client.storeFor(props.ggSessionId)
+  st.snap = snap
+  let finish
+  let executions = 0
+  ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    if (JSON.parse(init.body).action === 'snapshot') {
+      return { ok: true, json: async () => ({ ok: true, snapshot: clean }) }
+    }
+    executions++
+    return new Promise(resolve => { finish = () => resolve({
+      ok: true, json: async () => ({ ok: true, result: { ok: true }, snapshot: clean }),
+    }) })
+  })
+  const panel = () => client.GitGuardPanel(props)
+  const banner = () => client.PendingBanner(props, { current: null })
+  const quick = byText(panel(), '快速存档')[0]
+  const dock = byText(banner(), '快速存档')[0]
+  const first = quick.props.onClick()
+  const second = dock.props.onClick()
+  const third = quick.props.onClick()
+  assert.equal(byText(panel(), '正在存档')[0].props.disabled, true)
+  assert.match(textOf(panel()), /请稍候，无需再次点击/)
+  assert.equal(byText(banner(), '快速存档')[0].props.disabled, true)
+  assert.match(textOf(banner()), /正在存档/)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(executions, 1)
+  finish()
+  await Promise.all([first, second, third])
+  assert.equal(st.pending.size, 0)
+  assert.match(textOf(banner()), /已存档/)
+})
+
+test('计划预览从第一次点击起显示忙碌；断线后释放按钮并允许重新发送', async ctx => {
+  const client = loadClient().__test
+  const props = { t, ggSessionId: 'slow-preview' }
+  client.storeFor(props.ggSessionId).snap = snap
+  let finish
+  let calls = 0
+  ctx.mock.method(globalThis, 'fetch', () => {
+    calls++
+    return new Promise((resolve, reject) => { finish = () => reject(new Error('offline')) })
+  })
+  const render = () => client.GitGuardPanel(props)
+  const sync = byText(render(), '同步远程')[0]
+  const first = sync.props.onClick()
+  const repeat = sync.props.onClick()
+  assert.equal(first, repeat)
+  assert.equal(byText(render(), '正在准备操作预览')[0].props.disabled, true)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls, 1)
+  finish()
+  await first
+  assert.match(textOf(render()), /未能生成预览，可以重试/)
+  assert.equal(byText(render(), '同步远程')[0].props.disabled, false)
+  const retry = byText(render(), '重试预览')[0].props.onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls, 2)
+  finish()
+  await retry
+})
+
+test('存档回执丢失时提示核对，刷新结果不会再次提交', async ctx => {
+  const client = loadClient().__test
+  const props = { t, ggSessionId: 'lost-save-receipt' }
+  client.storeFor(props.ggSessionId).snap = snap
+  let executions = 0
+  ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    if (JSON.parse(init.body).action === 'execute') {
+      executions++
+      throw new Error('offline')
+    }
+    return { ok: true, json: async () => ({ ok: true, snapshot: clean }) }
+  })
+  const panel = () => client.GitGuardPanel(props)
+  const banner = () => client.PendingBanner(props, { current: null })
+  await byText(banner(), '快速存档')[0].props.onClick()
+  assert.match(textOf(banner()), /执行结果待确认/)
+  assert.match(textOf(panel()), /没有收到操作结果/)
+  assert.equal(byText(banner(), '快速存档').length, 0)
+  await byText(panel(), '刷新查看结果')[0].props.onClick()
+  assert.match(textOf(panel()), /已刷新仓库状态/)
+  assert.equal(executions, 1)
 })

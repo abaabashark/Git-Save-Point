@@ -31,6 +31,47 @@ const mod = loadClient()
 const T = mod.__test
 const tr = dict => key => (dict[key] === undefined ? key : dict[key])
 
+test('智能存档等待目标会话的投递回执，使用方案的请求 ID 排队', async () => {
+  let accept
+  let received
+  const session = { prompt(...args) {
+    received = args
+    return new Promise(resolve => { accept = resolve })
+  } }
+  const prepared = { ok: true, sessionId: 'A', cwd: '/one', requestId: 'task-1', prompt: 'Review changes' }
+  const delivery = { ...prepared, getSession: () => session, onPrepared: () => true }
+  let settled = false
+  const sent = T.triggerAgentTask(async (name, body) => {
+    assert.equal(name, 'agentTask')
+    assert.equal(body.kind, 'smartSave')
+    return prepared
+  }, 'smartSave', {}, delivery).then(out => { settled = true; return out })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(settled, false)
+  assert.deepEqual(received, [[{ type: 'text', text: prepared.prompt }], 'queue', undefined, 'task-1'])
+  accept({ ok: true, value: { accepted: true } })
+  assert.deepEqual(await sent, { ok: true, requestId: 'task-1' })
+})
+
+test('缺少会话、投递被拒、缺少回执与准备期间切换仓库都有独立结果', async () => {
+  const prepared = { ok: true, sessionId: 'A', cwd: '/one', requestId: 'task-1', prompt: 'test' }
+  const api = async () => prepared
+  const failure = { code: 'session/not-found', message: 'session closed' }
+  let calls = 0
+  const session = { prompt: () => { calls++; return { ok: false, error: failure } } }
+  const delivery = { ...prepared, getSession: () => session, onPrepared: () => true }
+  const run = overrides => T.triggerAgentTask(api, 'smartSave', {}, { ...delivery, ...overrides })
+  assert.equal((await run({ getSession: () => null })).error, 'no-session')
+  assert.equal((await run({ sessionId: 'B' })).error, 'scope-changed')
+  assert.equal((await run({ cwd: '/two' })).error, 'scope-changed')
+  assert.equal((await run({ onPrepared: () => false })).error, 'scope-changed')
+  assert.equal(calls, 0)
+  assert.deepEqual((await run({})).error, failure)
+  assert.equal(calls, 1)
+  session.prompt = async () => ({ ok: true })
+  assert.equal((await run({})).error, 'no-receipt')
+})
+
 test('中英字典键完全对齐（少一条文案就是界面上的一句英文/中文混搭）', () => {
   const zh = Object.keys(T.DICTS.zh).sort()
   const en = Object.keys(T.DICTS.en).sort()
@@ -193,6 +234,26 @@ test('切换仓库时，进行中的旧仓库 snapshot 响应不能回写覆盖�
   } finally {
     globalThis.fetch = realFetch
   }
+})
+
+test('等待中的存档只由本次请求的提交建议完成，切换仓库后清空状态', async t => {
+  const sid = 'session-awaiting-save'
+  const st = T.storeFor(sid)
+  const snapshot = { root: '/repo' }
+  st.snap = snapshot
+  st.cwd = snapshot.root
+  st.saveTask = { requestId: 'save', phase: 'waiting' }
+  const payload = { ok: true, cwd: '/repo', snapshot, proposals: [{ kind: 'commits', requestId: 'review' }] }
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => payload }))
+  await T.refreshSnapshot(sid)
+  assert.equal(st.saveTask.phase, 'waiting')
+  payload.proposals.push({ kind: 'commits', requestId: 'save' })
+  await T.refreshSnapshot(sid)
+  assert.equal(st.saveTask, null)
+  assert.equal(st.lastSaveRequest, 'save')
+  T.applySnapshot(sid, { root: '/other' })
+  assert.equal(st.lastSaveRequest, null)
+  assert.deepEqual(st.proposals, [])
 })
 
 test('focusErrorLines：大段 CRLF warning 刷屏时优先提炼真正的 error/fatal 行', () => {
