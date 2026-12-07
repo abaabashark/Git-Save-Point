@@ -586,37 +586,51 @@ test('appendGitignore 安全去重追加，dismissProposal 能移除提议', asy
   assert.equal((await snapshotOf(call)).proposals.length, 0)
 })
 
-test('agentTask 四种任务都注入受限上下文 Prompt', async () => {
+test('agentTask 为客户端准备受限 Prompt，回调示例包含对应请求 ID', async () => {
   const root = makeRepo({ 'src/a.js': 'one\n' })
   commitAll(root, 'chore: base')
   fs.writeFileSync(path.join(root, 'src/a.js'), 'one\ntwo\n')
   fs.writeFileSync(path.join(root, 'extra.txt'), 'extra\n')
   const hash = git(root, ['rev-parse', 'HEAD']).trim()
-  const { call, injected } = await startHost(root)
+  const { call, injected, tools } = await startHost(root)
 
-  const save = await call({ action: 'agentTask', kind: 'smartSave' })
+  const task = (kind, extra) => call({ action: 'agentTask', sessionId: 's1', kind, ...extra })
+  const save = await task('smartSave')
   assert.equal(save.ok, true)
-  assert.equal(save.injected, true)
+  assert.equal(save.sessionId, 's1')
+  assert.equal(save.cwd, root)
+  assert.match(save.requestId, /^[0-9a-f-]{36}$/)
+  assert.ok(save.prompt.includes(save.requestId))
   assert.match(save.prompt, /propose_commits/)
   assert.match(save.prompt, /src\/a\.js \+1/)
   assert.match(save.prompt, /extra\.txt \+1/)
 
-  const review = await call({ action: 'agentTask', kind: 'reviewChanges' })
+  const review = await task('reviewChanges')
   assert.equal(review.ok, true)
   assert.match(review.prompt, /审查/)
 
-  const explain = await call({ action: 'agentTask', kind: 'explainCommit', hash })
+  const explain = await task('explainCommit', { hash })
   assert.equal(explain.ok, true)
   assert.match(explain.prompt, /chore: base/)
 
   fs.writeFileSync(path.join(root, 'conflict.txt'), CONFLICT_TEXT)
-  const conflict = await call({ action: 'agentTask', kind: 'smartConflict', path: 'conflict.txt' })
+  const conflict = await task('smartConflict', { path: 'conflict.txt' })
   assert.equal(conflict.ok, true)
   assert.match(conflict.prompt, /propose_conflict_resolution/)
   assert.match(conflict.prompt, /冲突块 #0/)
 
-  assert.equal(injected.length, 4)
-  assert.ok(injected[0].content[0].text.includes('propose_commits'))
+  assert.ok(conflict.prompt.includes(conflict.requestId))
+  const callback = { action: 'propose_conflict_resolution', requestId: conflict.requestId, decisions: [{ blockId: 0, choice: 'ours' }] }
+  const tool = toolOf({ tools })
+  const context = { agent: { id: 's1' } }
+  assert.equal((await tool.execute({ ...callback, path: 'src/a.js' }, context)).error, 'wrong-path')
+  const conflictResult = await tool.execute({ ...callback, path: 'conflict.txt' }, context)
+  assert.equal(conflictResult.proposal.requestId, conflict.requestId)
+  const saveResult = await tool.execute({
+    action: 'propose_commits', requestId: save.requestId, groups: [{ message: 'feat: extra', paths: ['extra.txt'] }],
+  }, context)
+  assert.equal(saveResult.proposal.requestId, save.requestId)
+  assert.equal(injected.length, 0)
 })
 
 test('agentTask smartConflict：没传 path 时自动挑第一个冲突文件，只带上下 8 行', async () => {
@@ -632,7 +646,7 @@ test('agentTask smartConflict：没传 path 时自动挑第一个冲突文件，
   assert.throws(() => git(root, ['merge', 'other']))
 
   const { call } = await startHost(root)
-  const auto = await call({ action: 'agentTask', kind: 'smartConflict' })
+  const auto = await call({ action: 'agentTask', kind: 'smartConflict', sessionId: 's1' })
   assert.equal(auto.ok, true)
   assert.match(auto.prompt, /conflict\.txt/)
   assert.match(auto.prompt, /冲突块 #0/)
@@ -644,22 +658,131 @@ test('agentTask smartConflict：没有冲突文件时明确失败，不注入空
   const root = makeRepo({ 'base.txt': 'base\n' })
   commitAll(root, 'chore: base')
   const { call, injected } = await startHost(root)
-  const result = await call({ action: 'agentTask', kind: 'smartConflict' })
+  const result = await call({ action: 'agentTask', kind: 'smartConflict', sessionId: 's1' })
   assert.equal(result.ok, false)
   assert.equal(result.error, 'no-conflicts')
   assert.equal(injected.length, 0)
 })
 
-test('没有 Agent 时 agentTask 降级返回 prompt，而不是失败', async () => {
+test('agentTask 需要会话；工具注册失败会说明原因，讲解与纯文本审查仍可用', async () => {
   const root = makeRepo({ 'base.txt': 'base\n' })
   commitAll(root, 'chore: base')
   fs.writeFileSync(path.join(root, 'next.txt'), 'next\n')
-  const { call } = await startHost(root, { agents: {} })
-  const result = await call({ action: 'agentTask', kind: 'smartSave' })
-  assert.equal(result.ok, true)
-  assert.equal(result.injected, false)
-  assert.equal(result.note, 'no-agent')
-  assert.match(result.prompt, /propose_commits/)
+  const { call } = await startHost(root, { tools: { register() { throw new Error('tool already registered') } } })
+  const snap = await snapshotOf(call)
+  assert.equal(snap.aiAvailable, false)
+  assert.deepEqual(snap.latestCommit, { subject: 'chore: base', date: snap.snapshot.head.date })
+  assert.equal((await call({ action: 'agentTask', kind: 'smartSave' })).error, 'no-session')
+  for (const kind of ['smartSave', 'smartConflict']) {
+    const result = await call({ action: 'agentTask', kind, sessionId: 's1' })
+    assert.equal(result.error, 'tool-unavailable')
+    assert.match(result.message, /tool already registered/)
+  }
+  const review = await call({ action: 'agentTask', kind: 'reviewChanges', sessionId: 's1' })
+  assert.equal(review.ok, true)
+  assert.doesNotMatch(review.prompt, /propose_commits/)
+  const explain = await call({ action: 'agentTask', kind: 'explainCommit', sessionId: 's1' })
+  assert.equal(explain.ok, true)
+  assert.match(explain.prompt, /chore: base/)
+})
+
+test('智能存档校验真实 Agent 会话、仓库、任务类型与重试 ID；共享仓库的提议独立', async () => {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-bound-ws-'))
+  const repoA = initRepoAt(workspace, 'a', { 'shared.txt': 'in A' })
+  const repoB = initRepoAt(workspace, 'b', { 'shared.txt': 'in B' })
+  const { call, tools } = await startHost(workspace, { agents: undefined })
+  const def = toolOf({ tools })
+  const a = { agent: { id: 'session-a' } }
+  const b = { agent: { id: 'session-b' } }
+  const select = (exec, dir) => call({ action: 'selectRepo', sessionId: exec.agent.id, dir })
+  const snapshot = exec => call({ action: 'snapshot', sessionId: exec.agent.id })
+  const prepare = exec => call({ action: 'agentTask', kind: 'smartSave', sessionId: exec.agent.id })
+  const args = { action: 'propose_commits', groups: [{ message: 'feat: shared', paths: ['shared.txt'] }] }
+  const propose = (requestId, exec) => def.execute({ ...args, requestId }, exec)
+
+  await select(a, repoA)
+  await select(b, repoA)
+  const old = await prepare(a)
+  const fresh = await prepare(a)
+  const review = await call({ action: 'agentTask', kind: 'reviewChanges', sessionId: a.agent.id })
+  const other = await prepare(b)
+  assert.ok(fresh.prompt.includes('in A'))
+  assert.notEqual(old.requestId, fresh.requestId)
+  assert.equal((await snapshot(a)).aiAvailable, true)
+  assert.equal((await propose(old.requestId, a)).error, 'stale-request')
+  assert.equal((await propose(fresh.requestId, b)).error, 'stale-request')
+  assert.equal((await propose(fresh.requestId, {})).error, 'stale-request')
+  assert.equal((await propose(fresh.requestId, { ...b, sessionId: a.agent.id })).error, 'wrong-session')
+  assert.equal((await def.execute(args, a)).error, 'request-id-required')
+  assert.equal((await def.execute({ action: 'propose_action', requestId: fresh.requestId }, a)).error, 'wrong-action')
+  assert.deepEqual((await snapshot(a)).proposals, [])
+  const acceptedB = await propose(other.requestId, b)
+  const acceptedA = await propose(fresh.requestId, a)
+  assert.equal(acceptedA.proposal.cwd, repoA)
+  assert.equal(acceptedA.proposal.requestId, fresh.requestId)
+  assert.equal(acceptedA.proposal.sessionId, a.agent.id)
+  assert.deepEqual((await snapshot(a)).proposals.map(p => p.id), [acceptedA.proposal.id])
+  assert.deepEqual((await snapshot(b)).proposals.map(p => p.id), [acceptedB.proposal.id])
+  const reviewed = await propose(review.requestId, a)
+  assert.equal(reviewed.ok, true)
+  assert.deepEqual((await snapshot(a)).proposals.map(p => p.requestId), [fresh.requestId, review.requestId])
+  assert.equal((await propose(fresh.requestId, a)).error, 'stale-request')
+  const crossApply = await call({ action: 'applyCommitProposal', id: acceptedA.proposal.id, groups: args.groups, sessionId: b.agent.id })
+  assert.equal(crossApply.error, 'not-found')
+  assert.equal((await call({ action: 'dismissProposal', id: acceptedA.proposal.id, sessionId: b.agent.id })).ok, false)
+  assert.equal(git(repoA, ['status', '--porcelain']).trim(), '?? shared.txt')
+
+  const pending = await prepare(a)
+  await select(a, repoB)
+  assert.equal((await def.execute({ action: 'snapshot' }, a)).cwd, repoB)
+  assert.equal((await propose(pending.requestId, a)).error, 'stale-request')
+  await select(a, repoA)
+  assert.equal((await propose(pending.requestId, a)).error, 'stale-request')
+  const firstApply = call({ action: 'applyCommitProposal', id: acceptedA.proposal.id, sessionId: a.agent.id })
+  const overlapping = await call({ action: 'applyCommitProposal', id: acceptedB.proposal.id, sessionId: b.agent.id })
+  assert.equal(overlapping.error, 'busy')
+  assert.equal((await firstApply).ok, true)
+  const replay = await call({ action: 'applyCommitProposal', id: acceptedA.proposal.id, groups: args.groups, sessionId: a.agent.id })
+  assert.equal(replay.error, 'not-found')
+  assert.equal(git(repoA, ['rev-list', '--count', 'HEAD']).trim(), '1')
+})
+
+test('智能存档读取新目录的文件与已暂存的差异', async () => {
+  const root = makeRepo({ 'src/new.txt': 'nested bytes\n' })
+  const { call } = await startHost(root)
+  const task = () => call({ action: 'agentTask', kind: 'smartSave', sessionId: 's1' })
+  const nested = await task()
+  assert.equal(nested.ok, true)
+  assert.match(nested.prompt, /src\/new\.txt/)
+  assert.match(nested.prompt, /\+nested bytes/)
+  git(root, ['add', 'src/new.txt'])
+  const staged = await task()
+  assert.match(staged.prompt, /\+nested bytes/)
+})
+
+test('宿主工具服务延迟启动或卸载时同步发布 AI 能力', async () => {
+  const root = makeRepo({})
+  let activate
+  let cleanup
+  let disposed = false
+  const { call } = await startHost(root, {
+    inject(names, callback) {
+      assert.deepEqual(names, ['tools'])
+      activate = callback
+    },
+  })
+  assert.equal((await snapshotOf(call)).aiAvailable, false)
+  activate({
+    tools: { register(definition) {
+      assert.equal(definition.name, 'git_guard')
+      return () => { disposed = true }
+    } },
+    effect(fn) { cleanup = fn() },
+  })
+  assert.equal((await snapshotOf(call)).aiAvailable, true)
+  cleanup()
+  assert.equal(disposed, true)
+  assert.equal((await snapshotOf(call)).aiAvailable, false)
 })
 
 test('agentCwd：会话选择优先，无会话时跟随最近一次选择的仓库', async () => {
