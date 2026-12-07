@@ -108,6 +108,88 @@ test('summarize 给 UI 的摘要包含预览与行数', () => {
   assert.equal(b.kind, 'diff3')
 })
 
+test('resolveBlock：custom 使用 AI 融合代码，空字符串代表整块删除', () => {
+  const custom = C.resolveBlock(TWO_WAY, 0, 'custom', 'merged by AI\nsecond line')
+  assert.equal(custom.ok, true)
+  assert.equal(custom.text, 'line one\nmerged by AI\nsecond line\nline two')
+  assert.equal(custom.remaining, 0)
+
+  const empty = C.resolveBlock(TWO_WAY, 0, 'custom', '')
+  assert.equal(empty.text, 'line one\nline two')
+
+  const crlf = C.resolveBlock(TWO_WAY, 0, 'custom', 'one\r\ntwo')
+  assert.equal(crlf.text, 'line one\none\ntwo\nline two')
+})
+
+test('resolveBlock：custom 缺 customText 安全失败，不影响其他选择', () => {
+  for (const value of [undefined, null, 3, {}]) {
+    const r = C.resolveBlock(TWO_WAY, 0, 'custom', value)
+    assert.equal(r.ok, false)
+    assert.equal(r.reason, 'bad-custom')
+    assert.equal(r.text, TWO_WAY)
+  }
+  assert.equal(C.resolveBlock(TWO_WAY, 0, 'ours').ok, true)
+})
+
+test('resolveBlocks：按 blockId 降序批量替换，行号不漂移', () => {
+  const text = [
+    'a',
+    '<<<<<<< HEAD',
+    'one',
+    '=======',
+    'ONE',
+    '>>>>>>> x',
+    'mid',
+    '<<<<<<< HEAD',
+    'two',
+    '=======',
+    'TWO',
+    '>>>>>>> y',
+    'z',
+  ].join('\n')
+  const result = C.resolveBlocks(text, [
+    { blockId: 0, choice: 'ours' },
+    { blockId: 1, choice: 'custom', customText: 'TWO+\r\nline2' },
+  ])
+  assert.equal(result.ok, true)
+  assert.equal(result.remaining, 0)
+  assert.equal(result.text, 'a\none\nmid\nTWO+\nline2\nz')
+  assert.deepEqual(result.applied.map(a => a.blockId), [1, 0])
+  assert.deepEqual(result.failed, [])
+})
+
+test('resolveBlocks：重复 blockId 以最后一条为准，坏 id 记入 failed', () => {
+  const dup = C.resolveBlocks(TWO_WAY, [
+    { blockId: 0, choice: 'ours' },
+    { blockId: 0, choice: 'theirs' },
+  ])
+  assert.equal(dup.ok, true)
+  assert.equal(dup.text, 'line one\ntheir change\nline two')
+  assert.equal(dup.applied.length, 1)
+
+  const stale = C.resolveBlocks(TWO_WAY, [
+    { blockId: 0, choice: 'ours' },
+    { blockId: 9, choice: 'theirs' },
+  ])
+  assert.equal(stale.ok, false)
+  assert.equal(stale.text, 'line one\nmy change\nline two')
+  assert.deepEqual(stale.applied.map(a => a.blockId), [0])
+  assert.deepEqual(stale.failed, [{ blockId: 9, reason: 'not-found' }])
+  assert.equal(stale.remaining, 0)
+})
+
+test('resolveBlocks：非法入参不改文本', () => {
+  const none = C.resolveBlocks(TWO_WAY, null)
+  assert.equal(none.ok, false)
+  assert.equal(none.text, TWO_WAY)
+  assert.equal(none.remaining, 1)
+
+  const bad = C.resolveBlocks(TWO_WAY, [{ blockId: 0, choice: 'custom' }])
+  assert.equal(bad.ok, false)
+  assert.equal(bad.text, TWO_WAY)
+  assert.deepEqual(bad.failed, [{ blockId: 0, reason: 'bad-custom' }])
+})
+
 test('buildDiagnosisPrompt 带上路径、块数与原文，并截断超长内容', () => {
   const prompt = C.buildDiagnosisPrompt({ path: 'src/中文 文件.js', count: 2, text: TWO_WAY })
   assert.match(prompt, /src\/中文 文件\.js/)

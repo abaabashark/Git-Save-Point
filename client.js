@@ -508,6 +508,212 @@ window.__ModuleLoader__.load({
       'dir.picked': '已切换到 {name}',
       'common.failed': '操作没成功，稍后再试一次',
     })
+
+    // 方案 A 主菜单大厅 + 专页文案；.git 结尾是命令模式的说法。
+    Object.assign(DICTS.zh, {
+      'home.back': '主菜单',
+      'home.back.git': '主菜单',
+      'home.save.title': '核心存档',
+      'home.save.quick': '一键快速存档',
+      'home.save.quick.git': 'git add -A && git commit',
+      'home.save.quickSub': '把 {n} 处改动打包存档',
+      'home.save.quickSub.git': '暂存全部并提交',
+      'home.save.message': '写说明存档',
+      'home.save.message.git': 'git commit -m "说明"',
+      'home.save.messageSub': '自己写一句这次改了什么',
+      'home.save.messageSub.git': '带说明提交',
+      'home.save.none': '当前没有需要存档的改动',
+      'home.save.noneSub': '有改动时才可用',
+      'home.hero.clean': '工作区干净，安心继续',
+      'home.hero.changed': '{n} 处改动待存档',
+      'home.hero.conflicts': '{n} 个冲突',
+      'home.view.title': '查看与时光机',
+      'home.files': '改动文件',
+      'home.files.git': 'git status',
+      'home.files.sub': '挑文件、看差异、精细存档',
+      'home.files.sub.git': '工作树与差异',
+      'home.history': '版本树 / 历史读档',
+      'home.history.git': 'git log --graph',
+      'home.history.sub': '回到任意一次存档',
+      'home.history.sub.git': '提交图与回档',
+      'home.branch.title': '分支与云端',
+      'home.branches': '分支管理',
+      'home.branches.git': 'git branch',
+      'home.branches.sub': '当前 {branch} · 共 {n} 个分支',
+      'home.branches.sub.git': '{n} 个本地分支',
+      'home.sync': '同步远程',
+      'home.sync.git': 'git pull && git push',
+      'home.sync.sub': '拉取远程并推送本地',
+      'home.sync.sub.git': '拉取后推送',
+      'home.sync.badge': '↑{a} ↓{b}',
+      'home.ai.title': 'AI 助手',
+      'home.ai': 'AI 一句话操作',
+      'home.ai.git': '自然语言 → git',
+      'home.ai.sub': '说人话，帮你生成并执行 Git 操作',
+      'home.ai.sub.git': '把一句话翻译成命令',
+      'home.aux.title': '辅助与安全网',
+      'home.stash': '草稿箱',
+      'home.stash.git': 'git stash',
+      'home.stash.sub': '临时收起，稍后再取',
+      'home.recovery': '安全恢复点',
+      'home.recovery.git': 'git-guard checkpoint',
+      'home.recovery.sub': '误操作后的后悔药',
+      'home.revert': '撤回改动',
+      'home.revert.git': 'git restore .',
+      'home.revert.sub': '仅恢复已跟踪文件；未跟踪新文件请到改动文件勾选',
+      'home.settings': '保护设置',
+      'home.settings.git': 'git config',
+      'home.settings.sub': '自动保护与身份配置',
+      'home.conflict.title': '先处理冲突，再继续存档',
+      'home.conflict.btn': '处理 {n} 个冲突文件',
+      'home.conflict.btn.git': 'git status --short',
+      'home.page.files': '改动文件',
+      'home.page.files.git': '工作树 Worktree',
+      'home.page.history': '版本树 / 历史读档',
+      'home.page.history.git': '提交日志 Log',
+      'home.page.branches': '分支管理',
+      'home.page.branches.git': '分支 Branch',
+      'home.page.nl': 'AI 一句话操作',
+      'home.page.nl.git': '自然语言指令',
+      'home.page.stash': '草稿箱',
+      'home.page.stash.git': '草稿 Stash',
+      'home.page.recovery': '安全恢复点',
+      'home.page.recovery.git': '恢复点 Recovery',
+      'home.page.settings': '保护设置',
+      'home.page.settings.git': '配置 Config',
+      'home.files.smallSave': '快速存档',
+      'home.files.smallSave.git': '一键 Commit',
+      'home.files.smallStash': '存草稿',
+      'home.files.smallStash.git': 'stash push',
+      'home.files.sel': '已选 {n} 个文件',
+      'home.files.stage': '加入待存档',
+      'home.files.stage.git': 'git add',
+      'home.files.unstage': '移出',
+      'home.files.unstage.git': 'restore --staged',
+      'home.files.restore': '恢复旧版',
+      'home.files.restore.git': 'restore 旧版',
+      'home.files.discard': '丢弃改动',
+      'home.files.discard.git': 'restore 丢弃',
+      'home.files.none': '没有改动，工作区是干净的',
+      'home.files.ctx': '勾选文件后可批量操作',
+      'home.branch.current': '当前分支',
+      'home.branch.others': '其他分支',
+      'home.branch.switch': '切换',
+      'home.branch.switch.git': 'checkout',
+      'home.branch.none': '没有其他分支',
+      'home.branch.new': '新建分支',
+      'home.branch.new.git': 'checkout -b',
+      'home.branch.merge': '合并分支',
+      'home.branch.merge.git': 'merge',
+      'home.branch.delete': '删除分支',
+      'home.branch.delete.git': 'branch -d',
+      'home.stash.add': '存草稿',
+      'home.recovery.add': '手动拍保护点',
+      'home.nl.quick.save': '存个档',
+      'home.nl.quick.save.git': 'stage + commit',
+      'home.nl.quick.branch': '新建分支',
+      'home.nl.quick.branch.git': 'branch',
+      'home.nl.quick.sync': '同步远程',
+      'home.nl.quick.sync.git': 'pull + push',
+      'home.nl.quick.stash': '先存草稿',
+      'home.nl.quick.stash.git': 'stash',
+      'home.settings.autoTitle': 'AI 改文件前自动拍保护点',
+      'home.settings.autoHint': '每次 AI 修改文件前，先留一个可找回的恢复点。',
+      'home.settings.identity': '配置提交身份',
+      'home.settings.identity.git': 'git config user.name/email',
+      'home.settings.identityHint': '设置提交作者的名字与邮箱',
+      'home.settings.remote': '配置远程地址',
+      'home.settings.remote.git': 'git remote set-url',
+      'home.settings.remoteHint': '设置 origin 仓库 URL',
+      'home.settings.repo': '更换代码仓',
+      'home.settings.repo.git': '切换工作目录',
+      'home.settings.repoHint': '切换到另一个文件夹',
+      'home.save.ai': '✨ AI 智能存档',
+      'home.save.ai.git': 'AI 分析改动并 commit',
+      'home.save.aiSub': 'AI 写简介 · 自动判断是否分多笔提交',
+      'home.save.aiSub.git': 'AI 生成说明并按职责拆分',
+      'home.ai.review': 'AI 审查改动',
+      'home.ai.review.git': 'AI review diff',
+      'home.ai.reviewSub': '先挑毛病，再决定存不存',
+      'home.ai.reviewSub.git': '审查当前差异',
+      'home.conflict.ai': '✨ 让 AI 给出解决选项',
+      'home.conflict.ai.git': 'AI 冲突建议',
+      'home.conflict.aiSub': '逐块给建议，你确认后才写入',
+      'home.guard.title': '🛡 AI 改码前已自动备份 · {time}',
+      'home.guard.restore': '↩ 退回 AI 改码前',
+      'home.guard.confirmTitle': '退回 AI 改码前？',
+      'home.guard.confirmBody': '保护点：{label}',
+      'home.guard.safe': '放心：还原前会先备份当前状态',
+      'home.guard.confirm': '确认退回',
+      'home.guard.cancel': '取消',
+      'home.files.smallAi': '✨ AI 智能存档',
+      'home.files.smallAi.git': 'AI commit',
+      'agent.queued': '已交给 AI 分析，方案生成后会自动弹在此处…',
+      'agent.noAgent': '当前没有可用的 AI 助手，方案请求已复制，可粘贴给任意 AI。',
+      'agent.copied': '已复制到剪贴板，可直接粘贴给任意 AI。',
+      'agent.selectAll': '请手动全选复制下面的内容。',
+      'agent.failed': 'AI 任务发送失败，请稍后重试。',
+      'agent.restored': '已退回 AI 改码前。',
+      'agent.actionDone': '已按 AI 的方案执行完成。',
+      'agent.restoreFailed': '退回失败，请稍后重试。',
+      'proposal.title': 'AI 待确认方案',
+      'proposal.count': '{n} 条',
+      'proposal.close': '✕',
+      'proposal.ignore': '✕ 忽略',
+      'proposal.expand': '展开 {n} 个文件',
+      'proposal.collapse': '收起文件',
+      'proposal.commits.title': '✨ AI 智能存档方案',
+      'proposal.commits.split': '建议拆成 {n} 笔提交',
+      'proposal.commits.single': '合并为 1 笔提交',
+      'proposal.commits.group': '第 {n} 笔',
+      'proposal.commits.messagePh': '提交说明',
+      'proposal.commits.files': '{n} 个文件',
+      'proposal.commits.one': '单独提交',
+      'proposal.commits.one.git': 'commit 这一组',
+      'proposal.commits.exclude': '建议排除的临时文件',
+      'proposal.commits.excludeHint': '未勾选不会提交；需要的话可以写入 .gitignore。',
+      'proposal.commits.gitignore': '追加到 .gitignore',
+      'proposal.commits.gitignoreDone': '已写入 .gitignore',
+      'proposal.commits.apply': '✔ 按顺序一键提交已选 {n} 笔',
+      'proposal.commits.apply.git': '依次 git add + commit',
+      'proposal.commits.none': '请至少勾选一笔提交。',
+      'proposal.commits.done': '已提交 {n} 笔。',
+      'proposal.commits.partial': '有 {n} 笔未能提交，已保留在卡片里，可重试。',
+      'proposal.conflict.title': '✨ AI 冲突解决建议',
+      'proposal.conflict.path': '文件：{path}',
+      'proposal.conflict.count': 'AI 已给出 {n} 个冲突块的选项',
+      'proposal.conflict.view': '去查看并逐块对比',
+      'proposal.conflict.view.git': '查看冲突文件',
+      'proposal.conflict.apply': '✔ 一键采纳全部 AI 建议',
+      'proposal.conflict.apply.git': '写入全部冲突决策',
+      'proposal.action.title': '🤖 AI 提议执行操作',
+      'proposal.action.reason': 'AI 理由：{text}',
+      'proposal.action.danger': '⚠ 这是高危操作，执行前请再确认。',
+      'proposal.action.needInput': '去补充并确认',
+      'proposal.action.needInput.git': '补全参数后执行',
+      'proposal.action.apply': '✔ 批准执行',
+      'proposal.action.apply.git': '执行计划',
+      'proposal.action.ignore': '✕ 忽略',
+      'proposal.action.cmd': '将执行',
+      'diff.aiSuggest': '✨ 让 AI 给出解决选项',
+      'diff.aiSuggest.git': 'AI 冲突选项',
+      'diff.aiRecommend': '✨ AI 推荐：{choice}',
+      'diff.aiReason': '理由：{text}',
+      'diff.aiCustom': 'AI 融合后的代码',
+      'diff.aiAccept': '✔ 采纳此块',
+      'diff.aiAcceptAll': '✔ 一键采纳全部 AI 建议',
+      'diff.choice.ours': '保留我的',
+      'diff.choice.theirs': '保留对方',
+      'diff.choice.both': '两者都留',
+      'diff.choice.base': '保留原始',
+      'diff.choice.custom': '融合代码',
+      'save.aiExplain': '✨ 让 AI 讲讲这次存档',
+      'save.aiExplain.git': 'AI explain commit',
+      'action.aiMessage': '✨ 让 AI 看代码写简介',
+      'action.aiMessageHint': '把本次改动交给 AI，生成一句提交说明',
+      'banner.proposals': '✨ AI 有 {n} 条待确认方案',
+      'banner.proposalsShort': '✨ AI {n} 条待确认',
+    })
     Object.assign(DICTS.en, {
       'dir.title': 'Choose the repository directory',
       'dir.hint': 'Repository one level down? Step into the folder and pick it.',
@@ -533,6 +739,210 @@ window.__ModuleLoader__.load({
       'dir.picked': 'Switched to {name}',
       'common.failed': 'That did not work — please try again',
     })
+    Object.assign(DICTS.en, {
+      'home.back': 'Main menu',
+      'home.back.git': 'Main menu',
+      'home.save.title': 'Save',
+      'home.save.quick': 'Quick save',
+      'home.save.quick.git': 'git add -A && git commit',
+      'home.save.quickSub': 'Pack {n} changes into one save',
+      'home.save.quickSub.git': 'Stage everything and commit',
+      'home.save.message': 'Save with a message',
+      'home.save.message.git': 'git commit -m "message"',
+      'home.save.messageSub': 'Write what changed this time',
+      'home.save.messageSub.git': 'Commit with your own message',
+      'home.save.none': 'Nothing to save right now',
+      'home.save.noneSub': 'Available once there are changes',
+      'home.hero.clean': 'Working tree is clean — carry on',
+      'home.hero.changed': '{n} changes to save',
+      'home.hero.conflicts': '{n} conflicts',
+      'home.view.title': 'Inspect & time machine',
+      'home.files': 'Changed files',
+      'home.files.git': 'git status',
+      'home.files.sub': 'Pick files, read diffs, fine-grained saves',
+      'home.files.sub.git': 'Worktree and diffs',
+      'home.history': 'History / restore a save',
+      'home.history.git': 'git log --graph',
+      'home.history.sub': 'Go back to any save',
+      'home.history.sub.git': 'Commit graph and restore',
+      'home.branch.title': 'Branches & cloud',
+      'home.branches': 'Branches',
+      'home.branches.git': 'git branch',
+      'home.branches.sub': 'Current {branch} · {n} branches',
+      'home.branches.sub.git': '{n} local branches',
+      'home.sync': 'Sync remote',
+      'home.sync.git': 'git pull && git push',
+      'home.sync.sub': 'Pull from remote, then push',
+      'home.sync.sub.git': 'Pull, then push',
+      'home.sync.badge': '↑{a} ↓{b}',
+      'home.ai.title': 'AI assistant',
+      'home.ai': 'One sentence to Git',
+      'home.ai.git': 'natural language → git',
+      'home.ai.sub': 'Say it in plain words; Git Guard plans and runs it',
+      'home.ai.sub.git': 'Translate a sentence into commands',
+      'home.aux.title': 'Helpers & safety net',
+      'home.stash': 'Drafts',
+      'home.stash.git': 'git stash',
+      'home.stash.sub': 'Tuck changes away, take them back later',
+      'home.recovery': 'Recovery points',
+      'home.recovery.git': 'git-guard checkpoint',
+      'home.recovery.sub': 'Your undo button for mistakes',
+      'home.revert': 'Revert changes',
+      'home.revert.git': 'git restore .',
+      'home.revert.sub': 'Tracked files only; pick untracked files in Changed files',
+      'home.settings': 'Protection settings',
+      'home.settings.git': 'git config',
+      'home.settings.sub': 'Auto protection and identity',
+      'home.conflict.title': 'Resolve conflicts before saving',
+      'home.conflict.btn': 'Resolve {n} conflicted files',
+      'home.conflict.btn.git': 'git status --short',
+      'home.page.files': 'Changed files',
+      'home.page.files.git': 'Worktree',
+      'home.page.history': 'History / restore a save',
+      'home.page.history.git': 'Commit log',
+      'home.page.branches': 'Branches',
+      'home.page.branches.git': 'Branch',
+      'home.page.nl': 'One sentence to Git',
+      'home.page.nl.git': 'Natural-language command',
+      'home.page.stash': 'Drafts',
+      'home.page.stash.git': 'Stash',
+      'home.page.recovery': 'Recovery points',
+      'home.page.recovery.git': 'Recovery',
+      'home.page.settings': 'Protection settings',
+      'home.page.settings.git': 'Config',
+      'home.files.smallSave': 'Quick save',
+      'home.files.smallSave.git': 'Quick commit',
+      'home.files.smallStash': 'Stash',
+      'home.files.smallStash.git': 'stash push',
+      'home.files.sel': '{n} files selected',
+      'home.files.stage': 'Add to save',
+      'home.files.stage.git': 'git add',
+      'home.files.unstage': 'Remove',
+      'home.files.unstage.git': 'restore --staged',
+      'home.files.restore': 'Restore old version',
+      'home.files.restore.git': 'restore old version',
+      'home.files.discard': 'Discard changes',
+      'home.files.discard.git': 'restore discard',
+      'home.files.none': 'No changes — the working tree is clean',
+      'home.files.ctx': 'Select files to act in bulk',
+      'home.branch.current': 'Current branch',
+      'home.branch.others': 'Other branches',
+      'home.branch.switch': 'Switch',
+      'home.branch.switch.git': 'checkout',
+      'home.branch.none': 'No other branches',
+      'home.branch.new': 'New branch',
+      'home.branch.new.git': 'checkout -b',
+      'home.branch.merge': 'Merge branch',
+      'home.branch.merge.git': 'merge',
+      'home.branch.delete': 'Delete branch',
+      'home.branch.delete.git': 'branch -d',
+      'home.stash.add': 'Stash',
+      'home.recovery.add': 'Take recovery point',
+      'home.nl.quick.save': 'Save it',
+      'home.nl.quick.save.git': 'stage + commit',
+      'home.nl.quick.branch': 'New branch',
+      'home.nl.quick.branch.git': 'branch',
+      'home.nl.quick.sync': 'Sync remote',
+      'home.nl.quick.sync.git': 'pull + push',
+      'home.nl.quick.stash': 'Stash first',
+      'home.nl.quick.stash.git': 'stash',
+      'home.settings.autoTitle': 'Auto recovery point before AI edits',
+      'home.settings.autoHint': 'Leave a restore point before every AI file edit.',
+      'home.settings.identity': 'Commit identity',
+      'home.settings.identity.git': 'git config user.name/email',
+      'home.settings.identityHint': 'Set the author name and email for commits',
+      'home.settings.remote': 'Remote URL',
+      'home.settings.remote.git': 'git remote set-url',
+      'home.settings.remoteHint': 'Set the origin repository URL',
+      'home.settings.repo': 'Change repository',
+      'home.settings.repo.git': 'Change working directory',
+      'home.settings.repoHint': 'Switch to another folder',
+      'home.save.ai': '✨ AI smart save',
+      'home.save.ai.git': 'AI analyse + commit',
+      'home.save.aiSub': 'AI message · decides one or several commits',
+      'home.save.aiSub.git': 'AI message and commit split',
+      'home.ai.review': 'AI review changes',
+      'home.ai.review.git': 'AI review diff',
+      'home.ai.reviewSub': 'Find problems before you save',
+      'home.ai.reviewSub.git': 'Review the current diff',
+      'home.conflict.ai': '✨ Let AI suggest resolutions',
+      'home.conflict.ai.git': 'AI conflict options',
+      'home.conflict.aiSub': 'Per-block options; nothing changes until you confirm',
+      'home.guard.title': '🛡 Auto backup before AI edits · {time}',
+      'home.guard.restore': '↩ Back to pre-AI state',
+      'home.guard.confirmTitle': 'Return to the pre-AI state?',
+      'home.guard.confirmBody': 'Recovery point: {label}',
+      'home.guard.safe': 'Safe: the current state is backed up first',
+      'home.guard.confirm': 'Confirm restore',
+      'home.guard.cancel': 'Cancel',
+      'home.files.smallAi': '✨ AI smart save',
+      'home.files.smallAi.git': 'AI commit',
+      'agent.queued': 'Sent to AI. The proposal will appear here when ready…',
+      'agent.noAgent': 'No AI assistant is available, so the request was copied. Paste it into any AI.',
+      'agent.copied': 'Copied to the clipboard. Paste it into any AI.',
+      'agent.selectAll': 'Select and copy the text below manually.',
+      'agent.failed': 'Could not send the AI task. Please try again.',
+      'agent.restored': 'Returned to the pre-AI state.',
+      'agent.actionDone': 'Done — the AI proposal has been applied.',
+      'agent.restoreFailed': 'Restore failed. Please try again.',
+      'proposal.title': 'AI proposals awaiting approval',
+      'proposal.count': '{n}',
+      'proposal.close': '✕',
+      'proposal.ignore': '✕ Ignore',
+      'proposal.expand': 'Show {n} files',
+      'proposal.collapse': 'Hide files',
+      'proposal.commits.title': '✨ AI smart-save proposal',
+      'proposal.commits.split': 'Suggest {n} commits',
+      'proposal.commits.single': 'Suggest 1 commit',
+      'proposal.commits.group': 'Commit {n}',
+      'proposal.commits.messagePh': 'Commit message',
+      'proposal.commits.files': '{n} files',
+      'proposal.commits.one': 'Commit this group',
+      'proposal.commits.one.git': 'commit this group',
+      'proposal.commits.exclude': 'Suggested exclusions',
+      'proposal.commits.excludeHint': 'Unchecked items are not committed; add them to .gitignore if useful.',
+      'proposal.commits.gitignore': 'Append to .gitignore',
+      'proposal.commits.gitignoreDone': 'Written to .gitignore',
+      'proposal.commits.apply': '✔ Commit selected {n} in order',
+      'proposal.commits.apply.git': 'git add + commit in order',
+      'proposal.commits.none': 'Select at least one commit.',
+      'proposal.commits.done': 'Committed {n}.',
+      'proposal.commits.partial': '{n} commit(s) could not finish and remain here for retry.',
+      'proposal.conflict.title': '✨ AI conflict resolution',
+      'proposal.conflict.path': 'File: {path}',
+      'proposal.conflict.count': 'AI suggested {n} conflict block(s)',
+      'proposal.conflict.view': 'Inspect block by block',
+      'proposal.conflict.view.git': 'Open conflicted file',
+      'proposal.conflict.apply': '✔ Accept all AI decisions',
+      'proposal.conflict.apply.git': 'Write all decisions',
+      'proposal.action.title': '🤖 AI proposed action',
+      'proposal.action.reason': 'AI reason: {text}',
+      'proposal.action.danger': '⚠ High-risk action. Confirm before running.',
+      'proposal.action.needInput': 'Add details and confirm',
+      'proposal.action.needInput.git': 'Complete the parameters',
+      'proposal.action.apply': '✔ Approve and run',
+      'proposal.action.apply.git': 'Run the plan',
+      'proposal.action.ignore': '✕ Ignore',
+      'proposal.action.cmd': 'Will run',
+      'diff.aiSuggest': '✨ Let AI suggest resolutions',
+      'diff.aiSuggest.git': 'AI conflict options',
+      'diff.aiRecommend': '✨ AI pick: {choice}',
+      'diff.aiReason': 'Why: {text}',
+      'diff.aiCustom': 'AI merged code',
+      'diff.aiAccept': '✔ Accept this block',
+      'diff.aiAcceptAll': '✔ Accept all AI decisions',
+      'diff.choice.ours': 'Keep mine',
+      'diff.choice.theirs': 'Keep theirs',
+      'diff.choice.both': 'Keep both',
+      'diff.choice.base': 'Keep base',
+      'diff.choice.custom': 'Merged code',
+      'save.aiExplain': '✨ Let AI explain this save',
+      'save.aiExplain.git': 'AI explain commit',
+      'action.aiMessage': '✨ Let AI read the diff',
+      'action.aiMessageHint': 'Ask AI for a commit message from the current changes',
+      'banner.proposals': '✨ {n} AI proposal(s) awaiting approval',
+      'banner.proposalsShort': '✨ AI {n}',
+    })
 
     // ── per-session snapshot store ───────────────────────────────────────────
     // Each chat session keeps its own snapshot/poll state, so concurrent
@@ -550,6 +960,8 @@ window.__ModuleLoader__.load({
           version: 0,
           epoch: 0,
           config: null,
+          proposals: [],
+          latestAgentRecovery: null,
           inflight: false,
           watching: false,
           tick: 0,
@@ -586,13 +998,16 @@ window.__ModuleLoader__.load({
 
     // 直接把接口返回的快照写进 store：切换/初始化仓库后马上生效，
   // 不用等下一轮刷新（点了就该立刻看到新仓库的文件）。
-function applySnapshot(sessionId, snap, version, config) {
+function applySnapshot(sessionId, snap, version, config, proposals, latestAgentRecovery) {
   if (!snap) return
   const st = storeFor(sessionId)
   st.epoch = (st.epoch || 0) + 1
   st.snap = snap
   if (version != null) st.version = version
   if (config) st.config = config
+  // 快照写入即代表仓库切换/执行完成：没有随快照带回的提议一律清空，避免串仓。
+  st.proposals = Array.isArray(proposals) ? proposals : []
+  st.latestAgentRecovery = latestAgentRecovery || null
   notify(st)
 }
 
@@ -608,6 +1023,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
           st.snap = out.snapshot
           if (out.version != null) st.version = out.version
           if (out.config) st.config = out.config
+          st.proposals = Array.isArray(out.proposals) ? out.proposals : []
+          st.latestAgentRecovery = out.latestAgentRecovery || null
           notify(st)
         }
         return out
@@ -860,7 +1277,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 
     // ── styles (single <style> element, .gg-* scoped) ───────────────────────
     const GG_CSS = `
-.gg-root{--gg-bg:var(--dsw-alias-bg-base,#fff);--gg-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gg-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gg-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gg-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gg-text:var(--dsw-alias-label-primary,#1f2328);--gg-text2:var(--dsw-alias-label-secondary,#59636e);--gg-text3:var(--dsw-alias-label-tertiary,#818b98);--gg-accent:var(--dsw-alias-brand-primary,#0969da);--gg-success:var(--dsw-alias-state-success-primary,#1a7f37);--gg-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gg-danger:var(--dsw-alias-state-error-primary,#cf222e);--gg-add:var(--dsw-alias-code-diff-added,#1a7f37);--gg-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gg-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gg-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gg-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;height:100%;min-height:0;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gg-text);background:var(--gg-bg)}
+.gg-root{--gg-bg:var(--dsw-alias-bg-base,#fff);--gg-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gg-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gg-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gg-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gg-text:var(--dsw-alias-label-primary,#1f2328);--gg-text2:var(--dsw-alias-label-secondary,#59636e);--gg-text3:var(--dsw-alias-label-tertiary,#818b98);--gg-accent:var(--dsw-alias-brand-primary,#0969da);--gg-success:var(--dsw-alias-state-success-primary,#1a7f37);--gg-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gg-danger:var(--dsw-alias-state-error-primary,#cf222e);--gg-purple:var(--dsw-alias-color-purple-primary,#8250df);--gg-teal:var(--dsw-alias-color-cyan-primary,#0e7c86);--gg-add:var(--dsw-alias-code-diff-added,#1a7f37);--gg-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gg-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gg-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gg-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;height:100%;min-height:0;font:12px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gg-text);background:var(--gg-bg)}
 .gg-head{padding:8px 10px 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--gg-border);flex:none}
 .gg-head-title{font-weight:600;font-size:12px}
 .gg-head-sub{font-size:11px;color:var(--gg-text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1059,8 +1476,116 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 .gg-dir-crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `
 
+    // 方案 A：主菜单大厅 / 专页。三档按钮尺寸 + 七种语义色，全部走主题变量。
+    const GG_HUB_CSS = `
+.gg-hub{flex:1;min-height:0;overflow:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:12px}
+.gg-hub-sec{display:flex;flex-direction:column;gap:6px}
+.gg-hub-sec-title{font-size:10.5px;letter-spacing:.04em;color:var(--gg-text3)}
+.gg-hub-save{display:flex;flex-direction:column;gap:6px}
+.gg-hub-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gg-hub-aux{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gg-hub-ai{width:100%}
+.gg-hero{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px;border:1px solid var(--gg-border);border-radius:10px;background:var(--gg-bg1)}
+.gg-hero-path{font-family:var(--gg-mono);font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-hero-stats{display:flex;align-items:center;gap:6px;margin-left:auto}
+.gg-hero-clean{margin-left:auto;color:var(--gg-success);font-size:11px}
+.gg-hero-num{font-weight:600}
+.gg-hero-add{color:var(--gg-add)}
+.gg-hero-del{color:var(--gg-del)}
+.gg-conflict-hero{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:8px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gg-danger) 45%, var(--gg-border));background:color-mix(in srgb, var(--gg-danger) 10%, var(--gg-bg1))}
+.gg-conflict-hero .gg-tile-lg{flex:1 1 150px;width:auto}
+.gg-conflict-hero .gg-tile-lg.gg-tone-danger,.gg-conflict-hero .gg-tile-lg.gg-tone-danger .gg-tile-main,.gg-conflict-hero .gg-tile-lg.gg-tone-danger .gg-tile-sub{background:var(--gg-danger);border-color:var(--gg-danger);color:var(--gg-bg)}
+.gg-tile-lg,.gg-tile-md,.gg-tile-sm{font:inherit;color:var(--gg-text);cursor:pointer;text-align:left;box-sizing:border-box}
+.gg-tile-lg:disabled,.gg-tile-md:disabled,.gg-tile-sm:disabled{opacity:.5;cursor:not-allowed}
+.gg-tile-lg{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--gg-border2);background:var(--gg-bg1)}
+.gg-tile-md{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:62px;padding:9px 12px;border-radius:9px;border:1px solid var(--gg-border2);background:var(--gg-bg1)}
+.gg-tile-sm{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 4px;border-radius:7px;border:1px solid var(--gg-border2);background:var(--gg-bg1);font-size:10.5px;white-space:nowrap}
+.gg-tile-main{font-weight:600;font-size:13px;line-height:1.35}
+.gg-tile-sub{font-size:10.5px;line-height:1.4;color:var(--gg-text2)}
+.gg-tile-badge{position:absolute;top:7px;right:9px;max-width:45%;min-width:18px;padding:0 5px;border-radius:999px;background:var(--gg-bg2);color:var(--gg-text2);font-size:10px;line-height:16px;text-align:center;font-family:var(--gg-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.gg-tile-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--gg-text3)}
+.gg-tile-dot.gg-on{background:var(--gg-success)}
+.gg-tone-save{--gg-tone:var(--gg-success)}
+.gg-tone-ai{--gg-tone:var(--gg-purple)}
+.gg-tone-primary{--gg-tone:var(--gg-accent)}
+.gg-tone-branch{--gg-tone:var(--gg-teal)}
+.gg-tone-warn{--gg-tone:var(--gg-warn)}
+.gg-tone-danger{--gg-tone:var(--gg-danger)}
+.gg-tone-neutral{--gg-tone:var(--gg-text2)}
+.gg-tile-md[class*="gg-tone-"],.gg-tile-sm[class*="gg-tone-"]{background:var(--gg-bg1);background:color-mix(in srgb, var(--gg-tone) 12%, var(--gg-bg1));border-color:color-mix(in srgb, var(--gg-tone) 38%, var(--gg-border))}
+.gg-tile-md .gg-tile-main,.gg-tile-sm .gg-tile-main{color:var(--gg-tone,var(--gg-text))}
+.gg-tile-lg.gg-tone-save{background:var(--gg-success);border-color:var(--gg-success);color:var(--gg-bg)}
+.gg-tile-lg.gg-tone-save .gg-tile-main,.gg-tile-lg.gg-tone-save .gg-tile-sub{color:var(--gg-bg)}
+.gg-tile-lg.gg-tone-primary{background:var(--gg-bg1);background:color-mix(in srgb, var(--gg-accent) 14%, var(--gg-bg1));border-color:color-mix(in srgb, var(--gg-accent) 40%, var(--gg-border))}
+.gg-tile-lg.gg-tone-primary .gg-tile-main{color:var(--gg-accent)}
+.gg-tile-lg.gg-tone-ai{background:var(--gg-bg1);background:color-mix(in srgb, var(--gg-purple) 12%, var(--gg-bg1));border-color:color-mix(in srgb, var(--gg-purple) 42%, var(--gg-border))}
+.gg-tile-lg.gg-tone-ai .gg-tile-main{color:var(--gg-purple)}
+.gg-guard{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 8px;margin-top:2px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gg-success) 35%, var(--gg-border));background:color-mix(in srgb, var(--gg-success) 10%, var(--gg-bg1));font-size:10.5px;color:var(--gg-text2)}
+.gg-guard-x{flex:1;min-width:0}
+.gg-guard-confirm{display:flex;flex-direction:column;gap:5px;padding:8px;margin-top:2px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gg-warn) 45%, var(--gg-border));background:color-mix(in srgb, var(--gg-warn) 10%, var(--gg-bg1))}
+.gg-guard-confirm .gg-guard-title{font-weight:600;color:var(--gg-text)}
+.gg-guard-safe{color:var(--gg-success);font-size:10.5px}
+.gg-guard-actions{display:flex;gap:6px;flex-wrap:wrap}
+.gg-tray{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid color-mix(in srgb, var(--gg-purple) 55%, var(--gg-border));border-radius:10px;background:color-mix(in srgb, var(--gg-purple) 7%, var(--gg-bg1));max-height:46vh;overflow:auto;flex:none}
+.gg-tray-head{display:flex;align-items:center;gap:6px;min-width:0}
+.gg-tray-title{font-weight:600;color:var(--gg-purple);font-size:11.5px}
+.gg-tray-count{padding:0 6px;border-radius:999px;background:color-mix(in srgb, var(--gg-purple) 16%, var(--gg-bg1));color:var(--gg-purple);font-size:10px;line-height:16px}
+.gg-tray-sp{flex:1}
+.gg-tray-list{display:flex;flex-direction:column;gap:6px}
+.gg-tray-card{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:9px;border:1px solid var(--gg-border);background:var(--gg-bg1)}
+.gg-tray-card.gg-danger{border-color:color-mix(in srgb, var(--gg-danger) 50%, var(--gg-border));background:color-mix(in srgb, var(--gg-danger) 6%, var(--gg-bg1))}
+.gg-prop-head{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.gg-prop-title{font-weight:600;font-size:12px;color:var(--gg-text);min-width:0}
+.gg-prop-sub{font-size:10.5px;color:var(--gg-text2)}
+.gg-prop-groups{display:flex;flex-direction:column;gap:6px}
+.gg-prop-group{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg)}
+.gg-prop-check{display:flex;align-items:center;gap:6px;font-size:11px;min-width:0}
+.gg-prop-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gg-prop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gg-prop-msg{flex:1;min-width:0}
+.gg-prop-reason{font-size:10.5px;color:var(--gg-text3)}
+.gg-prop-files{display:flex;flex-wrap:wrap;gap:3px}
+.gg-prop-file{padding:0 5px;border-radius:5px;background:var(--gg-bg2);color:var(--gg-text2);font-family:var(--gg-mono);font-size:10px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-prop-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gg-prop-ignore{color:var(--gg-text3)}
+.gg-prop-exclude{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px dashed color-mix(in srgb, var(--gg-warn) 50%, var(--gg-border));border-radius:8px;background:color-mix(in srgb, var(--gg-warn) 7%, var(--gg-bg1))}
+.gg-prop-exclude-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px}
+.gg-ai-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gg-purple) 50%, var(--gg-border));background:color-mix(in srgb, var(--gg-purple) 12%, var(--gg-bg1));color:var(--gg-purple);font-size:10.5px;font-weight:600}
+.gg-ai-reason{font-size:10.5px;color:var(--gg-text2);margin-top:2px}
+.gg-ai-custom{margin:4px 0;padding:6px 7px;border-radius:7px;border:1px solid color-mix(in srgb, var(--gg-purple) 35%, var(--gg-border));background:var(--gg-bg1);font-family:var(--gg-mono);font-size:10.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
+.gg-cai{display:flex;flex-direction:column;gap:4px;margin-top:5px;padding:6px 7px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gg-purple) 35%, var(--gg-border));background:color-mix(in srgb, var(--gg-purple) 7%, var(--gg-bg1))}
+.gg-cai-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gg-agent-note{display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-bottom:1px solid var(--gg-border);background:color-mix(in srgb, var(--gg-accent) 7%, var(--gg-bg1));font-size:11px;color:var(--gg-text2);flex:none}
+.gg-agent-note.gg-ok{background:color-mix(in srgb, var(--gg-success) 9%, var(--gg-bg1));color:var(--gg-success)}
+.gg-agent-note textarea{width:100%;box-sizing:border-box;min-height:54px;resize:vertical;font-family:var(--gg-mono);font-size:10.5px}
+.gg-subpage{display:flex;flex-direction:column;flex:1;min-height:0}
+.gg-subbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--gg-border);flex:none;min-width:0}
+.gg-subbar-title{font-weight:600;color:var(--gg-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-subbar-sp{flex:1}
+.gg-files-ctx{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 10px;border-bottom:1px solid var(--gg-border);flex:none;background:var(--gg-bg1);font-size:11px}
+.gg-files-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gg-batchbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gg-batchbar-n{font-weight:600;color:var(--gg-text2)}
+.gg-branch-card{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1);min-width:0}
+.gg-branch-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+.gg-branch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 9px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg1);color:var(--gg-text);font:inherit;font-size:12px;cursor:pointer;text-align:left;box-sizing:border-box}
+.gg-branch-row:hover{border-color:var(--gg-accent)}
+.gg-branch-name{font-family:var(--gg-mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-branch-go{color:var(--gg-accent);flex:none;font-size:11px}
+.gg-set-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1)}
+.gg-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 0;border:0;border-bottom:1px solid var(--gg-border);background:transparent;color:var(--gg-text);font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.gg-set-row:last-child{border-bottom:0}
+.gg-set-row:hover{color:var(--gg-accent)}
+.gg-set-hint{font-size:10.5px;color:var(--gg-text3)}
+.gg-btn[class*="gg-tone-"]{border-color:color-mix(in srgb, var(--gg-tone) 45%, var(--gg-border));color:var(--gg-tone)}
+.gg-btn.gg-tone-save{background:var(--gg-success);border-color:var(--gg-success);color:var(--gg-bg)}
+.gg-nl-title{font-weight:600;font-size:13px;margin-bottom:2px}
+.gg-nl-sub{font-size:10.5px;color:var(--gg-text3);margin-bottom:8px}
+.gg-nl-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+`
+
     function GGStyles() {
-      return h('style', null, GG_CSS + GG_GRAPH_CSS + GG_P3_CSS + GG_MAP_CSS + GG_DIR_CSS)
+      return h('style', null, GG_CSS + GG_GRAPH_CSS + GG_P3_CSS + GG_MAP_CSS + GG_DIR_CSS + GG_HUB_CSS)
     }
 
     // ── 版本时空树（Commit DAG）文案 ────────────────────────────────────────────
@@ -1455,35 +1980,6 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         }, fmt(t, 'mode.git')))
     }
 
-    /** 分支选择器 + 新建 / 合并 / 删除（P2-7 完整闭环）。*/
-    function BranchBar({ t, gitMode, snap, onStart }) {
-      const branches = (snap && snap.branches) || []
-      const current = (snap && snap.branch) || ''
-      const others = branches.filter(b => b.name !== current)
-      return h('div', { className: 'gg-branchbar' },
-        h('span', { className: 'gg-branchbar-label' }, tl(t, gitMode, 'branch.label')),
-        h('span', { className: 'gg-chip' }, current || '—'),
-        others.length > 0 ? h('select', {
-          className: 'gg-select',
-          title: tl(t, gitMode, 'branch.select'),
-          value: '',
-          onChange: e => {
-            const name = e.target.value
-            e.target.value = ''
-            if (name) onStart('switchBranch', { branchName: name })
-          },
-        },
-          h('option', { value: '' }, tl(t, gitMode, 'branch.select')),
-          others.map(b => h('option', { key: b.name, value: b.name }, b.name))) : null,
-        h('span', { style: { flex: 1 } }),
-        h('button', { className: 'gg-btn gg-act', onClick: () => onStart('branch', {}) },
-          tl(t, gitMode, 'branch.new')),
-        h('button', { className: 'gg-btn gg-act', disabled: others.length === 0, onClick: () => onStart('merge', { branchName: others[0] ? others[0].name : '' }) },
-          tl(t, gitMode, 'branch.merge')),
-        h('button', { className: 'gg-btn gg-act gg-risk', disabled: others.length === 0, onClick: () => onStart('branchDelete', { branchName: others[0] ? others[0].name : '' }) },
-          tl(t, gitMode, 'branch.delete')))
-    }
-
     function TreeRow({ node, depth, expanded, lazy, onToggleDir, onOpenFile, t, gitMode, showChangedOnly, picked, onPick }) {
       const pad = { paddingLeft: (6 + depth * 13) + 'px' }
       const adds = node.stats && node.stats.adds
@@ -1592,9 +2088,11 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       return h('div', { className: 'gg-diff' }, out)
     }
 
-    function DiffView({ diff, path, onBack, t, mode, onDiffMode, canStage, api2, onMutated }) {
-      const [conf, setConf] = useState(null)
+    function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData }) {
+      const [conf, setConf] = useState(conflictData || null)
       const [busy, setBusy] = useState(false)
+      const aiDecisions = proposal && Array.isArray(proposal.decisions) ? proposal.decisions : []
+      const aiFor = id => aiDecisions.find(d => Number(d.blockId) === Number(id)) || null
 
       // 冲突信息按「文件 + 模式」重新拉取：切到 staged 就只看暂存区内容。
       const loadConf = useCallback(() => {
@@ -1628,6 +2126,18 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         await loadConf()
         if (onMutated) onMutated()
       }, [api2, busy, path, loadConf, onMutated])
+
+      const applyAI = useCallback(async (payload) => {
+        if (!onApplyConflict || busy) return null
+        setBusy(true)
+        const out = await onApplyConflict(payload)
+        setBusy(false)
+        if (out && out.ok) {
+          await loadConf()
+          if (onMutated) onMutated()
+        }
+        return out
+      }, [busy, onApplyConflict, loadConf, onMutated])
 
       const head = [
         h('button', { className: 'gg-btn', onClick: onBack, key: 'back' }, '← ' + fmt(t, 'diff.back')),
@@ -1676,10 +2186,37 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
           h('div', { className: 'gg-cbtns' },
             h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
             h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
-            h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))))),
+            h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
+          (() => {
+            const d = aiFor(b.id)
+            if (!d) return null
+            return h('div', { className: 'gg-cai' },
+              h('span', { className: 'gg-ai-badge' }, fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
+              d.reason ? h('div', { className: 'gg-ai-reason' }, fmt(t, 'diff.aiReason', { text: d.reason })) : null,
+              d.choice === 'custom'
+                ? h('div', null,
+                  h('div', { className: 'gg-ai-reason' }, fmt(t, 'diff.aiCustom')),
+                  h('div', { className: 'gg-ai-custom' }, d.customText || ''))
+                : null,
+              h('div', { className: 'gg-cai-actions' },
+                h('button', {
+                  className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+                  onClick: () => applyAI({ id: proposal.id, path, decisions: [d] }),
+                }, fmt(t, 'diff.aiAccept'))))
+          })())),
         h('div', { className: 'gg-cbtns' },
           h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
           h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
+          h('button', {
+            className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+            onClick: () => onAgentTask && onAgentTask('smartConflict', { path }),
+          }, tl(t, gitMode, 'diff.aiSuggest')),
+          proposal && aiDecisions.length > 0
+            ? h('button', {
+              className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+              onClick: () => applyAI({ id: proposal.id, path, decisions: aiDecisions }),
+            }, fmt(t, 'diff.aiAcceptAll'))
+            : null,
           h(DiagnoseButton, {
             t, api2, className: 'gg-btn gg-small gg-go',
             label: fmt(t, 'conflict.aiDoctor'),
@@ -1801,7 +2338,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
     // ── 版本树：存档操作抽屉 ────────────────────────────────────────────────────
     function SaveDrawer({
       api2, t, gitMode, row, total, snap, base, onStart, onMutated,
-      onSetBase, onCompare, onTag, onClose, onRestored,
+      onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask,
     }) {
       const [files, setFiles] = useState(null)
       const [openFile, setOpenFile] = useState(null)
@@ -1868,7 +2405,11 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
           base && base.hash !== hash ? h('button', {
             className: 'gg-btn gg-dact',
             onClick: () => onCompare(row),
-          }, fmt(t, 'graph.drawer.compareTo') + ' (' + base.short + ')', h('small', null, 'git diff ' + base.short + '..' + (row.short || ''))) : null),
+          }, fmt(t, 'graph.drawer.compareTo') + ' (' + base.short + ')', h('small', null, 'git diff ' + base.short + '..' + (row.short || ''))) : null,
+          h('button', {
+            className: 'gg-btn gg-dact gg-tone-ai',
+            onClick: () => onAgentTask && onAgentTask('explainCommit', { hash }),
+          }, tl(t, gitMode, 'save.aiExplain'), h('small', null, 'git show ' + (row.short || '')))),
 
         h('div', { className: 'gg-drawer-h', style: { marginTop: 8 } }, tl(t, gitMode, 'graph.drawer.files')),
         files === null
@@ -1984,7 +2525,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         h('circle', { cx, cy: r.cy, r: 4.8, fill: col, stroke: 'var(--gg-bg)', strokeWidth: 1.8 }))
     }
 
-    function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, onMutated, onGoFiles, refreshKey, __initialData }) {
+    function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, onMutated, onGoFiles, refreshKey, __initialData, onAgentTask }) {
       // __initialData 仅供 node:test 直接渲染主视图（真实运行时永远为 null，由 useEffect 拉取）
       const [data, setData] = useState(__initialData || null)
       const [err, setErr] = useState('')
@@ -2163,6 +2704,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
             onCompare: compareRow,
             onClose: () => setOpenHash(null),
             onRestored: restoreDone,
+            onAgentTask,
           })
           : null,
         cmp ? h(ComparePanel, { api2, t, cmp, onClear: () => setCmp(null) }) : null,
@@ -2185,19 +2727,6 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 
 
     // ── Phase 3: action flow (plan → confirm → execute → result) ───────────────
-    // 自然语言按钮的白话副标题（与 host 侧 NL_ACTIONS 同步维护）。
-    const GIT_NL_HINTS = {
-      save: '把当前全部修改记录为一次安全存档',
-      revert: '把文件恢复到上一次存档时的样子',
-      branch: '复制当前进度到新分支，随便折腾不影响主线',
-      sync: '先拉取远程更新，再上传你的存档',
-      stash: '把没写完的修改先收起来，稍后可再取出',
-      discard: '勾选文件的未存档修改将被删除（会先建安全回退点）',
-      restore: '勾选文件回到最近一次存档的样子',
-      unstage: '把勾选文件移出待存档清单，修改内容保留',
-      stage: '把勾选文件放进待存档清单（git add）',
-    }
-
     // 立刻执行（无需确认）的动作：只读或只动索引/工作区、不丢内容。
     const IMMEDIATE = new Set(['stage', 'unstage', 'pull'])
 
@@ -2289,6 +2818,25 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       return s.length > maxLen ? '…\n' + s.slice(-maxLen) : s
     }
 
+    /** 无 Agent 宿主时的降级：尽量复制，复制不了就让用户手动全选。 */
+    async function copyPromptText(text) {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          await navigator.clipboard.writeText(String(text || ''))
+          return true
+        }
+      } catch (err) { /* 剪贴板权限被拒：退回手动选择 */ }
+      return false
+    }
+
+    /** 统一派发 Agent 任务：调用 agentTask，返回原始结果并附带是否已复制。 */
+    async function triggerAgentTask(api2, kind, extra = {}) {
+      const out = await api2('agentTask', { kind, ...(extra || {}) })
+      let copied = false
+      if (out && out.ok && out.injected === false) copied = await copyPromptText(out.prompt || '')
+      return { out, copied }
+    }
+
     function RunResult({ out, t, api2, onClose, onRetry }) {
       if (!out) return null
       const ok = !!(out.ok && out.result && out.result.ok)
@@ -2331,7 +2879,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
     }
 
     /** 操作确认卡：白话后果 + 参数编辑 + 可折叠命令预览 + 双模式教学。*/
-    function ActionCard({ flow, t, gitMode, snap, api2, onInput, onConfirm, onCancel }) {
+    function ActionCard({ flow, t, gitMode, snap, api2, onInput, onConfirm, onCancel, onAgentTask }) {
       const plan = flow.plan || {}
       const danger = flow.danger
       const actionKey = flow.actionKey
@@ -2424,7 +2972,12 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
               disabled: suggesting,
               onClick: suggest,
               title: fmt(t, 'actions.aiSuggestHint'),
-            }, suggesting ? fmt(t, 'common.loading') : fmt(t, 'actions.aiSuggest')) : null)))
+            }, suggesting ? fmt(t, 'common.loading') : fmt(t, 'actions.aiSuggest')) : null,
+            isSave ? h('button', {
+              className: 'gg-viewbtn gg-tone-ai', type: 'button',
+              onClick: () => onAgentTask && onAgentTask('smartSave', {}),
+              title: fmt(t, 'action.aiMessageHint'),
+            }, tl(t, gitMode, 'action.aiMessage')) : null)))
       }
 
       if (actionKey === 'branch') {
@@ -2499,38 +3052,6 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         }, flow.busy ? fmt(t, 'common.loading') : fmt(t, 'confirm.execute'))))
 
       return h('div', { className: 'gg-actioncard' + (danger ? ' gg-danger' : '') }, rows)
-    }
-
-    /** 自然语言 / Git 命令 双模式等价的操作条。*/
-    function ActionsBar({ t, gitMode, snap, selected, busy, onStart, onQuickSave }) {
-      const summary = (snap && snap.summary) || {}
-      const hasChanges = (summary.changed || 0) > 0 || (summary.staged || 0) > 0
-      const btn = (key, cls, extraDisabled) => h('button', {
-        key,
-        className: 'gg-btn gg-act' + (cls || ''),
-        disabled: busy || !!extraDisabled,
-        onClick: () => onStart(key, {}),
-        title: GIT_NL_HINTS[key] || '',
-      }, tl(t, gitMode, 'actions.' + key))
-
-      return h('div', { className: 'gg-actions' },
-        h('button', {
-          key: 'quick',
-          className: 'gg-btn gg-act gg-go',
-          disabled: busy || !hasChanges,
-          onClick: onQuickSave,
-          title: GIT_NL_HINTS.save,
-        }, tl(t, gitMode, 'actions.quickSave')),
-        btn('save', '', !hasChanges),
-        btn('revert'),
-        btn('branch'),
-        btn('sync'),
-        btn('stash'),
-        selected.size > 0 ? h('span', { className: 'gg-act-sep', key: 'sep' }) : null,
-        selected.size > 0 ? btn('stage') : null,
-        selected.size > 0 ? btn('discard', ' gg-risk') : null,
-        selected.size > 0 ? btn('restore') : null,
-        selected.size > 0 ? btn('unstage') : null)
     }
 
     // ── drafts (stash) box ─────────────────────────────────────────────────────
@@ -2797,6 +3318,513 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
     }
 
     // ── main panel ─────────────────────────────────────────────────────────────
+    // ── 方案 A：主菜单大厅 + 专页 ────────────────────────────────────────────────
+    function repoShortPath(p) {
+      const parts = String(p || '').replace(/\\/g, '/').split('/').filter(Boolean)
+      return parts.length <= 2 ? parts.join('/') : parts.slice(-2).join('/')
+    }
+
+    function recoveryClock(value) {
+      const ms = Number(value) || 0
+      if (!ms) return ''
+      try { return new Date(ms).toLocaleString() } catch { return '' }
+    }
+
+    function AgentGuard({ t, recovery, onRestore, defaultOpen }) {
+      const [open, setOpen] = useState(!!defaultOpen)
+      const label = (recovery && recovery.label) || ''
+      const when = recoveryClock(recovery && recovery.createdAt)
+      if (!recovery) return null
+      if (open) {
+        return h('div', { className: 'gg-guard-confirm' },
+          h('div', { className: 'gg-guard-title' }, fmt(t, 'home.guard.confirmTitle')),
+          h('div', { className: 'gg-guard-x' }, fmt(t, 'home.guard.confirmBody', { label }) + (when ? ' · ' + when : '')),
+          h('div', { className: 'gg-guard-safe' }, fmt(t, 'home.guard.safe')),
+          h('div', { className: 'gg-guard-actions' },
+            h('button', {
+              className: 'gg-btn gg-small gg-tone-warn',
+              onClick: () => { setOpen(false); onRestore && onRestore(recovery) },
+            }, fmt(t, 'home.guard.confirm')),
+            h('button', { className: 'gg-btn gg-small', onClick: () => setOpen(false) }, fmt(t, 'home.guard.cancel'))))
+      }
+      return h('div', { className: 'gg-guard' },
+        h('span', { className: 'gg-guard-x' }, fmt(t, 'home.guard.title', { time: when })),
+        h('button', {
+          className: 'gg-btn gg-small gg-tone-save', type: 'button',
+          onClick: () => setOpen(true),
+        }, fmt(t, 'home.guard.restore')))
+    }
+
+    function HomeHub({
+      t, gitMode, snap, autoCp, onQuickSave, onStart, onView, onAgentTask,
+      latestAgentRecovery, onRestoreRecovery,
+    }) {
+      const summary = (snap && snap.summary) || {}
+      const stats = (snap && snap.stats) || {}
+      const ab = (snap && snap.aheadBehind) || {}
+      const changed = Number(summary.changed) || 0
+      const conflicts = Number(summary.conflicts) || 0
+      const ahead = Number(ab.ahead) || 0
+      const behind = Number(ab.behind) || 0
+      const branches = (snap && snap.branches) || []
+      const current = (snap && snap.branch) || ''
+      const dirty = changed > 0
+      const go = view => () => onView && onView(view)
+      const start = (action, input) => () => onStart && onStart(action, input || {})
+      const ai = (kind, extra) => () => onAgentTask && onAgentTask(kind, extra || {})
+      const syncBadge = ahead || behind ? fmt(t, 'home.sync.badge', { a: ahead, b: behind }) : ''
+      const recovery = latestAgentRecovery && dirty ? latestAgentRecovery : null
+
+      return h('div', { className: 'gg-hub' },
+        h('div', { className: 'gg-hero' },
+          h('span', { className: 'gg-hero-path', title: (snap && snap.root) || '' }, repoShortPath(snap && snap.root)),
+          current ? h('span', { className: 'gg-badge' }, '⎇ ' + current) : null,
+          conflicts > 0 ? h('span', { className: 'gg-chip gg-bad' }, '⚠ ' + fmt(t, 'home.hero.conflicts', { n: conflicts })) : null,
+          ahead > 0 ? h('span', { className: 'gg-chip' }, '↑' + ahead) : null,
+          behind > 0 ? h('span', { className: 'gg-chip gg-warn' }, '↓' + behind) : null,
+          dirty
+            ? h('span', { className: 'gg-hero-stats' },
+              h('span', { className: 'gg-hero-num' }, fmt(t, 'home.hero.changed', { n: changed })),
+              h('span', { className: 'gg-hero-add' }, '+' + (Number(stats.adds) || 0)),
+              h('span', { className: 'gg-hero-del' }, '-' + (Number(stats.dels) || 0)))
+            : h('span', { className: 'gg-hero-clean' }, fmt(t, 'home.hero.clean')),
+          recovery
+            ? h(AgentGuard, { t, recovery, onRestore: onRestoreRecovery })
+            : null),
+
+        conflicts > 0
+          ? h('div', { className: 'gg-conflict-hero' },
+            h('button', { className: 'gg-tile-lg gg-tone-danger', onClick: go('files') },
+              h('span', { className: 'gg-tile-main' }, fmt(t, 'home.conflict.btn', { n: conflicts })),
+              h('span', { className: 'gg-tile-sub' }, fmt(t, 'home.conflict.title'))),
+            h('button', { className: 'gg-tile-lg gg-tone-ai', onClick: ai('smartConflict', { path: '' }) },
+              h('span', { className: 'gg-tile-main' }, fmt(t, 'home.conflict.ai')),
+              h('span', { className: 'gg-tile-sub' }, fmt(t, 'home.conflict.aiSub'))))
+          : null,
+
+        h('div', { className: 'gg-hub-sec' },
+          h('div', { className: 'gg-hub-sec-title' }, fmt(t, 'home.save.title')),
+          h('div', { className: 'gg-hub-save' },
+            h('button', {
+              className: 'gg-tile-lg gg-tone-save', disabled: !dirty,
+              onClick: onQuickSave || undefined,
+            },
+            h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.save.quick')),
+            h('span', { className: 'gg-tile-sub' }, dirty ? tl(t, gitMode, 'home.save.quickSub', { n: changed }) : fmt(t, 'home.save.none'))),
+            h('button', {
+              className: 'gg-tile-lg gg-tone-ai', disabled: !dirty,
+              onClick: ai('smartSave', {}),
+            },
+            h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.save.ai')),
+            h('span', { className: 'gg-tile-sub' }, dirty ? tl(t, gitMode, 'home.save.aiSub') : fmt(t, 'home.save.noneSub'))),
+            h('button', {
+              className: 'gg-tile-lg gg-tone-primary', disabled: !dirty,
+              onClick: start('save', {}),
+            },
+            h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.save.message')),
+            h('span', { className: 'gg-tile-sub' }, dirty ? tl(t, gitMode, 'home.save.messageSub') : fmt(t, 'home.save.noneSub'))))),
+
+        h('div', { className: 'gg-hub-sec' },
+          h('div', { className: 'gg-hub-sec-title' }, fmt(t, 'home.view.title')),
+          h('div', { className: 'gg-hub-row' },
+            h('button', { className: 'gg-tile-md gg-tone-primary', onClick: go('files') },
+              h('span', { className: 'gg-tile-badge' }, String(changed)),
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.files')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.files.sub'))),
+            h('button', { className: 'gg-tile-md gg-tone-ai', onClick: go('history') },
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.history')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.history.sub'))))),
+
+        h('div', { className: 'gg-hub-sec' },
+          h('div', { className: 'gg-hub-sec-title' }, fmt(t, 'home.branch.title')),
+          h('div', { className: 'gg-hub-row' },
+            h('button', { className: 'gg-tile-md gg-tone-branch', onClick: go('branches') },
+              h('span', { className: 'gg-tile-badge' }, current || String(branches.length)),
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.branches')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.branches.sub', { branch: current, n: branches.length }))),
+            h('button', { className: 'gg-tile-md gg-tone-primary', onClick: start('sync', {}) },
+              syncBadge ? h('span', { className: 'gg-tile-badge' }, syncBadge) : null,
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.sync')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.sync.sub'))))),
+
+        h('div', { className: 'gg-hub-sec' },
+          h('div', { className: 'gg-hub-sec-title' }, fmt(t, 'home.ai.title')),
+          h('div', { className: 'gg-hub-row' },
+            h('button', { className: 'gg-tile-md gg-tone-ai', onClick: go('nl') },
+              h('span', { className: 'gg-tile-main' }, '✨ ' + tl(t, gitMode, 'home.ai')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.ai.sub'))),
+            h('button', { className: 'gg-tile-md gg-tone-ai', disabled: !dirty, onClick: ai('reviewChanges', {}) },
+              h('span', { className: 'gg-tile-main' }, '✨ ' + tl(t, gitMode, 'home.ai.review')),
+              h('span', { className: 'gg-tile-sub' }, tl(t, gitMode, 'home.ai.reviewSub'))))),
+
+        h('div', { className: 'gg-hub-sec' },
+          h('div', { className: 'gg-hub-sec-title' }, fmt(t, 'home.aux.title')),
+          h('div', { className: 'gg-hub-aux' },
+            h('button', { className: 'gg-tile-sm gg-tone-warn', onClick: go('stash') },
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.stash'))),
+            h('button', { className: 'gg-tile-sm gg-tone-save', onClick: go('recovery') },
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.recovery'))),
+            h('button', { className: 'gg-tile-sm gg-tone-danger', onClick: start('revert', {}), title: fmt(t, 'home.revert.sub') },
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.revert'))),
+            h('button', { className: 'gg-tile-sm gg-tone-neutral', onClick: go('settings') },
+              h('span', { className: 'gg-tile-dot' + (autoCp ? ' gg-on' : '') }),
+              h('span', { className: 'gg-tile-main' }, tl(t, gitMode, 'home.settings'))))))
+    }
+
+    function CommitProposalCard({ p, t, gitMode, onApply, onDismiss, onAppendGitignore }) {
+      const groups = Array.isArray(p.groups) ? p.groups : []
+      const [picked, setPicked] = useState(() => groups.map(() => true))
+      const [msgs, setMsgs] = useState(() => groups.map(g => String(g.message || '')))
+      const [expanded, setExpanded] = useState({})
+      const [ignored, setIgnored] = useState({})
+      const [busy, setBusy] = useState(false)
+      const [note, setNote] = useState('')
+      const groupSig = groups.map(g => String(g.id || '') + ':' + String(g.message || '') + ':' + (g.paths || []).join(',')).join('|')
+      useEffect(() => {
+        setPicked(groups.map(() => true))
+        setMsgs(groups.map(g => String(g.message || '')))
+        setExpanded({})
+        setNote('')
+      }, [p.id, groupSig])
+      const count = groups.filter((g, i) => picked[i]).length
+      const build = indexes => indexes.map(i => ({
+        ...(groups[i].id ? { id: groups[i].id } : {}),
+        message: String(msgs[i] || groups[i].message || '').trim(),
+        paths: groups[i].paths || [],
+      }))
+      const submit = async (indexes) => {
+        if (busy || indexes.length === 0) { if (!indexes.length) setNote(fmt(t, 'proposal.commits.none')); return }
+        setBusy(true)
+        const out = await onApply({ id: p.id, groups: build(indexes) })
+        setBusy(false)
+        if (out && out.ok) {
+          setNote(fmt(t, out.remaining && out.remaining.length ? 'proposal.commits.partial' : 'proposal.commits.done', { n: out.remaining && out.remaining.length ? out.remaining.length : indexes.length }))
+        } else {
+          setNote(fmt(t, 'proposal.commits.partial', { n: indexes.length }))
+        }
+      }
+      const ignoreOne = async (path) => {
+        if (!onAppendGitignore) return
+        const out = await onAppendGitignore([path])
+        if (out && out.ok !== false) setIgnored(v => ({ ...v, [path]: true }))
+      }
+      return h('div', { className: 'gg-tray-card' },
+        h('div', { className: 'gg-prop-head' },
+          h('div', { style: { minWidth: 0 } },
+            h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.title')),
+            h('div', { className: 'gg-prop-sub' }, groups.length > 1 ? fmt(t, 'proposal.commits.split', { n: groups.length }) : fmt(t, 'proposal.commits.single'))),
+          h('span', { style: { flex: 1 } }),
+          h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+
+        p.summary ? h('div', { className: 'gg-prop-sub' }, p.summary) : null,
+        h('div', { className: 'gg-prop-groups' }, groups.map((g, i) => h('div', { className: 'gg-prop-group', key: g.id || i },
+          h('label', { className: 'gg-prop-check' },
+            h('input', {
+              type: 'checkbox', checked: !!picked[i],
+              onChange: e => setPicked(v => v.map((x, j) => j === i ? !!e.target.checked : x)),
+            }),
+            h('span', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.group', { n: i + 1 })),
+            h('span', { className: 'gg-prop-sub' }, fmt(t, 'proposal.commits.files', { n: (g.paths || []).length }))),
+          h('div', { className: 'gg-prop-body' },
+            h('div', { className: 'gg-prop-row' },
+              h('input', {
+                className: 'gg-input gg-prop-msg', value: msgs[i] || '',
+                placeholder: fmt(t, 'proposal.commits.messagePh'),
+                onChange: e => setMsgs(v => v.map((x, j) => j === i ? e.target.value : x)),
+              }),
+              h('button', {
+                className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+                onClick: () => submit([i]),
+              }, fmt(t, 'proposal.commits.one'))),
+            g.reason ? h('div', { className: 'gg-prop-reason' }, g.reason) : null,
+            h('div', { className: 'gg-prop-files' },
+              (expanded[i] ? (g.paths || []) : (g.paths || []).slice(0, 8)).map(path => h('span', { className: 'gg-prop-file', key: path, title: path }, path))),
+            (g.paths || []).length > 8
+              ? h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => setExpanded(v => ({ ...v, [i]: !v[i] })) },
+                fmt(t, expanded[i] ? 'proposal.collapse' : 'proposal.expand', { n: (g.paths || []).length }))
+              : null)))),
+
+        (p.exclude || []).length > 0
+          ? h('div', { className: 'gg-prop-exclude' },
+            h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.exclude')),
+            h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.commits.excludeHint')),
+            (p.exclude || []).map(x => h('div', { className: 'gg-prop-exclude-row', key: x.path },
+              h('span', { className: 'gg-prop-file' }, x.path),
+              x.reason ? h('span', { className: 'gg-prop-reason' }, x.reason) : null,
+              x.gitignore
+                ? h('button', {
+                  className: 'gg-btn gg-small gg-tone-warn', disabled: !!ignored[x.path],
+                  onClick: () => ignoreOne(x.path),
+                }, ignored[x.path] ? fmt(t, 'proposal.commits.gitignoreDone') : fmt(t, 'proposal.commits.gitignore'))
+                : null)))
+          : null,
+
+        note ? h('div', { className: 'gg-note' }, note) : null,
+        h('div', { className: 'gg-prop-actions' },
+          h('span', { style: { flex: 1 } }),
+          h('button', {
+            className: 'gg-btn gg-tone-save', disabled: busy || count === 0,
+            onClick: () => submit(groups.map((g, i) => i).filter(i => picked[i])),
+          }, busy ? fmt(t, 'common.loading') : fmt(t, 'proposal.commits.apply', { n: count }))))
+    }
+
+    function AgentProposalTray({
+      t, gitMode, proposals, onDismiss, onApplyCommits, onApplyConflict,
+      onApplyAction, onOpenAction, onOpenDiff, onAppendGitignore,
+    }) {
+      const list = Array.isArray(proposals) ? proposals : []
+      if (list.length === 0) return null
+      return h('div', { className: 'gg-tray' },
+        h('div', { className: 'gg-tray-head' },
+          h('span', { className: 'gg-tray-title' }, fmt(t, 'proposal.title')),
+          h('span', { className: 'gg-tray-count' }, fmt(t, 'proposal.count', { n: list.length })),
+          h('span', { className: 'gg-tray-sp' })),
+        h('div', { className: 'gg-tray-list' }, list.map(p => {
+          if (p.kind === 'commits') {
+            return h(CommitProposalCard, {
+              key: p.id, p, t, gitMode,
+              onApply: onApplyCommits, onDismiss: onDismiss, onAppendGitignore,
+            })
+          }
+          if (p.kind === 'conflict') {
+            const decisions = Array.isArray(p.decisions) ? p.decisions : []
+            return h('div', { className: 'gg-tray-card', key: p.id },
+              h('div', { className: 'gg-prop-head' },
+                h('div', { style: { minWidth: 0 } },
+                  h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.conflict.title')),
+                  h('div', { className: 'gg-prop-sub' }, p.summary || fmt(t, 'proposal.conflict.count', { n: p.count || decisions.length }))),
+                h('span', { style: { flex: 1 } }),
+                h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+              h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.conflict.path', { path: p.path || '' })),
+              h('div', { className: 'gg-prop-files' }, decisions.map(d => h('span', { className: 'gg-prop-file', key: String(d.blockId) },
+                '#' + (Number(d.blockId) + 1) + ' ' + tl(t, gitMode, 'diff.choice.' + d.choice)))),
+              h('div', { className: 'gg-prop-actions' },
+                h('button', { className: 'gg-btn gg-small gg-tone-ai', onClick: () => onOpenDiff(p.path) }, tl(t, gitMode, 'proposal.conflict.view')),
+                h('button', {
+                  className: 'gg-btn gg-small gg-tone-save',
+                  onClick: () => onApplyConflict({ id: p.id, path: p.path, decisions }),
+                }, tl(t, gitMode, 'proposal.conflict.apply')),
+                h('button', { className: 'gg-btn gg-small gg-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
+          }
+          const scripts = (p.plan && p.plan.scripts) || []
+          return h('div', { className: 'gg-tray-card' + (p.danger ? ' gg-danger' : ''), key: p.id },
+            h('div', { className: 'gg-prop-head' },
+              h('div', { style: { minWidth: 0 } },
+                h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
+                h('div', { className: 'gg-prop-sub' }, p.reason ? fmt(t, 'proposal.action.reason', { text: p.reason }) : '')),
+              h('span', { style: { flex: 1 } }),
+              h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+            scripts.length > 0
+              ? h('div', { className: 'gg-prop-body' },
+                h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.action.cmd')),
+                h('div', { className: 'gg-ai-custom' }, scripts.map(s => '$ ' + s).join('\n')))
+              : null,
+            p.danger ? h('div', { className: 'gg-err' }, fmt(t, 'proposal.action.danger')) : null,
+            h('div', { className: 'gg-prop-actions' },
+              h('button', {
+                className: 'gg-btn gg-small gg-tone-ai',
+                onClick: () => p.needInput ? onOpenAction(p) : onApplyAction(p),
+              }, tl(t, gitMode, p.needInput ? 'proposal.action.needInput' : 'proposal.action.apply')),
+              h('button', { className: 'gg-btn gg-small gg-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.action.ignore'))))
+        })))
+    }
+
+    function SubpageBar({ t, title, onBack, right }) {
+      return h('div', { className: 'gg-subbar' },
+        h('button', { className: 'gg-btn gg-ghost', onClick: onBack }, '← ' + fmt(t, 'home.back')),
+        h('span', { className: 'gg-subbar-title' }, title),
+        h('span', { className: 'gg-subbar-sp' }),
+        right || null)
+    }
+
+    function FilesPanel({ t, gitMode, snap, showChangedOnly, onToggleChanged, selected, treeCtx, onQuickSave, onStart, onView, onAgentTask }) {
+      const hasSel = !!(selected && selected.size > 0)
+      const summary = (snap && snap.summary) || {}
+      const root = (snap && snap.tree) || { children: [] }
+      const shown = showChangedOnly ? pruneChanged(root) : root
+      const rows = shown && shown.children && shown.children.length > 0
+        ? shown.children.map(c => renderTreeNode(c, 0, treeCtx))
+        : [h('div', { className: 'gg-empty', key: 'empty' },
+          h('p', null, fmt(t, summary.changed > 0 ? 'tree.empty' : 'home.files.none')))]
+      const toggle = h('div', { className: 'gg-toggleset' },
+        h('button', {
+          className: 'gg-viewbtn' + (showChangedOnly ? ' gg-on' : ''),
+          onClick: () => onToggleChanged(true),
+        }, tl(t, gitMode, 'tree.viewChanged')),
+        h('button', {
+          className: 'gg-viewbtn' + (!showChangedOnly ? ' gg-on' : ''),
+          onClick: () => onToggleChanged(false),
+        }, tl(t, gitMode, 'tree.viewAll')))
+
+      return h('div', { className: 'gg-subpage' },
+        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.files'), onBack: () => onView('home'), right: toggle }),
+        h('div', { className: 'gg-files-ctx' },
+          hasSel
+            ? h('div', { className: 'gg-batchbar' },
+              h('span', { className: 'gg-batchbar-n' }, fmt(t, 'home.files.sel', { n: selected.size })),
+              h('button', { className: 'gg-btn gg-tone-save', onClick: () => onStart('stage', {}) }, tl(t, gitMode, 'home.files.stage')),
+              h('button', { className: 'gg-btn gg-tone-neutral', onClick: () => onStart('unstage', {}) }, tl(t, gitMode, 'home.files.unstage')),
+              h('button', { className: 'gg-btn gg-tone-warn', onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
+              h('button', { className: 'gg-btn gg-tone-danger', onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')))
+            : h('div', { className: 'gg-files-hint' },
+              h('button', {
+                className: 'gg-btn gg-small gg-tone-save', disabled: !(summary.changed > 0),
+                onClick: onQuickSave || undefined,
+              }, tl(t, gitMode, 'home.files.smallSave')),
+              h('button', {
+                className: 'gg-btn gg-small gg-tone-ai', disabled: !(summary.changed > 0),
+                onClick: () => onAgentTask && onAgentTask('smartSave', {}),
+              }, tl(t, gitMode, 'home.files.smallAi')),
+              h('button', { className: 'gg-btn gg-small', onClick: () => onStart('stash', {}) }, tl(t, gitMode, 'home.files.smallStash')),
+              h('span', { className: 'gg-note', style: { padding: 0, border: 0 } }, fmt(t, 'home.files.ctx')))),
+        h('div', { className: 'gg-body' }, rows))
+    }
+
+    function BranchesPanel({ t, gitMode, snap, onStart, onView }) {
+      const branches = (snap && snap.branches) || []
+      const current = (snap && snap.branch) || (branches.filter(b => b.current)[0] || {}).name || ''
+      const others = branches.filter(b => b.name !== current)
+      const first = (others[0] || {}).name || ''
+      return h('div', { className: 'gg-subpage' },
+        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.branches'), onBack: () => onView('home') }),
+        h('div', { className: 'gg-body' },
+          h('div', { className: 'gg-branch-card' },
+            h('span', { className: 'gg-tile-sub' }, fmt(t, 'home.branch.current')),
+            h('span', { className: 'gg-branch-name' }, current),
+            h('span', { className: 'gg-badge' }, '✓')),
+          h('div', { className: 'gg-sec-h' }, fmt(t, 'home.branch.others')),
+          others.length
+            ? h('div', { className: 'gg-branch-list' }, others.map(b => h('button', {
+              key: b.name, className: 'gg-branch-row',
+              onClick: () => onStart('switchBranch', { branchName: b.name }),
+            },
+            h('span', { className: 'gg-branch-name' }, b.name),
+            h('span', { className: 'gg-branch-go' }, tl(t, gitMode, 'home.branch.switch')))))
+            : h('div', { className: 'gg-empty' }, fmt(t, 'home.branch.none')),
+          h('div', { className: 'gg-actions' },
+            h('button', { className: 'gg-btn gg-tone-save', onClick: () => onStart('branch', {}) }, tl(t, gitMode, 'home.branch.new')),
+            h('button', { className: 'gg-btn gg-tone-primary', onClick: () => onStart('merge', { branchName: first }) }, tl(t, gitMode, 'home.branch.merge')),
+            h('button', {
+              className: 'gg-btn gg-tone-danger', disabled: !others.length,
+              onClick: () => onStart('branchDelete', { branchName: first }),
+            }, tl(t, gitMode, 'home.branch.delete')))))
+    }
+
+    function NlPanel({ t, gitMode, api2, onStart, onView }) {
+      const [nl, setNl] = useState('')
+      const [nlPrev, setNlPrev] = useState(null)
+      const [nlBusy, setNlBusy] = useState(false)
+
+      const runNl = async (text0) => {
+        const text = String(text0 == null ? nl : text0).trim()
+        if (!text || nlBusy) return
+        setNlBusy(true)
+        const out = await api2('nlIntent', { text })
+        setNlBusy(false)
+        if (!out || !out.ok) { setNlPrev({ text, error: (out && out.error && out.error.message) || fmt(t, 'nl.failed'), canAskAi: true }); return }
+        if (!out.classified || !out.plan) {
+          setNlPrev({ text, error: fmt(t, out.complex ? 'nl.complex' : 'nl.unknown'), complex: !!out.complex, canAskAi: true })
+          return
+        }
+        setNlPrev({
+          text,
+          actionKey: out.classified.action,
+          plan: out.plan,
+          danger: out.danger,
+          needInput: !out.plan.ok,
+          missing: (out.plan && out.plan.missing) || [],
+        })
+      }
+
+      const bar = h('div', { className: 'gg-nl' },
+        h('input', {
+          value: nl,
+          placeholder: fmt(t, 'nl.placeholder'),
+          onChange: e => setNl(e.target.value),
+          onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); runNl() } },
+          'aria-label': fmt(t, 'home.page.nl'),
+        }),
+        h('button', { className: 'gg-btn', disabled: nlBusy || !String(nl || '').trim(), onClick: () => runNl() },
+          nlBusy ? '⋯' : fmt(t, 'nl.preview')))
+
+      const chips = ['save', 'branch', 'sync', 'stash'].map(k => {
+        const phrase = fmt(t, 'home.nl.quick.' + k)
+        return h('button', {
+          key: k, className: 'gg-pill gg-quick',
+          onClick: () => { setNl(phrase); runNl(phrase) },
+        }, phrase)
+      })
+
+      const card = nlPrev ? h('div', { className: 'gg-nl-prev' },
+        nlPrev.error
+          ? [
+            h('div', { className: nlPrev.complex ? 'gg-note' : 'gg-err', key: 'e' }, nlPrev.error),
+            nlPrev.canAskAi && nlPrev.text ? h(DiagnoseButton, {
+              key: 'ai', t, api2,
+              label: fmt(t, 'nl.askAi'),
+              className: 'gg-btn gg-go',
+              payload: { kind: 'nl', text: nlPrev.text },
+            }) : null,
+            h('div', { className: 'gg-cbtns', key: 'x' },
+              h('button', { className: 'gg-btn', onClick: () => setNlPrev(null) }, fmt(t, 'nl.cancel'))),
+          ]
+          : [
+            h('div', { className: 'gg-card-title', key: 't' },
+              gitMode && nlPrev.plan && nlPrev.plan.titleGit ? nlPrev.plan.titleGit : ((nlPrev.plan && nlPrev.plan.title) || nlPrev.actionKey)),
+            ((nlPrev.plan && nlPrev.plan.scripts) || []).map((sc, i) => h('code', { key: 's' + i }, '$ ' + sc)),
+            nlPrev.needInput ? h('div', { className: 'gg-note', key: 'ni' }, fmt(t, 'nl.needInput')) : null,
+            nlPrev.danger ? h('div', { className: 'gg-err', key: 'dg' }, nlPrev.danger.why) : null,
+            h('div', { className: 'gg-cbtns', key: 'b' },
+              h('button', {
+                className: 'gg-btn gg-go',
+                onClick: () => {
+                  const payload = nlPrev
+                  setNlPrev(null)
+                  setNl('')
+                  onStart(payload.actionKey, (payload.plan && payload.plan.input) || {})
+                },
+              }, fmt(t, 'nl.run')),
+              h('button', { className: 'gg-btn', onClick: () => { setNlPrev(null); setNl('') } }, fmt(t, 'nl.cancel'))),
+          ]) : null
+
+      return h('div', { className: 'gg-subpage' },
+        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.nl'), onBack: () => onView('home') }),
+        h('div', { className: 'gg-body' },
+          h('div', { className: 'gg-nl-title' }, tl(t, gitMode, 'home.ai')),
+          h('div', { className: 'gg-nl-sub' }, tl(t, gitMode, 'home.ai.sub')),
+          bar,
+          h('div', { className: 'gg-nl-quick' }, chips),
+          card))
+    }
+
+    function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, onOpenRepo, onStart, onView }) {
+      const entry = (label, hint, onClick, tone) => h('button', {
+        className: 'gg-set-row' + (tone ? ' gg-tone-' + tone : ''),
+        onClick,
+      },
+      h('span', null,
+        h('span', { className: 'gg-tile-main', style: { fontSize: 12 } }, label),
+        h('div', { className: 'gg-set-hint' }, hint)),
+      h('span', { className: 'gg-branch-go' }, '›'))
+
+      return h('div', { className: 'gg-subpage' },
+        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.settings'), onBack: () => onView('home') }),
+        h('div', { className: 'gg-body' },
+          h('div', { className: 'gg-set-card' },
+            h('label', { className: 'gg-set-row', style: { cursor: 'pointer' } },
+              h('span', null,
+                h('span', { className: 'gg-tile-main', style: { fontSize: 12 } }, fmt(t, 'home.settings.autoTitle')),
+                h('div', { className: 'gg-set-hint' }, fmt(t, 'home.settings.autoHint'))),
+              h('input', {
+                type: 'checkbox', checked: !!autoCp,
+                onChange: () => onToggleAutoCp(!autoCp),
+              }))),
+          h('div', { className: 'gg-set-card' },
+            entry(fmt(t, 'home.settings.identity'), fmt(t, 'home.settings.identityHint'), () => onStart('setIdentity', {})),
+            entry(fmt(t, 'home.settings.remote'), fmt(t, 'home.settings.remoteHint'), () => onStart('setRemote', {})),
+            entry(fmt(t, 'home.settings.repo'), fmt(t, 'home.settings.repoHint'), () => onOpenRepo()))))
+    }
+
     function GitGuardPanel(props) {
       const t = (props && props.t) || fallbackT
       const sessionId = props && props.ggSessionId
@@ -2804,7 +3832,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       const api2 = useMemo(() => makeApi(sessionId), [sessionId])
       const [gitMode, setGitMode] = useState(false)
       const [showChangedOnly, setShowChangedOnly] = useState(true)
-      const [view, setView] = useState('files')
+      const [view, setView] = useState('home')
       const [diffPath, setDiffPath] = useState(null)
       const [diffMode, setDiffMode] = useState('worktree')
       const [diff, setDiff] = useState(null)
@@ -2813,9 +3841,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       const [selected, setSelected] = useState(() => new Set())
       const [flow, setFlow] = useState(null)
       const [result, setResult] = useState(null)
-      const [nl, setNl] = useState('')
-      const [nlPrev, setNlPrev] = useState(null)
-      const [nlBusy, setNlBusy] = useState(false)
+      const [agentNote, setAgentNote] = useState(null)
       const [showDir, setShowDir] = useState(false)
       const selectedRef = useRef(selected)
       selectedRef.current = selected
@@ -2833,7 +3859,7 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         setLazy(new Map())
         setSelected(new Set())
         setDiffPath(null)
-        setView('files')
+        setView('home')
       }, [rootKey])
 
       // 切换 worktree/staged 时重新取 diff：不再永久卡在"加载中…"。
@@ -2956,6 +3982,112 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
 
       const onQuickSave = useCallback(() => { executeAction('save', {}) }, [executeAction])
 
+      // ── Agent 协同：派发任务、提议队列动作、恢复点护栏 ─────────────────────
+      const proposals = Array.isArray(st.proposals) ? st.proposals : []
+      const latestAgentRecovery = st.latestAgentRecovery || null
+
+      const runAgentTask = useCallback(async (kind, extra = {}) => {
+        setAgentNote(null)
+        const { out, copied } = await triggerAgentTask(api2, kind, extra)
+        if (!out || !out.ok) {
+          setAgentNote({ ok: false, text: fmt(t, 'agent.failed') })
+          return out
+        }
+        if (out.injected) setAgentNote({ ok: true, text: fmt(t, 'agent.queued') })
+        else setAgentNote({
+          ok: false,
+          text: copied ? fmt(t, 'agent.copied') : fmt(t, 'agent.selectAll'),
+          prompt: out.prompt || '',
+        })
+        return out
+      }, [api2, t])
+
+      const outcome = (out, actionKey, input) => {
+        const failed = out && out.failed
+        const errorText = (failed && (failed.error || failed.message)) || (out && out.error && (out.error.message || out.error)) || ''
+        return {
+          ...(out || {}),
+          ok: !!(out && out.ok),
+          result: { ...((out && out.result) || {}), ok: !!(out && out.ok), error: errorText, needsConfig: !!(out && out.needsConfig) },
+          logs: (out && out.logs) || [],
+          _actionKey: actionKey || null,
+          _input: input || null,
+        }
+      }
+
+      const dismissProposal = useCallback(async (id) => {
+        const out = await api2('dismissProposal', { id })
+        if (out && Array.isArray(out.proposals)) { st.proposals = out.proposals; notify(st) }
+        refreshSnapshot(sessionId, 'proposal-dismiss')
+        return out
+      }, [api2, sessionId, st])
+
+      const applyCommits = useCallback(async (payload) => {
+        const out = await api2('applyCommitProposal', payload)
+        if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
+        refreshSnapshot(sessionId, 'proposal-commits')
+        setResult(outcome(out, 'applyCommitProposal', payload))
+        return out
+      }, [api2, sessionId])
+
+      const applyConflict = useCallback(async (payload) => {
+        const out = await api2('applyConflictProposal', payload)
+        if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
+        refreshSnapshot(sessionId, 'proposal-conflict')
+        setResult(outcome(out, 'applyConflictProposal', payload))
+        if (out && out.ok) onMutated()
+        return out
+      }, [api2, sessionId, onMutated])
+
+      const applyAction = useCallback(async (payload) => {
+        const out = await api2('applyActionProposal', payload)
+        if (out && out.needInput) {
+          const p = proposals.filter(x => x.id === payload.id)[0]
+          if (p) openProposalAction(p)
+          return out
+        }
+        if (out && out.result && out.result.ok) {
+          setFlow(null)
+          setAgentNote({ ok: true, text: fmt(t, 'agent.actionDone') })
+        }
+        if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
+        refreshSnapshot(sessionId, 'proposal-action')
+        setResult(outcome(out, 'applyActionProposal', payload))
+        return out
+      }, [api2, sessionId])
+
+      const openProposalAction = useCallback(async (p) => {
+        setResult(null)
+        const input = { ...(p.input || {}) }
+        const out = await api2('plan', { actionKey: p.actionKey, input })
+        setFlow({
+          actionKey: p.actionKey, input,
+          plan: (out && out.plan) || p.plan || {},
+          danger: (out && out.danger) || p.danger || null,
+          needInput: true, missing: (out && out.missing) || p.missing || [],
+          busy: false, hint: null, proposalId: p.id,
+        })
+      }, [api2])
+
+      const appendGitignore = useCallback(async (patterns) => {
+        const out = await api2('appendGitignore', { patterns })
+        if (out && out.ok) refreshSnapshot(sessionId, 'gitignore')
+        return out
+      }, [api2, sessionId])
+
+      const restoreAgentRecovery = useCallback(async (recovery) => {
+        const out = await api2('restoreRecovery', { id: recovery.id })
+        if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
+        if (out && out.ok) {
+          setAgentNote({ ok: true, text: fmt(t, 'agent.restored') })
+          onMutated()
+        } else {
+          setAgentNote({ ok: false, text: fmt(t, 'agent.restoreFailed') })
+          setResult(outcome(out, 'restoreRecovery', { id: recovery.id }))
+        }
+        return out
+      }, [api2, sessionId, onMutated])
+
       const onCardInput = useCallback((patch) => {
         setFlow(f => (f ? { ...f, input: { ...(f.input || {}), ...patch } } : f))
       }, [])
@@ -2976,8 +4108,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       const treeCtx = { expanded, lazy, t, gitMode, showChangedOnly, onToggleDir: toggleDir, onOpenFile: openFile, picked: selected, onPick: pickFile }
 
       const autoCp = !(st.config && st.config.autoCheckpointBeforeAgent === false)
-      const toggleAutoCp = async () => {
-        const out = await api2('config', { autoCheckpointBeforeAgent: !autoCp })
+      const toggleAutoCp = async (next) => {
+        const out = await api2('config', { autoCheckpointBeforeAgent: next === undefined ? !autoCp : !!next })
         if (out && out.config) { st.config = out.config; notify(st) }
       }
 
@@ -2997,17 +4129,6 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
           : null,
         h(ModeSwitch, { mode: gitMode ? 'git' : 'plain', onMode: m => setGitMode(m === 'git'), t }),
         h('button', { className: 'gg-btn', onClick: refresh }, fmt(t, 'common.refresh')))
-
-      const shortPath = (p) => {
-        const parts = String(p || '').replace(/\\/g, '/').split('/').filter(Boolean)
-        if (!parts.length) return ''
-        return parts.length <= 2 ? parts.join('/') : parts.slice(-2).join('/')
-      }
-      const repoPathLine = snap && snap.repo && snap.root
-        ? h('div', { className: 'gg-repopath', title: snap.root },
-          h('span', { className: 'gg-repopath-label' }, fmt(t, 'dir.managing') + '：'),
-          h('span', { className: 'gg-repopath-value' }, shortPath(snap.root)))
-        : null
 
       if (!snap) {
         return h('div', { className: 'gg-root' }, h(GGStyles), head,
@@ -3032,106 +4153,109 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
               })
             }
             setShowDir(false)
+            setView('home')
+            setDiffPath(null)
+            setSelected(new Set())
             if (!(out && out.snapshot)) refresh()
           },
         }))
         : null
 
-      const summary = snap.summary || { changed: 0, staged: 0, untracked: 0, conflicts: 0 }
-      const stats = snap.stats || { adds: 0, dels: 0 }
+      const openProposalDiff = (path) => {
+        if (!path) return
+        setDiffMode('worktree')
+        setDiffPath(path)
+        setView('diff')
+      }
 
-      // 分支领先/落后提示
-      const ab = snap.aheadBehind
-      const chips = []
-      if (summary.conflicts > 0) chips.push(h('span', { className: 'gg-chip gg-bad', key: 'conf' }, fmt(t, 'status.conflict') + ' ×' + summary.conflicts))
-      if (ab && ab.ahead > 0) chips.push(h('span', { className: 'gg-chip', key: 'ahead' }, fmt(t, 'status.ahead', { n: ab.ahead })))
-      if (ab && ab.behind > 0) chips.push(h('span', { className: 'gg-chip gg-warn', key: 'behind' }, fmt(t, 'status.behind', { n: ab.behind })))
+      const agentNoteBar = agentNote
+        ? h('div', { className: 'gg-agent-note' + (agentNote.ok ? ' gg-ok' : '') },
+          h('span', null, agentNote.text),
+          agentNote.prompt
+            ? h('textarea', {
+              readOnly: true, value: agentNote.prompt,
+              onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } },
+            })
+            : null)
+        : null
 
-      const nav = h('div', { className: 'gg-nav' },
-        h('button', {
-          className: 'gg-viewbtn' + (view === 'files' ? ' gg-on' : ''),
-          onClick: () => { setView('files'); setDiffPath(null) },
-        }, tl(t, gitMode, 'nav.files')),
-        h('button', {
-          className: 'gg-viewbtn' + (view === 'history' ? ' gg-on' : ''),
-          onClick: () => setView('history'),
-        }, tl(t, gitMode, 'nav.history')),
-        h('button', {
-          className: 'gg-viewbtn' + (view === 'stash' ? ' gg-on' : ''),
-          onClick: () => setView('stash'),
-        }, tl(t, gitMode, 'nav.stash')),
-        h('button', {
-          className: 'gg-viewbtn' + (view === 'recovery' ? ' gg-on' : ''),
-          onClick: () => setView('recovery'),
-        }, tl(t, gitMode, 'nav.recovery')),
-        h('span', { className: 'gg-nav-sp' }),
-        view === 'files' && !diffPath ? h('div', { className: 'gg-toggleset' },
-          h('button', {
-            className: 'gg-viewbtn' + (showChangedOnly ? ' gg-on' : ''),
-            onClick: () => setShowChangedOnly(true),
-          }, tl(t, gitMode, 'tree.viewChanged')),
-          h('button', {
-            className: 'gg-viewbtn' + (!showChangedOnly ? ' gg-on' : ''),
-            onClick: () => setShowChangedOnly(false),
-          }, tl(t, gitMode, 'tree.viewAll'))) : null)
-
-      const summaryBar = h('div', { className: 'gg-summary' },
-        h('span', { className: 'gg-summary-num' }, String(summary.changed || 0)),
-        h('span', { className: 'gg-summary-sub' }, fmt(t, 'common.changedFiles') + ' · ' + fmt(t, 'common.files', { n: summary.files || 0 })),
-        h('span', { className: 'gg-stat gg-add' }, '+' + (stats.adds || 0)),
-        h('span', { className: 'gg-stat gg-del' }, '-' + (stats.dels || 0)),
-        chips)
-
-      // 冲突白话引导：有冲突时在操作条上方展开一段新手可懂的说明与两步自救。
-      const conflictGuide = (summary.conflicts || 0) > 0 ? h('div', { className: 'gg-conflict-guide' },
-        h('div', { className: 'gg-err' }, fmt(t, 'conflict.title', { n: summary.conflicts })),
-        h('div', { className: 'gg-note' }, fmt(t, 'conflict.body')),
-        h('div', { className: 'gg-note' }, fmt(t, 'conflict.steps'))) : null
-
-      const busy = !!(flow && flow.busy)
-      const actionsBar = h(ActionsBar, {
-        t, gitMode, snap, selected, busy,
-        onStart: startAction,
-        onQuickSave,
+      const tray = h(AgentProposalTray, {
+        t, gitMode, proposals,
+        onDismiss: dismissProposal,
+        onApplyCommits: applyCommits,
+        onApplyConflict: applyConflict,
+        onApplyAction: p => applyAction({ id: p.id }),
+        onOpenAction: openProposalAction,
+        onOpenDiff: openProposalDiff,
+        onAppendGitignore: appendGitignore,
       })
 
       let body
-      if (view === 'recovery') {
-        body = h(RecoveryPanel, { api2, t, gitMode, onMutated })
-      } else if (view === 'stash') {
-        body = h(StashPanel, { api2, t, gitMode, onStart: startAction, onMutated })
+      if (view === 'files') {
+        body = h(FilesPanel, {
+          t, gitMode, snap, showChangedOnly, onToggleChanged: setShowChangedOnly,
+          selected, treeCtx, onQuickSave, onStart: startAction, onView: setView,
+          onAgentTask: runAgentTask,
+        })
       } else if (view === 'history') {
-        body = h('div', { style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } },
-          h(CommitGraph, {
-            api2, t, gitMode, snap, refreshKey: snap && snap.timestamp,
-            onStart: startAction, onQuickSave, onMutated,
-            onGoFiles: () => { setView('files'); setDiffPath(null) },
-          }))
+        body = h('div', { className: 'gg-subpage' },
+          h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.history'), onBack: () => setView('home') }),
+          h('div', { style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } },
+            h(CommitGraph, {
+              api2, t, gitMode, snap, refreshKey: snap && snap.timestamp,
+              onStart: startAction, onQuickSave, onMutated, onAgentTask: runAgentTask,
+              onGoFiles: () => { setView('files'); setDiffPath(null) },
+            })))
+      } else if (view === 'branches') {
+        body = h(BranchesPanel, { t, gitMode, snap, onStart: startAction, onView: setView })
+      } else if (view === 'nl') {
+        body = h(NlPanel, { t, gitMode, api2, onStart: startAction, onView: setView })
+      } else if (view === 'stash') {
+        body = h('div', { className: 'gg-subpage' },
+          h(SubpageBar, {
+            t, title: tl(t, gitMode, 'home.page.stash'), onBack: () => setView('home'),
+            right: h('button', { className: 'gg-btn gg-small', onClick: () => startAction('stash', {}) }, '+ ' + fmt(t, 'home.stash.add')),
+          }),
+          h(StashPanel, { api2, t, gitMode, onStart: startAction, onMutated }))
+      } else if (view === 'recovery') {
+        body = h('div', { className: 'gg-subpage' },
+          h(SubpageBar, {
+            t, title: tl(t, gitMode, 'home.page.recovery'), onBack: () => setView('home'),
+            right: h('button', { className: 'gg-btn gg-small', onClick: () => executeAction('checkpoint', {}) }, '+ ' + fmt(t, 'home.recovery.add')),
+          }),
+          h(RecoveryPanel, { api2, t, gitMode, onMutated }))
+      } else if (view === 'settings') {
+        body = h(SettingsPanel, {
+          t, gitMode, autoCp, onToggleAutoCp: toggleAutoCp,
+          onOpenRepo: () => { setShowDir(true); setView('home') },
+          onStart: startAction, onView: setView,
+        })
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
-          diff, path: diffPath, t, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
-          api2, onMutated,
+          diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
+          api2, onMutated, onAgentTask: runAgentTask, onApplyConflict: applyConflict,
+          proposal: proposals.filter(p => p.kind === 'conflict' && p.path === diffPath)[0] || null,
           onBack: () => { setView('files'); setDiffPath(null) },
         })
       } else {
-        const root = snap.tree || { children: [] }
-        const shown = showChangedOnly ? pruneChanged(root) : root
-        const rows = shown && shown.children && shown.children.length > 0
-          ? shown.children.map(c => renderTreeNode(c, 0, treeCtx))
-          : [h('div', { className: 'gg-empty', key: 'empty' }, h('p', null, fmt(t, summary.changed > 0 ? 'tree.empty' : 'common.noChanges')))]
-        body = h('div', { className: 'gg-body' }, rows)
+        body = h(HomeHub, {
+          t, gitMode, snap, autoCp, onQuickSave, onStart: startAction, onView: setView,
+          onAgentTask: runAgentTask, latestAgentRecovery, onRestoreRecovery: restoreAgentRecovery,
+        })
       }
 
       const card = flow ? h(ActionCard, {
-        flow, t, gitMode, snap, api2, onInput: onCardInput,
+        flow, t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: runAgentTask,
         onCancel: () => setFlow(null),
-        onConfirm: () => executeAction(flow.actionKey, flow.input || {}),
+        onConfirm: () => flow.proposalId
+          ? applyAction({ id: flow.proposalId, input: flow.input || {} })
+          : executeAction(flow.actionKey, flow.input || {}),
       }) : null
 
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
-        onRetry: result._actionKey
+        onRetry: result._actionKey && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
           ? () => { setResult(null); executeAction(result._actionKey, result._input || {}) }
           : null,
       }) : null
@@ -3142,85 +4266,8 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         h('span', { style: { flex: 1 } }),
         h('button', { className: 'gg-echo-x', onClick: () => setEcho(null) }, fmt(t, 'graph.echoClose'))) : null
 
-      const runNl = async () => {
-        const text = String(nl || '').trim()
-        if (!text || nlBusy) return
-        setNlBusy(true)
-        const out = await api2('nlIntent', { text })
-        setNlBusy(false)
-        if (!out || !out.ok) { setNlPrev({ text, error: (out && out.error && out.error.message) || fmt(t, 'nl.failed'), canAskAi: true }); return }
-        if (!out.classified || !out.plan) {
-          setNlPrev({
-            text,
-            error: fmt(t, out.complex ? 'nl.complex' : 'nl.unknown'),
-            complex: !!out.complex,
-            canAskAi: true,
-          })
-          return
-        }
-        setNlPrev({
-          text,
-          actionKey: out.classified.action,
-          plan: out.plan,
-          danger: out.danger,
-          needInput: !out.plan.ok,
-          missing: (out.plan && out.plan.missing) || [],
-        })
-      }
-
-      const nlBar = h('div', { className: 'gg-nl' },
-        h('input', {
-          value: nl,
-          placeholder: fmt(t, 'nl.placeholder'),
-          onChange: e => setNl(e.target.value),
-          onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); runNl() } },
-          'aria-label': fmt(t, 'nl.title'),
-        }),
-        h('button', { className: 'gg-btn', disabled: nlBusy || !String(nl || '').trim(), onClick: runNl },
-          nlBusy ? '⋯' : fmt(t, 'nl.preview')))
-
-      const nlCard = nlPrev ? h('div', { className: 'gg-nl-prev' },
-        nlPrev.error
-          ? [
-            h('div', { className: nlPrev.complex ? 'gg-note' : 'gg-err', key: 'e' }, nlPrev.error),
-            nlPrev.canAskAi && nlPrev.text ? h(DiagnoseButton, {
-              key: 'ai', t, api2,
-              label: fmt(t, 'nl.askAi'),
-              className: 'gg-btn gg-go',
-              payload: { kind: 'nl', text: nlPrev.text },
-            }) : null,
-            h('div', { className: 'gg-cbtns', key: 'x' },
-              h('button', { className: 'gg-btn', onClick: () => { setNlPrev(null) } }, fmt(t, 'nl.cancel'))),
-          ]
-          : [
-            h('div', { className: 'gg-card-title', key: 't' },
-              gitMode && nlPrev.plan && nlPrev.plan.titleGit ? nlPrev.plan.titleGit : ((nlPrev.plan && nlPrev.plan.title) || nlPrev.actionKey)),
-            ((nlPrev.plan && nlPrev.plan.scripts) || []).map((sc, i) => h('code', { key: 's' + i }, '$ ' + sc)),
-            nlPrev.needInput ? h('div', { className: 'gg-note', key: 'ni' }, fmt(t, 'nl.needInput')) : null,
-            nlPrev.danger ? h('div', { className: 'gg-err', key: 'dg' }, nlPrev.danger.why) : null,
-            h('div', { className: 'gg-cbtns', key: 'b' },
-              h('button', {
-                className: 'gg-btn gg-go',
-                onClick: () => {
-                  const payload = nlPrev
-                  setNlPrev(null)
-                  setNl('')
-                  startAction(payload.actionKey, (payload.plan && payload.plan.input) || {})
-                },
-              }, fmt(t, 'nl.run')),
-              h('button', { className: 'gg-btn', onClick: () => { setNlPrev(null); setNl('') } }, fmt(t, 'nl.cancel'))),
-          ]) : null
-
-      const cfgRow = h('div', { className: 'gg-cfg' },
-        h('label', null,
-          h('input', { type: 'checkbox', checked: autoCp, onChange: toggleAutoCp }),
-          h('span', null, fmt(t, 'config.autoCheckpoint'))),
-        h('span', null, autoCp ? fmt(t, 'config.on') : fmt(t, 'config.off')),
-        h('span', { className: 'gg-note', style: { fontSize: 10, padding: 0, border: 0 } }, fmt(t, 'config.autoCheckpointHint')))
-
       return h('div', { className: 'gg-root' },
-        h(GGStyles), head, dirPanel, repoPathLine, nlBar, nlCard, summaryBar, cfgRow, conflictGuide, actionsBar, card, resultCard,
-        h(BranchBar, { t, gitMode, snap, onStart: startAction }), nav, echoBar, body)
+        h(GGStyles), head, dirPanel, agentNoteBar, tray, card, resultCard, echoBar, body)
     }
 
     function GitGuardTitle(props) {
@@ -3249,7 +4296,9 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
       const snap = st.snap
       if (!snap || !snap.repo) return null
       const changed = (snap.summary && snap.summary.changed) || 0
-      if (changed === 0) return null
+      const proposalCount = Array.isArray(st.proposals) ? st.proposals.length : 0
+      if (changed === 0 && proposalCount === 0) return null
+      const proposalMode = proposalCount > 0 && changed === 0
       const api2 = makeApi(sessionId)
       const quick = async (e) => {
         if (e && e.stopPropagation) e.stopPropagation()
@@ -3264,19 +4313,24 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         try { ctx && ctx.sidebarRight && ctx.sidebarRight.openTab(TAB_KIND) } catch { /* host version drift */ }
       }
       const L = bannerLayout(width)
-      const full = fmt(t, 'banner.pending', { n: changed })
+      const full = proposalMode
+        ? fmt(t, 'banner.proposals', { n: proposalCount })
+        : fmt(t, 'banner.pending', { n: changed })
+      const short = proposalMode
+        ? fmt(t, 'banner.proposalsShort', { n: proposalCount })
+        : fmt(t, 'banner.pendingShort', { n: changed })
       return h('div', {
         className: 'gg-banner', 'data-tier': L.tier, ref: boxRef, onClick: open, role: 'button', tabIndex: 0,
         title: full,
       },
         h(GGStyles),
         L.shield ? h(Shield, { snap, t }) : null,
-        h('span', { className: 'gg-banner-title' }, L.short ? fmt(t, 'banner.pendingShort', { n: changed }) : full),
+        h('span', { className: 'gg-banner-title' }, L.short ? short : full),
         h('span', { className: 'gg-banner-acts' },
-          h('button', {
+          changed > 0 ? h('button', {
             className: 'gg-banner-btn', type: 'button',
             onClick: quick, title: fmt(t, 'graph.quickSave.git'),
-          }, L.quickLabel ? fmt(t, 'graph.quickSave') : '💾'),
+          }, L.quickLabel ? fmt(t, 'graph.quickSave') : '💾') : null,
           h('button', {
             className: 'gg-banner-btn gg-primary', type: 'button',
             onClick: open,
@@ -3339,9 +4393,11 @@ async function refreshSnapshot(sessionId, reason = 'poll') {
         DICTS, fmt, tl, buildSubTree, pruneChanged, normalizeNewFileDiff,
         laneColor, lanePath, heatScale, unwrapGraphPayload, reachableCommits, collapseRuns, visibleLayout,
         CONFLICT_LINE_RE, isConflictLine, DiffLines,
-        GG_CSS, GG_GRAPH_CSS, GG_P3_CSS, GG_MAP_CSS,
+        GG_CSS, GG_GRAPH_CSS, GG_P3_CSS, GG_MAP_CSS, GG_HUB_CSS, GGStyles,
         ROW_H, LANE_W, LANE_COLORS, bannerLayout,
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
+        HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitGuardPanel,
+        AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,
         DiagnoseButton, focusErrorLines,
       },

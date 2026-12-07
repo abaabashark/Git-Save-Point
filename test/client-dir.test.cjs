@@ -68,7 +68,7 @@ test('未初始化仓库的引导区里嵌了目录选择器（不再只有"一�
 })
 
 test('切换仓库成功后立刻应用返回的快照（不等下一次刷新）', () => {
-  assert.match(clientSrc, /function applySnapshot\(sessionId, snap, version, config\)/)
+  assert.match(clientSrc, /function applySnapshot\(sessionId, snap, version, config(?:, proposals, latestAgentRecovery)?\)/)
   assert.match(clientSrc, /applySnapshot\(sessionId, out\.snapshot, out\.version, out\.config\)/)
   assert.match(clientSrc, /function NotRepoGuide\(\{ t, api2, refresh, apply \}\)/)
   // 顶部 chip 是动作文案，不再直接显示目录名

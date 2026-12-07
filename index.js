@@ -26,6 +26,7 @@ const { createVersionHub } = require('./lib/hub.cjs')
 const GINTENT = require('./lib/intent.cjs')
 const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
+const GPROPOSALS = require('./lib/proposals.cjs')
 
 export const name = 'git-guard'
 export const inject = ['connection', 'sessions', 'workingDirectory']
@@ -48,6 +49,10 @@ const SAFE_TOOL_ACTIONS = new Set([
 
 const CHECKPOINT_COOLDOWN_MS = 20000
 const FALLBACK_POLL_MS = 8000
+// 提议队列：每个仓库最多保留 10 条，旧的自然淘汰。
+const PROPOSAL_LIMIT = 10
+// 「AI 保护点」只在 24 小时内、且晚于最新提交时提示用户。
+const AGENT_RECOVERY_TTL_MS = 24 * 60 * 60 * 1000
 // `.git/**` 是自激噪声源（每一次 status/write-tree 都会写 objects）：整体忽略。
 // 真正的 ref/index 变化会伴随工作区变化，且还有 agent 事件与低频兜底轮询。
 const WATCH_IGNORE_RE = /(^|[\\/])\.git([\\/]|$)/
@@ -92,6 +97,14 @@ export function apply(ctx, config = {}) {
 
   /** 用户手动选中的仓库目录（会话级）：sessionId -> 绝对路径 */
   const dirSelections = new Map()
+
+  /** 最近一次用户明确选择/初始化的仓库：Agent 工具没有会话信息时用它兜底。 */
+  let lastSelectedDir = null
+
+  /** 默认工作区根（不是会话根）：lastSelectedDir 只允许落在这个边界内。 */
+  function defaultRoot() {
+    return ctx.workingDirectory?.defaultDirectory ?? process.cwd()
+  }
 
   /** 会话的“工作区根”，也就是允许下钻的边界（不含用户选择）。 */
   function allowedRoot(sessionId) {
@@ -215,10 +228,108 @@ export function apply(ctx, config = {}) {
     const repository = createRepository({ executor })
     const service = createGitGuardService({ executor, repository })
     const hub = createVersionHub({ debounceMs: 250 })
-    entry = { cwd: resolved, service, executor, repository, hub, stopWatch: null, pollTimer: null, lastCheckpointAt: 0 }
+    entry = {
+      cwd: resolved, service, executor, repository, hub,
+      stopWatch: null, pollTimer: null, lastCheckpointAt: 0,
+      proposals: [], proposalSeq: 0,
+    }
     entries.set(key, entry)
     if (typeof ctx.on === 'function') startWatching(entry, resolved)
     return entry
+  }
+
+  // ── Proposal queue (per repository) ─────────────────────────────────────
+
+  function listProposals(entry) {
+    return entry.proposals.map(proposal => ({ ...proposal }))
+  }
+
+  function findProposal(entry, id) {
+    return entry.proposals.find(proposal => proposal.id === id) || null
+  }
+
+  /** 入队；replace 命中旧提议时先移除（commit 按仓库覆写、conflict 按路径覆写）。 */
+  function addProposal(entry, proposal, replace) {
+    if (typeof replace === 'function') {
+      entry.proposals = entry.proposals.filter(old => !replace(old))
+    }
+    entry.proposalSeq = (entry.proposalSeq || 0) + 1
+    const full = { ...proposal, id: `p${entry.proposalSeq}`, createdAt: Date.now() }
+    entry.proposals.push(full)
+    if (entry.proposals.length > PROPOSAL_LIMIT) {
+      entry.proposals = entry.proposals.slice(entry.proposals.length - PROPOSAL_LIMIT)
+    }
+    entry.hub.bump('proposal')
+    return full
+  }
+
+  function removeProposal(entry, id) {
+    const before = entry.proposals.length
+    entry.proposals = entry.proposals.filter(proposal => proposal.id !== id)
+    if (entry.proposals.length !== before) entry.hub.bump('proposal')
+    return entry.proposals.length !== before
+  }
+
+  function groupKey(group) {
+    return `${group?.message || ''}\u0000${(group?.paths || []).join('\u0000')}`
+  }
+
+  function failureOf(group, result, fallback) {
+    const err = result && result.error ? result.error : null
+    return {
+      message: group.message,
+      paths: group.paths,
+      error: err?.plain || (err ? messageOf(err) : fallback),
+      raw: String(err?.raw || (result && result.stderr) || ''),
+      needsConfig: err?.needsConfig || null,
+    }
+  }
+
+  function gitStateExists(cwd, name) {
+    try {
+      fs.statSync(path.join(cwd, '.git', name))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function mergeInProgress(cwd) {
+    return gitStateExists(cwd, 'MERGE_HEAD')
+      || gitStateExists(cwd, 'REBASE_HEAD')
+      || gitStateExists(cwd, 'CHERRY_PICK_HEAD')
+  }
+
+  /** 最新的 AI 保护点：必须晚于最新提交，且不超过 24 小时。 */
+  async function latestAgentRecoveryFor(entry, snapshot) {
+    let list = []
+    try {
+      list = await GINTENT.loadRecoveries(entry.executor)
+    } catch {
+      return null
+    }
+    const now = Date.now()
+    const agents = (Array.isArray(list) ? list : [])
+      .filter(item => item && item.source === 'agent')
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+    for (const recovery of agents) {
+      const createdAt = Number(recovery.createdAt)
+      if (!Number.isFinite(createdAt)) continue
+      if (createdAt > now + 5 * 60 * 1000) continue
+      if (now - createdAt > AGENT_RECOVERY_TTL_MS) continue
+      if (snapshot?.emptyRepo || !snapshot?.head) return recovery
+      // 恢复点提交的父提交就是拍摄时的 HEAD：父不同，说明之后又有了新提交。
+      if (recovery.commit) {
+        const parent = await entry.executor.runSafe(
+          ['rev-parse', '-q', '--verify', `${recovery.commit}^`])
+        if (parent.ok && String(parent.stdout || '').trim() !== snapshot.head.hash) continue
+        if (parent.ok) return recovery
+      }
+      const latestAt = snapshot.head.date ? Date.parse(snapshot.head.date) : NaN
+      if (Number.isFinite(latestAt) && createdAt <= latestAt + 1000) continue
+      return recovery
+    }
+    return null
   }
 
   /** 新建一条「AI 改码前自动保护点」，带节流，避免每个工具调用都拍一张。 */
@@ -329,8 +440,116 @@ export function apply(ctx, config = {}) {
 
   // ── Agent tool ──────────────────────────────────────────────────────────
 
-  function agentCwd() {
-    return ctx.workingDirectory?.defaultDirectory ?? process.cwd()
+  function agentCwd(execCtx) {
+    // 优先认会话：同一台机器上多个会话可能选了不同仓库。
+    const sessionId = typeof execCtx?.sessionId === 'string'
+      ? execCtx.sessionId
+      : typeof execCtx?.session?.id === 'string' ? execCtx.session.id : ''
+    if (sessionId) return rootOf(sessionId)
+    // 工具调用没带会话时，用最近一次用户明确选择的仓库兜底。
+    if (lastSelectedDir) {
+      try {
+        if (fs.statSync(lastSelectedDir).isDirectory() && insidePath(defaultRoot(), lastSelectedDir)) {
+          return lastSelectedDir
+        }
+      } catch {
+        /* 目录被删了就回默认根 */
+      }
+    }
+    return defaultRoot()
+  }
+
+  function changedEntries(snapshot) {
+    const byPath = (snapshot && snapshot.stats && snapshot.stats.byPath) || {}
+    return ((snapshot && snapshot.entries) || [])
+      .filter(item => item && !item.ignored && !item.dir)
+      .slice(0, 50)
+      .map(item => {
+        const stat = byPath[item.path]
+        if (!stat || typeof stat !== 'object') return item
+        const enriched = { ...item }
+        if (Number.isFinite(stat.adds)) enriched.adds = stat.adds
+        if (Number.isFinite(stat.dels)) enriched.dels = stat.dels
+        return enriched
+      })
+  }
+
+  async function diffForPath(entry, item, cap) {
+    const result = await entry.executor.runSafe(['diff', '--unified=2', '--', item.path])
+    let text = result.ok ? String(result.stdout || '') : ''
+    // 未跟踪文件没有 git diff：退化成内容前 120 行，让 AI 至少看得到新增了什么。
+    if (!text && item.untracked) {
+      const abs = within(entry.cwd, item.path)
+      if (abs) {
+        try {
+          const stat = fs.statSync(abs)
+          if (stat.isFile() && stat.size <= 200 * 1024) {
+            text = fs.readFileSync(abs, 'utf8')
+              .split(/\r?\n/).slice(0, 120).map(line => `+${line}`).join('\n')
+          }
+        } catch {
+          /* 二进制/读不了就跳过 */
+        }
+      }
+    }
+    if (text.length > cap) text = `${text.slice(0, cap)}\n…（diff 已截断）`
+    return text
+  }
+
+  async function collectDiffSnippets(entry, snapshot, limit) {
+    const parts = []
+    let used = 0
+    for (const item of changedEntries(snapshot).slice(0, 40)) {
+      if (used >= limit) break
+      const text = await diffForPath(entry, item, Math.min(1800, limit - used))
+      if (!text) continue
+      const chunk = `### ${item.path}\n${text}`
+      parts.push(chunk)
+      used += chunk.length + 1
+    }
+    return parts.join('\n')
+  }
+
+  function validIgnorePattern(pattern) {
+    if (typeof pattern !== 'string') return false
+    const value = pattern.trim()
+    if (!value || value.length > 200) return false
+    if (/[\0\r\n]/.test(value)) return false
+    if (value.startsWith('!')) return false
+    if (path.isAbsolute(value) || /^[A-Za-z]:[\\/]/.test(value)) return false
+    const parts = value.replace(/\\/g, '/').split('/')
+    return !parts.includes('..') && value !== '.git' && !value.startsWith('.git/')
+  }
+
+  /** 冲突块上下各 8 行，避免把整个大文件塞进 Prompt。 */
+  function conflictContext(fileText, blocks) {
+    const lines = String(fileText == null ? '' : fileText).split('\n')
+    return (blocks || []).map(block => {
+      const before = lines.slice(Math.max(0, block.startLine - 9), block.startLine - 1)
+      const after = lines.slice(block.endLine, block.endLine + 8)
+      return [
+        `### 冲突块 #${block.id} 上下文`,
+        '前 8 行：',
+        before.join('\n') || '（无）',
+        '后 8 行：',
+        after.join('\n') || '（无）',
+      ].join('\n')
+    }).join('\n\n')
+  }
+
+  /** 把受限上下文的 Prompt 注入当前会话；没有 Agent 时返回 no-agent 降级信息。 */
+  function injectAgentPrompt(prompt) {
+    try {
+      const agents = optional('agents')
+      const agent = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : null
+      if (agent && typeof agent.followup === 'function') {
+        agent.followup({ role: 'user', content: [{ type: 'text', text: prompt }] })
+        return { injected: true, note: '' }
+      }
+      return { injected: false, note: 'no-agent' }
+    } catch (err) {
+      return { injected: false, note: messageOf(err) }
+    }
   }
 
   function planFor(actionKey, input, snapshot) {
@@ -341,29 +560,81 @@ export function apply(ctx, config = {}) {
     name: 'git_guard',
     description:
       'Inspect and protect the git workspace of the current project. Read-only actions ' +
-      '(snapshot, log, diff, branches, conflicts, recoveries, stashList) and safe actions ' +
-      '(checkpoint, create_branch, suggest_message) may run directly. Destructive actions ' +
+      '(snapshot, log, diff, branches, conflicts, recoveries, stashList, graph, compare) and safe ' +
+      'actions (checkpoint, create_branch, suggest_message) may run directly. Proposal actions ' +
+      '(propose_commits, propose_conflict_resolution, propose_action) only queue a structured ' +
+      'proposal for the human to confirm. Destructive actions ' +
       '(discard, revert, restore, rollback, resetHard, clean, delete_branch, force push, stashDrop) ' +
       'are user-only: this tool never executes them, it only returns the plan so the human can ' +
-      'confirm in the Git Guard panel.',
+      'confirm in the Git Guard panel. Always call the matching proposal action after analysing ' +
+      'a smart-save / conflict-resolution task; never run git commit / git add yourself.',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          description: 'snapshot | log | diff | branches | conflicts | recoveries | stashList | checkpoint | create_branch | suggest_message, or a destructive action to preview.',
+          description: 'snapshot | log | diff | branches | conflicts | recoveries | stashList | checkpoint | create_branch | suggest_message | graph | compare | propose_commits | propose_conflict_resolution | propose_action, or a destructive action to preview.',
           enum: [
             'snapshot', 'log', 'diff', 'branches', 'conflicts', 'recoveries', 'stashList',
-            'checkpoint', 'create_branch', 'suggest_message',
+            'checkpoint', 'create_branch', 'suggest_message', 'graph', 'compare',
+            'propose_commits', 'propose_conflict_resolution', 'propose_action',
             'discard', 'revert', 'restore', 'rollback', 'resetHard', 'clean', 'delete_branch', 'force_push', 'stashDrop',
           ],
         },
         path: { type: 'string', description: 'File path for diff / conflicts.' },
         paths: { type: 'array', items: { type: 'string' }, description: 'Paths for destructive previews.' },
         branch: { type: 'string', description: 'Branch name for create_branch / delete_branch.' },
-        limit: { type: 'number', description: 'How many commits to return for log.' },
+        hash: { type: 'string', description: 'Commit hash for compare / explain.' },
+        from: { type: 'string', description: 'Base commit for compare.' },
+        to: { type: 'string', description: 'Target commit for compare.' },
+        limit: { type: 'number', description: 'How many commits to return for log / graph.' },
+        scope: { type: 'string', description: 'all or current (log / graph).' },
         message: { type: 'string', description: 'Commit message hint for suggest_message.' },
         label: { type: 'string', description: 'Label for checkpoint.' },
+        summary: { type: 'string', description: 'One-line summary for a proposal.' },
+        splitRecommended: { type: 'boolean', description: 'Whether splitting into multiple commits is recommended.' },
+        groups: {
+          type: 'array',
+          description: 'Commit groups for propose_commits.',
+          items: {
+            type: 'object',
+            properties: {
+              message: { type: 'string' },
+              reason: { type: 'string' },
+              paths: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['message', 'paths'],
+          },
+        },
+        exclude: {
+          type: 'array',
+          description: 'Files that should stay out of this commit.',
+          items: {
+            type: 'object',
+            properties: {
+              path: { type: 'string' },
+              reason: { type: 'string' },
+              gitignore: { type: 'boolean' },
+            },
+          },
+        },
+        decisions: {
+          type: 'array',
+          description: 'Per-block conflict decisions for propose_conflict_resolution.',
+          items: {
+            type: 'object',
+            properties: {
+              blockId: { type: 'number' },
+              choice: { type: 'string' },
+              customText: { type: 'string' },
+              reason: { type: 'string' },
+            },
+            required: ['blockId', 'choice'],
+          },
+        },
+        actionKey: { type: 'string', description: 'Action key for propose_action.' },
+        input: { type: 'object', description: 'Action input for propose_action.' },
+        reason: { type: 'string', description: 'Why this proposal is recommended.' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -374,10 +645,11 @@ export function apply(ctx, config = {}) {
         return [{ type: 'text', text: JSON.stringify(value) }]
       },
     },
-    async execute(args) {
+    async execute(args, execCtx) {
       const action = String(args?.action || '')
-      const cwd = agentCwd()
-      const { service, executor } = entryFor(cwd)
+      const cwd = agentCwd(execCtx)
+      const entry = entryFor(cwd)
+      const { service, executor } = entry
 
       if (DESTRUCTIVE_ACTIONS.has(action)) {
         const snapshot = await service.snapshot()
@@ -388,12 +660,25 @@ export function apply(ctx, config = {}) {
             ? { force: true }
             : { paths: Array.isArray(args?.paths) ? args.paths : undefined, hash: String(args?.hash || '') }
         const plan = planFor(actionKey, input, snapshot)
+        // 破坏性操作永不执行，但顺带进「待你确认」队列，避免 Agent 的意图丢失。
+        const proposal = addProposal(entry, {
+          kind: 'action',
+          actionKey,
+          input,
+          plan,
+          danger: true,
+          needInput: !plan.ok,
+          missing: plan.missing || [],
+          reason: String(args?.reason || 'user-only'),
+        })
         return {
           ok: false,
+          cwd,
           requiresUserConfirmation: true,
           reason: 'user-only',
           message: '这是破坏性操作，Agent 不能直接执行。请在 Git Guard 面板里由你确认。',
           plan,
+          proposalId: proposal.id,
         }
       }
 
@@ -455,6 +740,69 @@ export function apply(ctx, config = {}) {
           const suggestion = GMSG.generateCommitMessage(snapshot)
           return { ok: true, cwd, suggestion }
         }
+        case 'graph': {
+          const graph = await service.graph(args?.limit, args?.scope === 'current' ? 'current' : 'all')
+          return { ok: !graph.error, cwd, graph }
+        }
+        case 'compare': {
+          const compare = await service.compareCommits(args?.from, args?.to)
+          return { ok: !compare.error, cwd, compare }
+        }
+        case 'propose_commits': {
+          const normalized = GPROPOSALS.normalizeCommitProposal(cwd, args, {
+            isMerging: mergeInProgress(cwd),
+          })
+          if (!normalized.ok) {
+            return { ok: false, cwd, error: normalized.error, message: normalized.message }
+          }
+          const proposal = addProposal(entry, { ...normalized.proposal, source: 'agent' }, old => old.kind === 'commits')
+          return {
+            ok: true, cwd, proposal, proposalId: proposal.id,
+            warnings: normalized.proposal.warnings,
+          }
+        }
+        case 'propose_conflict_resolution': {
+          const file = readWorkspaceFile(cwd, String(args?.path || ''))
+          if (!file.ok) return { ok: false, cwd, ...file }
+          const normalized = GPROPOSALS.normalizeConflictProposal(file.path, file.text, args)
+          if (!normalized.ok) {
+            return { ok: false, cwd, error: normalized.error, message: normalized.message }
+          }
+          const proposal = addProposal(
+            entry,
+            { ...normalized.proposal, source: 'agent' },
+            old => old.kind === 'conflict' && old.path === normalized.proposal.path,
+          )
+          return {
+            ok: true, cwd, proposal, proposalId: proposal.id,
+            warnings: normalized.proposal.warnings,
+          }
+        }
+        case 'propose_action': {
+          const actionKey = String(args?.actionKey || '')
+          if (!actionKey) {
+            return { ok: false, cwd, error: 'no-action', message: 'propose_action 需要 actionKey。' }
+          }
+          if (!Object.prototype.hasOwnProperty.call(GINTENT.NL_ACTIONS, actionKey)) {
+            return {
+              ok: false, cwd, error: 'bad-action',
+              message: `不支持的 action：${actionKey}`,
+              allowed: Object.keys(GINTENT.NL_ACTIONS),
+            }
+          }
+          const input = args?.input && typeof args.input === 'object' ? args.input : {}
+          const snapshot = await service.snapshot()
+          const plan = planFor(actionKey, input, snapshot)
+          const danger = Boolean(
+            plan.danger || GINTENT.isDangerous(actionKey, input) || DESTRUCTIVE_ACTIONS.has(actionKey),
+          )
+          const proposal = addProposal(entry, {
+            kind: 'action', actionKey, input, plan, danger,
+            needInput: !plan.ok, missing: plan.missing || [],
+            reason: String(args?.reason || ''),
+          })
+          return { ok: true, cwd, proposal, proposalId: proposal.id, plan }
+        }
         default:
           return { ok: false, error: 'unknown-action', message: `不认识的 action：${action}`, allowed: [...SAFE_TOOL_ACTIONS] }
       }
@@ -470,6 +818,27 @@ export function apply(ctx, config = {}) {
       if (typeof dispose === 'function') teardown.push(dispose)
     } catch {
       /* 老宿主没有 tools 服务：面板功能不受影响 */
+    }
+  }
+
+  // 可选系统提示：告诉 Agent 遇到智能存档 / 冲突时应先分析、再走 propose_* 队列。
+  const systemPrompt = optional('systemPrompt')
+  if (systemPrompt && typeof systemPrompt.section === 'function') {
+    try {
+      const dispose = systemPrompt.section({
+        name: 'plugin:git-guard',
+        order: 500,
+        interpolate: false,
+        text:
+          'Git Guard 负责保护这个工作区的 Git 历史。用户要求「智能存档」「解决冲突」「审查改动」' +
+          '或「讲解提交」时，先读取 git_guard 的 snapshot / conflicts / diff / compare / commitDetail，' +
+          '再调用 git_guard(action: "propose_commits" | "propose_conflict_resolution" | "propose_action") ' +
+          '提交结构化方案，由用户在面板确认后执行。不要直接运行 git add / git commit，' +
+          '也不要执行任何破坏性操作（丢弃、回滚、强推、删除分支等）。',
+      })
+      if (typeof dispose === 'function') teardown.push(dispose)
+    } catch {
+      /* 老宿主没有 systemPrompt.section：保持静默兼容 */
     }
   }
 
@@ -539,6 +908,7 @@ export function apply(ctx, config = {}) {
         }
         if (backToRoot) dirSelections.delete(key)
         else dirSelections.set(key, target)
+        lastSelectedDir = backToRoot ? null : target
         const next = rootOf(sessionId)
         if (!samePath(cwd, next)) entry.hub.bump('switch-repo')
         const nextEntry = entryFor(next)
@@ -550,7 +920,12 @@ export function apply(ctx, config = {}) {
       }
       case 'snapshot': {
         const snapshot = await service.snapshot()
-        return { ok: true, cwd, snapshot, version: hub.version(), config: configFor(cwd) }
+        const latestAgentRecovery = await latestAgentRecoveryFor(entry, snapshot)
+        return {
+          ok: true, cwd, snapshot, version: hub.version(), config: configFor(cwd),
+          proposals: listProposals(entry),
+          latestAgentRecovery,
+        }
       }
       case 'waitChange': {
         const waited = await hub.wait(body.version, body.timeoutMs)
@@ -612,6 +987,87 @@ export function apply(ctx, config = {}) {
         })
         if (result?.recovery) hub.bump('checkpoint')
         return { ok: result.ok !== false, cwd, ...result }
+      }
+      case 'agentTask': {
+        const kind = String(body.kind || '')
+        if (!['smartSave', 'smartConflict', 'reviewChanges', 'explainCommit'].includes(kind)) {
+          return { ok: false, cwd, error: 'bad-kind', message: '未知的 AI 任务类型。' }
+        }
+        const snapshot = await service.snapshot()
+        let prompt = ''
+        if (kind === 'smartConflict') {
+          let targetPath = String(body.path || '').trim()
+          if (!targetPath) {
+            const first = ((snapshot && snapshot.entries) || [])
+              .find(item => item && item.state === 'conflict')
+            targetPath = first ? first.path : ''
+            if (!targetPath) {
+              return { ok: false, cwd, error: 'no-conflicts', message: '当前没有冲突文件。' }
+            }
+          }
+          const file = readWorkspaceFile(cwd, targetPath)
+          if (!file.ok) return { ok: false, cwd, ...file }
+          const parsed = GCONFLICT.parseConflicts(file.text)
+          if (!parsed.count) {
+            return { ok: false, cwd, error: 'no-conflicts', message: '这个文件里没有冲突块。' }
+          }
+          prompt = GPROPOSALS.buildSmartConflictPrompt({
+            cwd,
+            path: file.path,
+            blocks: parsed.blocks,
+            contextText: conflictContext(file.text, parsed.blocks),
+          })
+        } else if (kind === 'explainCommit') {
+          // 不传 hash 时讲当前 HEAD：客户端「解释这条存档」未选中时也能用。
+          const hash = String(body.hash || 'HEAD')
+          const detail = await service.commitDetail(hash)
+          if (!detail || detail.error) {
+            return { ok: false, cwd, error: 'bad-commit', message: detail?.error || '找不到这个提交。' }
+          }
+          try {
+            const listed = await service.log(80, 'all')
+            const meta = ((listed && listed.commits) || [])
+              .find(item => item && (item.hash === detail.hash || String(item.hash || '').startsWith(String(detail.hash || ''))))
+            if (meta) {
+              detail.subject = meta.subject
+              detail.short = meta.short
+              detail.date = meta.date
+            }
+          } catch { /* 元数据缺失时仍可讲解 diff */ }
+          prompt = GPROPOSALS.buildExplainCommitPrompt({
+            cwd,
+            hash: detail.hash || hash,
+            detail,
+            diffSnippets: detail.text || '',
+          })
+        } else {
+          const entries = changedEntries(snapshot)
+          if (!entries.length) {
+            return { ok: false, cwd, error: 'no-changes', message: '当前没有未提交改动，不需要分析。' }
+          }
+          const diffSnippets = await collectDiffSnippets(entry, snapshot, 6000)
+          prompt = kind === 'smartSave'
+            ? GPROPOSALS.buildSmartSavePrompt({
+                cwd,
+                branch: snapshot.branch,
+                isMerging: mergeInProgress(cwd),
+                entries,
+                diffSnippets,
+              })
+            : GPROPOSALS.buildReviewPrompt({
+                cwd,
+                branch: snapshot.branch,
+                entries,
+                diffSnippets,
+              })
+        }
+        const injected = injectAgentPrompt(prompt)
+        return {
+          ok: true, cwd, kind,
+          injected: injected.injected,
+          note: injected.note,
+          prompt,
+        }
       }
       case 'diagnose': {
         const kind = body.kind === 'conflict' ? 'conflict' : body.kind === 'nl' ? 'nl' : 'error'
@@ -765,6 +1221,232 @@ export function apply(ctx, config = {}) {
           danger: plan.danger || result.danger || null,
         }
       }
+      case 'applyCommitProposal': {
+        const requestedId = String(body.id || '')
+        const queued = requestedId ? findProposal(entry, requestedId) : null
+        const rawGroups = Array.isArray(body.groups) ? body.groups : (queued?.groups || [])
+        const isMerging = mergeInProgress(cwd)
+        const normalized = GPROPOSALS.normalizeCommitProposal(cwd, {
+          groups: rawGroups,
+          summary: body.summary || queued?.summary,
+          exclude: body.exclude || queued?.exclude,
+        }, { isMerging })
+        if (!normalized.ok) {
+          return { ok: false, cwd, error: normalized.error, message: normalized.message }
+        }
+        const groups = normalized.proposal.groups
+        // 用户只勾选了一部分：没出现在本次请求里的组原样留在队列里。
+        // 优先按内容匹配；用户只改提交说明时路径仍能对上，不能让未勾选的组丢失。
+        const untouched = queued
+          ? (queued.groups || []).filter(group => {
+              const key = groupKey(group)
+              const paths = (group.paths || []).join('\0')
+              const message = String(group.message || '').trim()
+              const pathSet = new Set((group.paths || []))
+              return !groups.some(sent => {
+                if (sent.id && group.id && String(sent.id) === String(group.id)) return true
+                if (groupKey(sent) === key) return true
+                if ((sent.paths || []).join('\0') === paths) return true
+                // 用户可能只修改了勾选文件但保留说明：按「同说明 + 路径有交集」认作同一组，
+                // 否则成功后旧组会残留在队列里，看起来像没提交干净。
+                return message && String(sent.message || '').trim() === message
+                  && (sent.paths || []).some(item => pathSet.has(item))
+              })
+            })
+          : []
+        const snapshot = await service.snapshot()
+        const protect = await GINTENT.makeRecovery(executor, {
+          label: 'AI 智能存档前保护点',
+          source: 'auto',
+        })
+        const logs = []
+        const completed = []
+        const skipped = []
+        let failed = null
+        let needsConfig = null
+        let remainingGroups = []
+        // 空仓库第一笔提交成功后 HEAD 就存在了，后续组必须改用 reset，绝不能
+        // 再 rm --cached（那会把上一组刚提交的文件从索引里删掉）。
+        let hasHead = !(snapshot.emptyRepo || !snapshot.head)
+        for (let index = 0; index < groups.length; index += 1) {
+          const group = groups[index]
+          if (!isMerging) {
+            const reset = hasHead
+              ? await executor.runSafe(['reset', '-q'])
+              : await executor.runSafe(['rm', '-r', '--cached', '-q', '--ignore-unmatch', '--', '.'])
+            if (!reset.ok) {
+              failed = failureOf(group, reset, '重置暂存区失败')
+              needsConfig = failed.needsConfig
+              remainingGroups = groups.slice(index)
+              break
+            }
+          }
+          const staged = await executor.runSafe(['add', '-A', '--', ...group.paths])
+          if (!staged.ok) {
+            failed = failureOf(group, staged, '暂存文件失败')
+            needsConfig = failed.needsConfig
+            remainingGroups = groups.slice(index)
+            break
+          }
+          const names = await executor.runSafe(['diff', '--cached', '--name-only'])
+          if (!names.ok) {
+            failed = failureOf(group, names, '读取暂存区失败')
+            needsConfig = failed.needsConfig
+            remainingGroups = groups.slice(index)
+            break
+          }
+          if (!String(names.stdout || '').trim()) {
+            skipped.push({ message: group.message, paths: group.paths, reason: 'nothing-to-commit' })
+            logs.push({ group: group.message, skipped: true })
+            continue
+          }
+          const commit = await executor.runSafe(['commit', '-m', group.message])
+          if (!commit.ok) {
+            failed = failureOf(group, commit, '提交失败')
+            needsConfig = failed.needsConfig
+            remainingGroups = groups.slice(index)
+            break
+          }
+          let hash = ''
+          try {
+            const head = await executor.runSafe(['rev-parse', 'HEAD'])
+            hash = head.ok ? String(head.stdout || '').trim() : ''
+          } catch {
+            hash = ''
+          }
+          completed.push({ message: group.message, paths: group.paths, hash })
+          logs.push({ group: group.message, hash })
+          hasHead = true
+        }
+
+        const remaining = [...untouched, ...remainingGroups]
+        if (queued) {
+          const target = findProposal(entry, queued.id)
+          if (target) {
+            if (remaining.length > 0) {
+              target.groups = remaining
+              entry.hub.bump('proposal')
+            } else {
+              entry.proposals = entry.proposals.filter(proposal => proposal.id !== target.id)
+              entry.hub.bump('proposal')
+            }
+          }
+        }
+        hub.bump('execute')
+        const fresh = await service.snapshot()
+        return {
+          ok: !failed, cwd, completed, skipped, failed,
+          remaining, needsConfig, logs,
+          recovery: protect?.recovery || null,
+          snapshot: fresh,
+        }
+      }
+      case 'applyConflictProposal': {
+        const id = String(body.id || '')
+        const file = readWorkspaceFile(cwd, String(body.path || ''))
+        if (!file.ok) return { ok: false, cwd, ...file }
+        const decisions = Array.isArray(body.decisions) ? body.decisions : []
+        if (decisions.length === 0) {
+          return { ok: false, cwd, error: 'no-decisions', message: '没有可应用的冲突决策。' }
+        }
+        const queued = id
+          ? findProposal(entry, id)
+          : entry.proposals.find(proposal => proposal.kind === 'conflict' && proposal.path === file.path) || null
+        const protect = await GINTENT.makeRecovery(executor, {
+          label: `AI 解决冲突前：${file.path}`,
+          source: 'auto',
+        })
+        const result = GCONFLICT.resolveBlocks(file.text, decisions)
+        if (result.applied.length === 0) {
+          return {
+            ok: false, cwd, path: file.path, error: 'no-applied',
+            applied: [], failed: result.failed, remaining: result.remaining,
+          }
+        }
+        const written = writeWorkspaceFile(file.abs, result.text)
+        if (!written.ok) return { ok: false, cwd, error: 'write', message: written.error }
+        if (result.remaining === 0) {
+          await executor.runSafe(['add', '--', file.path])
+          entry.proposals = entry.proposals.filter(
+            proposal => !(proposal.kind === 'conflict' && proposal.path === file.path),
+          )
+          entry.hub.bump('proposal')
+        } else if (queued) {
+          const resolvedIds = new Set(result.applied.map(item => Number(item.blockId)))
+          queued.decisions = (queued.decisions || []).filter(
+            decision => !resolvedIds.has(Number(decision.blockId)),
+          )
+          entry.hub.bump('proposal')
+        }
+        hub.bump('conflict')
+        const fresh = await service.snapshot()
+        return {
+          ok: result.failed.length === 0, cwd, path: file.path,
+          applied: result.applied, failed: result.failed, remaining: result.remaining,
+          recovery: protect?.recovery || null, snapshot: fresh,
+        }
+      }
+      case 'applyActionProposal': {
+        const id = String(body.id || '')
+        const proposal = findProposal(entry, id)
+        if (!proposal || proposal.kind !== 'action') {
+          return { ok: false, cwd, error: 'not-found', message: '这条提议已经不存在了。' }
+        }
+        const input = body.input && typeof body.input === 'object'
+          ? { ...(proposal.input || {}), ...body.input }
+          : proposal.input
+        const snapshot = await service.snapshot()
+        const plan = planFor(proposal.actionKey, input || {}, snapshot)
+        if (!plan.ok) {
+          return {
+            ok: false, cwd, needInput: true, missing: plan.missing || [],
+            error: plan.error || 'bad-plan', plan,
+          }
+        }
+        const result = await GINTENT.executePlan(executor, plan, { confirmed: true })
+        if (result.ok) removeProposal(entry, id)
+        hub.bump('execute')
+        const fresh = await service.snapshot()
+        return {
+          ok: result.ok, cwd, plan, result, snapshot: fresh,
+          needsConfig: result.needsConfig || null,
+          needConfirm: result.needConfirm === true,
+        }
+      }
+      case 'appendGitignore': {
+        const raw = Array.isArray(body.patterns) ? body.patterns : []
+        const wanted = []
+        for (const item of raw) {
+          const pattern = typeof item === 'string' ? item.trim() : ''
+          if (validIgnorePattern(pattern) && !wanted.includes(pattern)) wanted.push(pattern)
+        }
+        if (wanted.length === 0) {
+          return { ok: false, cwd, error: 'bad-patterns', message: '没有合法且可写入的 .gitignore 规则。' }
+        }
+        const file = path.join(cwd, '.gitignore')
+        let existing = ''
+        try {
+          existing = fs.readFileSync(file, 'utf8')
+        } catch {
+          existing = ''
+        }
+        const lines = existing.split(/\r?\n/)
+        const added = wanted.filter(pattern => !lines.includes(pattern))
+        if (added.length > 0) {
+          let next = existing
+          if (next.length > 0 && !next.endsWith('\n')) next += '\n'
+          next += added.join('\n') + '\n'
+          const written = writeWorkspaceFile(file, next)
+          if (!written.ok) return { ok: false, cwd, error: 'write', message: written.error }
+        }
+        hub.bump('execute')
+        return { ok: true, cwd, patterns: wanted, added }
+      }
+      case 'dismissProposal': {
+        const id = String(body.id || '')
+        const removed = removeProposal(entry, id)
+        return { ok: removed, cwd, id, proposals: listProposals(entry) }
+      }
       case 'recoveries': {
         const list = await GINTENT.loadRecoveries(executor)
         return { ok: true, cwd, list, config: configFor(cwd) }
@@ -814,8 +1496,12 @@ export function apply(ctx, config = {}) {
         const r = await GINTENT.initRepo(targetEntry.executor)
         if (r.ok && wantDir) {
           dirSelections.set(sessionId || '', targetCwd)
+          lastSelectedDir = targetCwd
           if (!samePath(cwd, targetCwd)) entry.hub.bump('switch-repo')
           targetEntry.hub.bump('init')
+        } else if (r.ok) {
+          lastSelectedDir = targetCwd
+          hub.bump('init')
         } else {
           hub.bump('init')
         }
