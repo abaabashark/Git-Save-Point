@@ -55,6 +55,14 @@ test('translateGitError: 无上游分支', () => {
   assert.ok(t.commands.some(c => c.includes('--set-upstream')))
 })
 
+test('translateGitError: pull 报"没有跟踪信息"也识别为无上游，并给出画面上游配置', () => {
+  const t = translateGitError('There is no tracking information for the current branch.\nPlease specify which branch you want to merge with.', { code: 1 })
+  assert.equal(t.kind, 'no-upstream')
+  assert.ok(/还没有和云端分支建立关联/.test(t.plain), t.plain)
+  assert.deepEqual(t.needsConfig, { kind: 'upstream', fields: [] })
+  assert.ok(t.commands.some(c => c.includes('--set-upstream')))
+})
+
 test('translateGitError: 空仓库还没有提交', () => {
   const t = translateGitError("fatal: your current branch 'master' does not have any commits yet", { code: 128 })
   assert.ok(t.kind === 'no-commits')
