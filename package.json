@@ -1,7 +1,7 @@
 {
   "name": "dsh-git-guard",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "AI 友好型 Git 守卫：Agent 改码后自动感知工作区变更，右栏面板可视化审查（完整工作树/行内 Diff/提交历史），新手存档-回档语义与真实 Git 命令双模式等价切换，高危操作二次确认 + 安全回退点。",
   "license": "MIT",
