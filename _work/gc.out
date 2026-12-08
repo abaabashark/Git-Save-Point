@@ -1,5 +1,0 @@
-27: export interface ToolDefinition extends ToolSchema {
-116: export interface ToolRegistrationOptions {
-220: export interface ToolExecution extends ToolExecutionInput {
-410: export type ToolGuard = (execution: Readonly<ToolExecution>) => string | ToolGuardDenial | undefined
-TOTAL 419

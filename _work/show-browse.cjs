@@ -1,5 +1,0 @@
-const fs = require('fs')
-const path = require('path')
-const s = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8')
-const i = s.indexOf("case 'browse'")
-console.log(s.slice(i, i + 2200))

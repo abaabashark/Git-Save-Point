@@ -1,6 +1,0 @@
-﻿const fs = require('fs')
-let s = fs.readFileSync('client.js', 'utf8')
-s = s.replace("        'stash.empty': '草稿箱是空的',", "        'stash.empty': '草稿箱是空的',\n        'stash.saveFirst': '把当前改动收进草稿箱',")
-s = s.replace("        'stash.empty': 'The drafts box is empty',", "        'stash.empty': 'The drafts box is empty',\n        'stash.saveFirst': 'Put current changes into the drafts box',")
-fs.writeFileSync('client.js', s, 'utf8')
-console.log('ok')

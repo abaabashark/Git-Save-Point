@@ -1,8 +1,0 @@
-﻿const fs = require('fs')
-const s = fs.readFileSync('lib/intent.cjs', 'utf8')
-let i = s.indexOf('DANGER_RULES')
-console.log('--- DANGER_RULES ---')
-console.log(s.slice(i - 120, i + 900))
-i = s.indexOf('function pickPaths')
-console.log('--- pickPaths ---')
-console.log(s.slice(i - 300, i + 700))

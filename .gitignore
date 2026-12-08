@@ -10,3 +10,5 @@ __pycache__/
 Thumbs.db
 *.log
 .tmp/
+# 本地调试残留（asar 解包、一次性补丁脚本、预览页），不属于插件发布内容
+_work/
