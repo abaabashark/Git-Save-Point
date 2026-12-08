@@ -3120,9 +3120,10 @@ window.__ModuleLoader__.load({
     }
 
     /** 同步/推送发现"还没配远程仓库"时，直接切到新手远程地址卡片。*/
-    function needRemoteFlow(t) {
+    function needRemoteFlow(t, actionKey, input) {
       return {
         actionKey: 'setRemote', input: { name: 'origin' },
+        afterRemote: { actionKey, input },
         plan: {
           action: 'setRemote', ok: true, title: fmt(t, 'error.remoteTitle'),
           titleGit: 'git remote add origin <url>', steps: [], scripts: [], confirm: null,
@@ -3497,7 +3498,8 @@ window.__ModuleLoader__.load({
           disabled: flow.busy || missing.length > 0,
           onClick: onConfirm,
           'aria-busy': !!flow.busy,
-        }, flow.busy ? fmt(t, executionLabel(actionKey))
+        }, flow.busy ? fmt(t, executionLabel(flow.afterRemote?.actionKey || actionKey))
+          : flow.afterRemote ? fmt(t, flow.afterRemote.actionKey === 'push' ? 'remote.bindAndPush' : 'remote.bindAndSync')
           : (actionKey === 'sync' || actionKey === 'push') && plan.firstPublish
             ? tl(t, gitMode, 'sync.firstPublish', { branch: plan.firstPublish })
             : fmt(t, 'confirm.execute'))))
@@ -4167,6 +4169,8 @@ window.__ModuleLoader__.load({
       'remote.tutorSelect': '请手动全选下面的教程请求，复制后发给 AI。',
       'diagnose.queued': '已投递到当前 AI 会话，请稍候查看回复。',
       'sync.firstPublishNote': '首次发布：「{branch}」会作为新分支上传到云端。',
+      'remote.bindAndSync': '绑定仓库并同步当前分支',
+      'remote.bindAndPush': '绑定仓库并推送当前分支',
     })
     Object.assign(DICTS.en, {
       'error.upstreamTitle': 'This branch is not linked to a cloud branch yet',
@@ -4188,6 +4192,8 @@ window.__ModuleLoader__.load({
       'remote.tutorSelect': 'Select and copy the tutorial request below, then send it to the AI.',
       'diagnose.queued': 'Delivered to the current AI session. Check the reply shortly.',
       'sync.firstPublishNote': 'First publish: “{branch}” will be uploaded as a new cloud branch.',
+      'remote.bindAndSync': 'Link repository and sync current branch',
+      'remote.bindAndPush': 'Link repository and push current branch',
     })
 
     // ── 阶段 2：随手问 AI / 提议微调 / AI 编排文案 ────────────────────────────
@@ -4924,14 +4930,17 @@ window.__ModuleLoader__.load({
         refreshSnapshot(sessionId, 'mutation')
       }, [sessionId])
 
-      const executeAction = useCallback(async (actionKey, input) => {
+      const executeAction = useCallback(async (actionKey, input, afterRemote) => {
         const root = st.snap?.root
         setFlow(f => (f ? { ...f, busy: true } : f))
         const out = await api2('execute', { actionKey, input, confirmed: true })
         if (st.snap?.root !== root) return
+        if (afterRemote && out?.ok && out.result?.ok) {
+          return executeAction(afterRemote.actionKey, afterRemote.input)
+        }
         if (out && out.needInput) {
           if ((actionKey === 'sync' || actionKey === 'push') && out.plan && out.plan.error === 'need-remote') {
-            setFlow(needRemoteFlow(t))
+            setFlow(needRemoteFlow(t, actionKey, input))
             return
           }
           setFlow(f => ({
@@ -4941,7 +4950,7 @@ window.__ModuleLoader__.load({
           return
         }
         setFlow(null)
-        setResult({ ...(out || {}), _actionKey: actionKey, _input: input })
+        setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
         if (out && out.ok && out.result && out.result.ok) {
           if (out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
           onMutated()
@@ -4960,9 +4969,9 @@ window.__ModuleLoader__.load({
           setResult({ ok: false, _preview: true, result: {}, logs: [], error: (out && out.error) || { message: 'plan failed' } })
           return out
         }
-        if (actionKey === 'sync' && out.needInput && out.plan && out.plan.error === 'need-remote') {
+        if ((actionKey === 'sync' || actionKey === 'push') && out.needInput && out.plan && out.plan.error === 'need-remote') {
           // 还没配远程仓库：先教用户拿到地址，而不是丢一句报错。
-          setFlow(needRemoteFlow(t))
+          setFlow(needRemoteFlow(t, actionKey, input))
           return out
         }
         let hint = null
@@ -5432,13 +5441,13 @@ window.__ModuleLoader__.load({
           ? applyAction({ id: flow.proposalId, input: flow.input || {} })
           : flow.actionKey === 'save'
             ? checkSafety(flow.input || {})
-            : executeAction(flow.actionKey, flow.input || {}),
+            : executeAction(flow.actionKey, flow.input || {}, flow.afterRemote),
       }) : null
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
         onRetry: result._actionKey && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
-          ? () => { setResult(null); executeAction(result._actionKey, result._input || {}) }
+          ? () => { setResult(null); return executeAction(result._actionKey, result._input || {}, result._afterRemote) }
           : null,
       }) : null
       let body
