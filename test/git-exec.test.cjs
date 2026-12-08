@@ -63,6 +63,14 @@ test('translateGitError: pull 报"没有跟踪信息"也识别为无上游，并
   assert.ok(t.commands.some(c => c.includes('--set-upstream')))
 })
 
+test('translateGitError: push 报"没有上游分支"也识别为无上游', () => {
+  const t = translateGitError('fatal: The current branch master has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin master\n', { code: 128 })
+  assert.equal(t.kind, 'no-upstream')
+  assert.ok(/还没有和云端分支建立关联/.test(t.plain), t.plain)
+  assert.deepEqual(t.needsConfig, { kind: 'upstream', fields: [] })
+  assert.ok(t.commands.some(c => c.includes('--set-upstream')))
+})
+
 test('translateGitError: 空仓库还没有提交', () => {
   const t = translateGitError("fatal: your current branch 'master' does not have any commits yet", { code: 128 })
   assert.ok(t.kind === 'no-commits')
