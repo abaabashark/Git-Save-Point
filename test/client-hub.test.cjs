@@ -478,8 +478,13 @@ test('慢速存档在首页和输入框两处立即反馈，连续点击只提�
   let finish
   let executions = 0
   ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
-    if (JSON.parse(init.body).action === 'snapshot') {
+    const action = JSON.parse(init.body).action
+    if (action === 'snapshot') {
       return { ok: true, json: async () => ({ ok: true, snapshot: clean }) }
+    }
+    // 存档前的防踩坑安检是独立只读请求：立即放行，仍只统计真正的存档提交。
+    if (action === 'preSaveCheck') {
+      return { ok: true, json: async () => ({ ok: true, safe: true, warnings: [] }) }
     }
     executions++
     return new Promise(resolve => { finish = () => resolve({
@@ -532,6 +537,46 @@ test('计划预览从第一次点击起显示忙碌；断线后释放按钮并�
   assert.equal(calls, 2)
   finish()
   await retry
+})
+
+test('HomeHub 与 FilesPanel 挂载随手问 AI 栏，芯片带上当前页面上下文', () => {
+  const asked = []
+  const props = homeProps().props
+  const home = T.HomeHub({ ...props, snap, onAskContext: (q, view) => asked.push([q, view]) })
+  assert.ok(findAll(home, n => hasClass(n, 'gg-aibar')).length >= 1)
+  assert.match(textOf(home), /问 AI/)
+  assert.match(textOf(home), /⑂ main/)
+  const chip = byText(home, '这轮改动会影响哪些功能？')[0]
+  assert.ok(chip)
+  chip.props.onClick()
+  assert.deepEqual(asked, [['这轮改动会影响哪些功能？', 'home']])
+
+  const files = T.FilesPanel({
+    ...props, selected: new Set(['a.js']), onAskContext: (q, view) => asked.push([q, view]),
+  })
+  assert.match(textOf(files), /已附带 1 个选中文件/)
+  const filesChip = byText(files, '检查漏改的关联文件')[0]
+  filesChip.props.onClick()
+  assert.deepEqual(asked[1], ['检查漏改的关联文件', 'files'])
+})
+
+test('AgentGuard 绿条带紧凑的“总结刚才改了啥”，触发本轮战报', () => {
+  const calls = []
+  const tree = T.AgentGuard({
+    t, recovery: { label: '存档点 A', createdAt: Date.now() },
+    onRestore: () => {}, onSummarize: () => calls.push('summarize'),
+  })
+  const button = byText(tree, '总结刚才改了啥')[0]
+  assert.ok(button)
+  button.props.onClick()
+  assert.deepEqual(calls, ['summarize'])
+  const home = T.HomeHub({
+    ...homeProps().props, snap,
+    latestAgentRecovery: { label: '存档点 A', createdAt: Date.now() },
+    onAiTask: (kind, extra) => calls.push([kind, extra || {}]),
+  })
+  byText(home, '总结刚才改了啥')[0].props.onClick()
+  assert.deepEqual(calls[1], ['summarizeAgentTurn', {}])
 })
 
 test('存档回执丢失时提示核对，刷新结果不会再次提交', async ctx => {

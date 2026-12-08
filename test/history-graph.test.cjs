@@ -176,6 +176,43 @@ test('createTag / deleteTag：里程碑可打可删，非法名字被拦下', as
   }
 })
 
+test('log / graph / searchLog：插件自己的恢复点引用不会混进时间轴', async () => {
+  const root = makeRepo()
+  try {
+    commit(root, 'a.txt', 'one\n', '真实存档一')
+    commit(root, 'a.txt', 'one\ntwo\n', '真实存档二')
+
+    // 造一枚"孤儿"恢复点：内容与真实历史无关，但被 refs/git-guard/recoveries/* 引用。
+    writeFile(root, 'ghost.txt', 'ghost-only-marker\n')
+    gitSync(root, ['add', 'ghost.txt'])
+    const tree = gitSync(root, ['write-tree']).trim()
+    gitSync(root, ['reset', '-q'])
+    fs.rmSync(path.join(root, 'ghost.txt'))
+    const ghost = gitSync(root, ['commit-tree', tree, '-m', 'Git Guard 安全回退点：AI 改码前自动保护点']).trim()
+    gitSync(root, ['update-ref', 'refs/git-guard/recoveries/test-ghost', ghost])
+    // 草稿箱有独立页面，stash 提交也不该出现在版本树里。
+    writeFile(root, 'stash-draft.txt', 'stash-only-marker\n')
+    gitSync(root, ['stash', 'push', '-u', '-q', '-m', '现场收藏'])
+
+    const { service } = makeService(root)
+    const lg = await service.log(30, 'all')
+    assert.equal(lg.commits.length, 2, '只应看到两条真实存档')
+    assert.ok(!lg.commits.some(c => c.hash === ghost), '恢复点不应在时间轴里')
+
+    const g = await service.graph(30, 'all')
+    assert.equal(g.graph.laneCount, 1, '单线历史不应该被幽灵引用撑出多条泳道')
+    assert.ok(!g.graph.rows.some(r => r.hash === ghost))
+
+    const sl = await service.searchLog('ghost-only-marker', 30, 'all')
+    assert.equal(sl.commits.length, 0, '代码考古也不应翻出插件内部恢复点')
+    assert.ok(!g.graph.rows.some(r => /On .*: |WIP on /.test(r.subject || '')), '草稿箱提交不应出现在版本树里')
+    const sl2 = await service.searchLog('stash-only-marker', 30, 'all')
+    assert.equal(sl2.commits.length, 0, '代码考古也不应翻出草稿箱')
+  } finally {
+    cleanup(root)
+  }
+})
+
 test('graph：非仓库目录返回结构化错误而不是抛异常', async () => {
   const dir = makePlainDir()
   try {
