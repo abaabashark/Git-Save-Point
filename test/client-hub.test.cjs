@@ -431,8 +431,7 @@ test('DiffView：AI 冲突推荐徽标、理由与 custom 融合预览', () => {
   assert.deepEqual(calls.pop(), ['agent', 'smartConflict', { path: 'src/a.js' }])
 })
 
-test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
-  const id = 'hub-tray-panel'
+function statefulPanel(id) {
   const slots = []
   let cursor = 0
   const panel = loadClient({
@@ -447,6 +446,45 @@ test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
     return panel.GitGuardPanel({ t, ggSessionId: id })
   }
   const st = panel.storeFor(id)
+  return { render, st }
+}
+
+test('GitGuardPanel：首次同步填写地址后，远端收到本地提交', async ctx => {
+  const H = require('./helpers.cjs')
+  const root = H.makeRepo()
+  const remote = H.makePlainDir()
+  ctx.after(() => { H.cleanup(root); H.cleanup(remote) })
+  H.gitSync(remote, ['init', '--bare', '-q'])
+  H.gitSync(root, ['checkout', '-qb', 'first-publish'])
+  H.writeFile(root, 'note.txt', 'hello')
+  H.gitSync(root, ['add', 'note.txt'])
+  H.gitSync(root, ['commit', '-qm', 'first save'])
+
+  const host = await import('../index.js')
+  let route
+  host.apply({
+    sessions: { get: () => undefined },
+    workingDirectory: { defaultDirectory: root },
+    connection: { fetch: { register(spec) { route = spec } } },
+    effect(fn) { const dispose = fn(); if (typeof dispose === 'function') ctx.after(dispose) },
+  })
+  ctx.mock.method(globalThis, 'fetch', (_url, init) => route.fetch({ json: async () => JSON.parse(init.body) }))
+
+  const { render, st } = statefulPanel('first-sync')
+  st.snap = { ...snap, root, branch: 'first-publish', aheadBehind: null, remotes: [] }
+  await byText(render(), '同步远程')[0].props.onClick()
+  const url = findAll(render(), n => n.type === 'input' && n.props.placeholder?.startsWith('https://github.com'))[0]
+  url.props.onChange({ target: { value: remote } })
+  const confirm = buttons(render()).find(n => hasClass(n, 'gg-go'))
+  assert.equal(confirm.props.disabled, false)
+  await confirm.props.onClick()
+  const head = H.gitSync(root, ['rev-parse', 'HEAD']).trim()
+  assert.equal(H.gitSync(remote, ['for-each-ref', '--format=%(objectname)', 'refs/heads/first-publish']).trim(), head)
+  assert.equal(H.gitSync(root, ['rev-parse', '--abbrev-ref', '@{u}']).trim(), 'origin/first-publish')
+})
+
+test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
+  const { render, st } = statefulPanel('hub-tray-panel')
   st.snap = snap
   st.proposals = [{
     id: 'p1', kind: 'commits', summary: '建议 1 笔',
