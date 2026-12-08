@@ -1063,11 +1063,14 @@ window.__ModuleLoader__.load({
 
     function makeApi(sessionId) {
       const st = storeFor(sessionId)
-      return (action, payload = {}) => {
+      const call = (action, payload = {}) => {
         const label = action === 'execute' ? executionLabel(payload.actionKey) : requestLabels[action]
         if (!label) return api(sessionId, action, payload).catch(requestFailure)
         return trackRequest(st, action, payload, label, () => api(sessionId, action, payload))
       }
+      // 诊断 / AI 教程按钮需要沿同一个 api 句柄找回当前会话，避免再传一串 props。
+      call.ggSessionId = sessionId || ''
+      return call
     }
 
     // Background snapshots, directory polling and graph reloads stay outside the
@@ -1582,6 +1585,11 @@ window.__ModuleLoader__.load({
 .gg-cfg input{accent-color:var(--gg-accent);width:12px;height:12px}
 .gg-diag{margin-top:6px}
 .gg-diag textarea{width:100%;box-sizing:border-box;min-height:64px;font-family:var(--gg-mono);font-size:11.5px;padding:6px;border:1px solid var(--gg-border);border-radius:6px;background:var(--gg-bg1);color:var(--gg-text2)}
+.gg-guide{margin-top:8px}
+.gg-guide-toggle{padding:0;background:none;border:0;color:var(--gg-accent);font-size:11.5px;cursor:pointer;text-align:left}
+.gg-guide-body{margin-top:4px;padding:6px 9px;border:1px dashed var(--gg-border);border-radius:6px;background:var(--gg-bg1)}
+.gg-guide-format{margin:4px 0 0;font-family:var(--gg-mono);font-size:11px;color:var(--gg-text2);white-space:pre-wrap;word-break:break-all}
+.gg-guide textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;font:11.5px/1.45 var(--gg-mono);color:var(--gg-text2);background:var(--gg-bg2);border:1px solid var(--gg-border);border-radius:6px;padding:6px 8px;resize:vertical}
 `
 
     // ── 真正的地铁图版式：左轨道 + 右存档条 ─────────────────────────────────
@@ -2998,48 +3006,194 @@ window.__ModuleLoader__.load({
     // 立刻执行（无需确认）的动作：只读或只动索引/工作区、不丢内容。
     const IMMEDIATE = new Set(['stage', 'unstage', 'pull'])
 
-    /** 内嵌配置小表单：身份 / 远程地址，保存后自动重试原操作。*/
+    /** 面板内的小工具：把文本复制到剪贴板，返回是否成功（失败时 UI 给可全选文本框）。*/
+    async function copyText(text) {
+      const value = String(text || '')
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value)
+          return true
+        }
+      } catch (err) { /* 降级到可全选文本框 */ }
+      return false
+    }
+
+    /** 通过 api2 反查当前面板绑定的会话（与 triggerAgentTask 同一套绑定）。*/
+    function panelSession(api2) {
+      const sid = api2 && api2.ggSessionId
+      if (!sid || !ctxRef.current) return null
+      try { return ctxRef.current.sessions?.binding?.(sid)?.session || null } catch (err) { return null }
+    }
+
+    function panelSnapshot(api2) {
+      const sid = api2 && api2.ggSessionId
+      if (!sid) return null
+      try { return storeFor(sid).snap || null } catch (err) { return null }
+    }
+
+    /** 后端 diagnose 网络失败时的本地兜底文本：保证用户总能把报错发给 AI。*/
+    function buildDiagnosePrompt(payload = {}) {
+      const kind = payload.kind === 'conflict' ? 'conflict' : payload.kind === 'nl' ? 'nl' : 'error'
+      if (kind === 'conflict') {
+        return [
+          `我在 Git Guard 里解决合并冲突时卡住了：${String(payload.path || '')}（还有 ${Number(payload.count || 0)} 个冲突块）。`,
+          payload.text ? `冲突内容：\n${String(payload.text).slice(0, 2000)}` : '',
+          '请用中文告诉我怎么逐块选择，以及处理完后如何继续。',
+        ].filter(Boolean).join('\n')
+      }
+      if (kind === 'nl') {
+        return [
+          '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
+          `用户指令：${String(payload.text || '').trim()}`,
+          '请结合当前仓库帮我在 Git Guard 里完成（高风险操作前先确认）。',
+        ].filter(Boolean).join('\n')
+      }
+      return [
+        '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
+        payload.raw ? `原始报错：${String(payload.raw).slice(0, 2000)}` : '',
+        payload.plain ? `白话解释：${String(payload.plain)}` : '',
+        payload.action ? `我当时想做的事：${String(payload.action)}` : '',
+        '请用中文说明：①为什么失败 ②最稳妥的修复步骤 ③以后怎么避免。',
+      ].filter(Boolean).join('\n')
+    }
+
+    /** 优先塞进当前会话（与 triggerAgentTask 相同的可靠队列），失败就复制 + 全选文本框。*/
+    async function deliverPrompt(prompt, getSession, copy = copyText) {
+      const text = String(prompt || '')
+      if (!text) return { ok: false, mode: 'empty', prompt: '' }
+      let session = null
+      try { session = getSession ? getSession() : null } catch (err) { session = null }
+      if (session && typeof session.prompt === 'function') {
+        try {
+          const receipt = await session.prompt([{ type: 'text', text }], 'queue')
+          if (receipt && receipt.ok && receipt.value && receipt.value.accepted === true) {
+            return { ok: true, mode: 'session', prompt: text }
+          }
+        } catch (err) { /* 会话投递失败 → 降级复制 */ }
+      }
+      let copied = false
+      try { copied = await copy(text) } catch (err) { copied = false }
+      return { ok: true, mode: copied ? 'copied' : 'manual', prompt: text }
+    }
+
+    /** 「发给 AI 诊断」的完整链路：后端注入 → 会话投递 → 剪贴板，任一环成功即可用。*/
+    async function runDiagnosis({ api2, payload = {}, getSession, copy = copyText } = {}) {
+      let out = null
+      try { out = api2 ? await api2('diagnose', payload) : null } catch (err) { out = null }
+      if (out && out.ok && out.injected) return { ok: true, mode: 'injected', prompt: String(out.prompt || '') }
+      const prompt = (out && out.ok && out.prompt) ? String(out.prompt) : buildDiagnosePrompt(payload)
+      const get = getSession || (() => panelSession(api2))
+      const delivered = await deliverPrompt(prompt, get, copy)
+      return { ...delivered, local: !(out && out.ok) }
+    }
+
+    /** 「不知道远程地址怎么获取？」：小白 3 步说明 + 让 AI 手把手教。*/
+    function RemoteGuide({ t, api2 }) {
+      const [open, setOpen] = useState(false)
+      const [note, setNote] = useState('')
+      const [ask, setAsk] = useState('')
+      const [busy, setBusy] = useState(false)
+      async function teach() {
+        if (busy) return
+        setBusy(true)
+        const snap = panelSnapshot(api2) || {}
+        const prompt = fmt(t, 'remote.tutorPrompt', { cwd: snap.root || '', branch: snap.branch || '' })
+        const out = await deliverPrompt(prompt, () => panelSession(api2))
+        setBusy(false)
+        setAsk(out.mode === 'manual' ? prompt : '')
+        setNote(out.mode === 'session' ? fmt(t, 'remote.tutorSent')
+          : out.mode === 'copied' ? fmt(t, 'remote.tutorCopied') : fmt(t, 'remote.tutorSelect'))
+      }
+      return h('div', { className: 'gg-guide' },
+        h('button', { className: 'gg-viewbtn gg-guide-toggle', type: 'button', onClick: () => setOpen(v => !v) },
+          fmt(t, open ? 'remote.guideHide' : 'remote.guideToggle')),
+        open ? h('div', { className: 'gg-guide-body' },
+          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep1')),
+          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep2')),
+          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep3')),
+          h('pre', { className: 'gg-guide-format' }, fmt(t, 'remote.guideFormat'))) : null,
+        h('div', { className: 'gg-cbtns' },
+          h('button', { className: 'gg-btn gg-small gg-tone-ai', type: 'button', disabled: busy, onClick: teach },
+            busy ? fmt(t, 'remote.tutorBusy') : fmt(t, 'remote.tutor'))),
+        note ? h('div', { className: 'gg-note' }, note) : null,
+        ask ? h('textarea', { readOnly: true, value: ask, onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } } }) : null)
+    }
+
+    /** 同步/推送发现"还没配远程仓库"时，直接切到新手远程地址卡片。*/
+    function needRemoteFlow(t) {
+      return {
+        actionKey: 'setRemote', input: { name: 'origin' },
+        plan: {
+          action: 'setRemote', ok: true, title: fmt(t, 'error.remoteTitle'),
+          titleGit: 'git remote add origin <url>', steps: [], scripts: [], confirm: null,
+        },
+        danger: null, tutor: null, needInput: true,
+        missing: [fmt(t, 'config.remoteUrl')], busy: false, hint: null,
+      }
+    }
+
+    /** 内嵌配置小表单：身份 / 远程地址 / 首次建立上游关联，保存后自动重试原操作。*/
     function ConfigFix({ t, api2, needs, onRetry }) {
       const [name, setName] = useState('')
       const [email, setEmail] = useState('')
       const [url, setUrl] = useState('')
       const [busy, setBusy] = useState(false)
       const [err, setErr] = useState('')
-      const isRemote = needs && (needs.kind === 'remote' || (needs.fields || []).includes('remote.url'))
+      const [remoteAsk, setRemoteAsk] = useState(false)
+      const isUpstream = !!(needs && needs.kind === 'upstream')
+      const wantsRemote = needs && (needs.kind === 'remote' || (needs.fields || []).includes('remote.url'))
+      const showRemote = !!wantsRemote || remoteAsk
       async function apply() {
         setBusy(true)
         setErr('')
-        const out = isRemote
-          ? await api2('execute', { actionKey: 'setRemote', input: { name: 'origin', url: url.trim() }, confirmed: true })
-          : await api2('execute', { actionKey: 'setIdentity', input: { name: name.trim(), email: email.trim() }, confirmed: true })
+        const out = isUpstream && !showRemote
+          ? await api2('execute', { actionKey: 'sync', input: {}, confirmed: true })
+          : showRemote
+            ? await api2('execute', { actionKey: 'setRemote', input: { name: 'origin', url: url.trim() }, confirmed: true })
+            : await api2('execute', { actionKey: 'setIdentity', input: { name: name.trim(), email: email.trim() }, confirmed: true })
         setBusy(false)
         if (out && out.ok && out.result && out.result.ok) {
           onRetry()
-        } else {
-          setErr((out && out.result && out.result.error) || (out && out.error && out.error.message) || fmt(t, 'result.failed'))
+          return
         }
+        if (isUpstream && !showRemote && out && out.needInput && out.plan && out.plan.error === 'need-remote') {
+          // 还没配远程地址：换成填地址的表单，避免"一键推送"无处可推。
+          setRemoteAsk(true)
+          setErr(fmt(t, 'error.upstreamNeedRemote'))
+          return
+        }
+        setErr((out && out.result && out.result.error) || (out && out.error && out.error.message) || fmt(t, 'result.failed'))
       }
-      const canApply = busy ? false : (isRemote ? !!url.trim() : !!name.trim() && !!email.trim())
+      const canApply = busy ? false
+        : showRemote ? !!url.trim()
+          : isUpstream ? true
+            : !!name.trim() && !!email.trim()
+      const titleKey = showRemote ? 'error.remoteTitle' : isUpstream ? 'error.upstreamTitle' : 'error.identityTitle'
+      const bodyKey = showRemote ? 'error.remoteBody' : isUpstream ? 'error.upstreamBody' : 'error.identityBody'
+      const saveKey = showRemote ? 'config.apply' : isUpstream ? 'config.upstreamApply' : 'config.apply'
       return h('div', { className: 'gg-config' },
-        h('div', { className: 'gg-config-title' }, fmt(t, isRemote ? 'error.remoteTitle' : 'error.identityTitle')),
-        h('div', { className: 'gg-note' }, fmt(t, isRemote ? 'error.remoteBody' : 'error.identityBody')),
-        isRemote
+        h('div', { className: 'gg-config-title' }, fmt(t, titleKey)),
+        h('div', { className: 'gg-note' }, fmt(t, bodyKey)),
+        showRemote
           ? h('label', { className: 'gg-param' }, fmt(t, 'config.remoteUrl'),
             h('input', { className: 'gg-input', value: url, placeholder: 'https://github.com/you/repo.git', onChange: e => setUrl(e.target.value) }))
-          : [
-            h('label', { className: 'gg-param', key: 'n' }, fmt(t, 'params.identityName'),
-              h('input', { className: 'gg-input', value: name, onChange: e => setName(e.target.value) })),
-            h('label', { className: 'gg-param', key: 'e' }, fmt(t, 'params.identityEmail'),
-              h('input', { className: 'gg-input', value: email, placeholder: 'you@example.com', onChange: e => setEmail(e.target.value) })),
-          ],
+          : isUpstream
+            ? null
+            : [
+              h('label', { className: 'gg-param', key: 'n' }, fmt(t, 'params.identityName'),
+                h('input', { className: 'gg-input', value: name, onChange: e => setName(e.target.value) })),
+              h('label', { className: 'gg-param', key: 'e' }, fmt(t, 'params.identityEmail'),
+                h('input', { className: 'gg-input', value: email, placeholder: 'you@example.com', onChange: e => setEmail(e.target.value) })),
+            ],
         err ? h('div', { className: 'gg-err' }, err) : null,
+        showRemote ? h(RemoteGuide, { t, api2 }) : null,
         h('div', { className: 'gg-card-actions' },
           h('button', { className: 'gg-btn gg-go', disabled: !canApply, onClick: apply },
-            busy ? fmt(t, 'config.saving') : fmt(t, 'config.apply'))))
+            busy ? fmt(t, isUpstream && !showRemote ? 'config.upstreamBusy' : 'config.saving') : fmt(t, saveKey))))
     }
 
     /** 把执行结果渲染成新手可读的结果卡 + 终端输出日志 + 内嵌配置表单。*/
-    /** 「发给 AI 诊断」：宿主能把上下文塞进当前会话就塞，不能就退化成剪贴板。*/
+    /** 「发给 AI 诊断」：会话投递优先，拿不到会话就自动复制，网络失败也在本地拼兜底文本。*/
     function DiagnoseButton({ api2, t, payload, label, className }) {
       const [busy, setBusy] = useState(false)
       const [note, setNote] = useState('')
@@ -3047,20 +3201,14 @@ window.__ModuleLoader__.load({
       const run = useCallback(async () => {
         if (!api2 || busy) return
         setBusy(true)
-        let out = null
-        try { out = await api2('diagnose', payload || {}) } catch (err) { out = null }
+        const out = await runDiagnosis({ api2, payload: payload || {} })
         setBusy(false)
-        if (!out || !out.ok) { setNote(fmt(t, 'diagnose.failed')); return }
-        if (out.injected) { setNote(fmt(t, 'diagnose.sent')); setPrompt(''); return }
-        let copied = false
-        try {
-          if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            await navigator.clipboard.writeText(out.prompt || '')
-            copied = true
-          }
-        } catch (err) { copied = false }
-        setPrompt(out.prompt || '')
-        setNote(copied ? fmt(t, 'diagnose.copied') : fmt(t, 'diagnose.selectAll'))
+        setPrompt(out.mode === 'injected' || out.mode === 'session' ? '' : (out.prompt || ''))
+        if (out.mode === 'injected') setNote(fmt(t, 'diagnose.sent'))
+        else if (out.mode === 'session') setNote(fmt(t, 'diagnose.queued'))
+        else if (out.mode === 'copied') setNote(fmt(t, 'diagnose.copied'))
+        else if (out.mode === 'manual') setNote(fmt(t, 'diagnose.selectAll'))
+        else setNote(fmt(t, 'diagnose.failed'))
       }, [api2, busy, payload, t])
       return h('div', { className: 'gg-diag' },
         h('div', { className: 'gg-cbtns' },
@@ -3292,6 +3440,7 @@ window.__ModuleLoader__.load({
       if (actionKey === 'setRemote') {
         rows.push(h('label', { className: 'gg-param', key: 'ru' }, fmt(t, 'config.remoteUrl'),
           h('input', { className: 'gg-input', value: input.url || '', placeholder: 'https://github.com/you/repo.git', onChange: e => onInput({ url: e.target.value }) })))
+        rows.push(h(RemoteGuide, { key: 'ru-guide', t, api2 }))
       }
 
       if (actionKey === 'sync' || actionKey === 'push') {
@@ -3316,6 +3465,10 @@ window.__ModuleLoader__.load({
                 ? fmt(t, 'sync.plain.behind', { b })
                 : fmt(t, 'sync.plain.clean')
         rows.push(h('div', { className: 'gg-note', key: 'syncPlain' }, plain))
+        if ((actionKey === 'sync' || actionKey === 'push') && plan.firstPublish) {
+          rows.push(h('div', { className: 'gg-note gg-ok', key: 'firstPublish' },
+            fmt(t, 'sync.firstPublishNote', { branch: plan.firstPublish })))
+        }
       }
 
       if (missing.length > 0) {
@@ -3991,6 +4144,50 @@ window.__ModuleLoader__.load({
       'graph.codeHits': '{n} save(s) changed this code',
       'graph.codeEmpty': 'No save changed this code',
       'graph.codeErr': 'Code search failed: {msg}',
+    })
+
+    // ── 首次远程同步引导：上游关联 / 远程地址小白教程 / AI 教学 ───────────────
+    Object.assign(DICTS.zh, {
+      'error.upstreamTitle': '当前分支还没有和云端分支建立关联',
+      'error.upstreamBody': '第一次同步需要先把本地分支和云端连起来。点下面的按钮会自动建立关联并上传，不用记命令。',
+      'error.upstreamNeedRemote': '还没配置远程仓库，请先填写远程地址（下方有获取方法）。',
+      'config.upstreamApply': '一键建立关联并首次推送（git push -u origin <分支>）',
+      'config.upstreamBusy': '正在建立关联…',
+      'remote.guideToggle': '不知道远程地址怎么获取？',
+      'remote.guideHide': '收起获取方法',
+      'remote.guideStep1': '① 打开 GitHub / Gitee / GitLab，点右上角「新建仓库（New repository）」。',
+      'remote.guideStep2': '② 仓库名随便填，选择「空仓库」——不要勾选自动创建 README / .gitignore。',
+      'remote.guideStep3': '③ 创建后复制页面上的 HTTPS 地址，粘贴到上面的输入框，保存即可。',
+      'remote.guideFormat': '格式示例：https://github.com/用户名/仓库名.git',
+      'remote.tutor': '✨ 让 AI 教我获取并绑定',
+      'remote.tutorBusy': '正在准备教程…',
+      'remote.tutorPrompt': '我想把这个仓库发布到云端，但我是 Git 新手。当前仓库路径：{cwd}；当前分支：{branch}。请用最简单的小白语言分步骤教我：1) 如何在 GitHub/Gitee 新建一个空仓库并复制 HTTPS 地址；2) 如何在 Git Guard 里填写并绑定远程；3) 首次推送时如果要求输入账号、密码或 Token，应该怎么处理。每一步都给出具体点击位置和命令。',
+      'remote.tutorSent': '已把教程请求发给当前 AI 会话，请稍候查看回复。',
+      'remote.tutorCopied': '教程请求已复制到剪贴板，粘贴给 AI 即可。',
+      'remote.tutorSelect': '请手动全选下面的教程请求，复制后发给 AI。',
+      'diagnose.queued': '已投递到当前 AI 会话，请稍候查看回复。',
+      'sync.firstPublishNote': '首次发布：「{branch}」会作为新分支上传到云端。',
+    })
+    Object.assign(DICTS.en, {
+      'error.upstreamTitle': 'This branch is not linked to a cloud branch yet',
+      'error.upstreamBody': 'The first sync needs to link this branch to the cloud. The button below links it and uploads automatically — no commands to remember.',
+      'error.upstreamNeedRemote': 'No remote repository is configured yet. Please fill in the remote URL first (see the guide below).',
+      'config.upstreamApply': 'Link and push for the first time (git push -u origin <branch>)',
+      'config.upstreamBusy': 'Linking…',
+      'remote.guideToggle': 'Not sure how to get the remote URL?',
+      'remote.guideHide': 'Hide the guide',
+      'remote.guideStep1': '1. Open GitHub / Gitee / GitLab and click “New repository”.',
+      'remote.guideStep2': '2. Name it anything and choose an empty repository — do not add a README or .gitignore.',
+      'remote.guideStep3': '3. Copy the HTTPS URL shown on that page, paste it above and save.',
+      'remote.guideFormat': 'Example: https://github.com/username/repo.git',
+      'remote.tutor': '✨ Let AI teach me',
+      'remote.tutorBusy': 'Preparing the tutorial…',
+      'remote.tutorPrompt': 'I want to publish this repository to the cloud, but I am new to Git. Repository path: {cwd}; current branch: {branch}. Please teach me step by step in the simplest beginner language: 1) how to create an empty repository on GitHub/Gitee and copy its HTTPS URL; 2) how to fill it in and link the remote in Git Guard; 3) what to do when the first push asks for a username, password or token. Give exact clicks and commands for every step.',
+      'remote.tutorSent': 'The tutorial request was sent to the current AI session. Check the reply shortly.',
+      'remote.tutorCopied': 'The tutorial request was copied to your clipboard — paste it to the AI.',
+      'remote.tutorSelect': 'Select and copy the tutorial request below, then send it to the AI.',
+      'diagnose.queued': 'Delivered to the current AI session. Check the reply shortly.',
+      'sync.firstPublishNote': 'First publish: “{branch}” will be uploaded as a new cloud branch.',
     })
 
     // ── 阶段 2：随手问 AI / 提议微调 / AI 编排文案 ────────────────────────────
@@ -4733,6 +4930,10 @@ window.__ModuleLoader__.load({
         const out = await api2('execute', { actionKey, input, confirmed: true })
         if (st.snap?.root !== root) return
         if (out && out.needInput) {
+          if ((actionKey === 'sync' || actionKey === 'push') && out.plan && out.plan.error === 'need-remote') {
+            setFlow(needRemoteFlow(t))
+            return
+          }
           setFlow(f => ({
             ...(f || {}), actionKey, input,
             plan: out.plan, needInput: true, missing: out.missing || [], busy: false,
@@ -4757,6 +4958,11 @@ window.__ModuleLoader__.load({
         if (st.snap?.root !== root) return
         if (!out || !out.ok) {
           setResult({ ok: false, _preview: true, result: {}, logs: [], error: (out && out.error) || { message: 'plan failed' } })
+          return out
+        }
+        if (actionKey === 'sync' && out.needInput && out.plan && out.plan.error === 'need-remote') {
+          // 还没配远程仓库：先教用户拿到地址，而不是丢一句报错。
+          setFlow(needRemoteFlow(t))
           return out
         }
         let hint = null
@@ -5459,6 +5665,7 @@ window.__ModuleLoader__.load({
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,
         DiagnoseButton, focusErrorLines,
+        ConfigFix, RemoteGuide, runDiagnosis, deliverPrompt, buildDiagnosePrompt, copyText, needRemoteFlow,
       },
     }
   },

@@ -725,8 +725,8 @@ export function apply(ctx, config = {}) {
     return String(proposal.summary || proposal.kind || '')
   }
 
-  function planFor(actionKey, input, snapshot) {
-    return GINTENT.buildPlan(actionKey, input, snapshot)
+  async function planFor(actionKey, input, snapshot, ex) {
+    return GINTENT.buildActionPlan(ex, actionKey, input, snapshot)
   }
 
   function withJsonOutput(execute) {
@@ -862,7 +862,7 @@ export function apply(ctx, config = {}) {
           : action === 'force_push'
             ? { force: true }
             : { paths: Array.isArray(args?.paths) ? args.paths : undefined, hash: String(args?.hash || '') }
-        const plan = planFor(actionKey, input, snapshot)
+        const plan = await planFor(actionKey, input, snapshot, executor)
         // 破坏性操作永不执行，但顺带进「待你确认」队列，避免 Agent 的意图丢失。
         const proposal = addProposal(queue, {
           kind: 'action',
@@ -933,7 +933,7 @@ export function apply(ctx, config = {}) {
         }
         case 'create_branch': {
           const snapshot = await service.snapshot()
-          const plan = planFor('branch', { branchName: String(args?.branch || '') }, snapshot)
+          const plan = await planFor('branch', { branchName: String(args?.branch || '') }, snapshot, executor)
           if (!plan.ok) return { ok: false, cwd, needInput: true, missing: plan.missing || [], error: plan.error }
           const result = await GINTENT.executePlan(executor, plan, { confirmed: true })
           return { ok: result.ok, cwd, result, plan }
@@ -999,7 +999,7 @@ export function apply(ctx, config = {}) {
           }
           const input = args?.input && typeof args.input === 'object' ? args.input : {}
           const snapshot = await service.snapshot()
-          const plan = planFor(actionKey, input, snapshot)
+          const plan = await planFor(actionKey, input, snapshot, executor)
           const danger = Boolean(
             plan.danger || GINTENT.isDangerous(actionKey, input) || DESTRUCTIVE_ACTIONS.has(actionKey),
           )
@@ -1397,49 +1397,58 @@ export function apply(ctx, config = {}) {
       case 'diagnose': {
         const kind = body.kind === 'conflict' ? 'conflict' : body.kind === 'nl' ? 'nl' : 'error'
         let prompt = ''
-        if (kind === 'conflict') {
-          prompt = GCONFLICT.buildDiagnosisPrompt({
-            path: String(body.path || ''),
-            count: Number(body.count || 0),
-            text: String(body.text || ''),
-          })
-        } else if (kind === 'nl') {
-          const snap = await service.snapshot()
-          const changed = ((snap && snap.entries) || []).filter(e => e && !e.ignored).slice(0, 30)
-          const fileLines = changed.length
-            ? changed.map(e => `- [${e.state}] ${e.path}`).join('\n')
-            : '（当前没有未提交变更）'
-          prompt = [
-            '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
-            `用户指令：${String(body.text || '').trim()}`,
-            `当前代码仓：${cwd}`,
-            snap && snap.branch ? `当前分支：${snap.branch}` : '',
-            `当前待处理文件（共 ${((snap && snap.summary && snap.summary.changed) || 0)} 项，最多列出前 30 项）：`,
-            fileLines,
-            '请结合仓库现状帮我完成（如需排除临时/无关文件，请先合理更新 .gitignore 或按需暂存再存档）；涉及删除文件、重置历史或强推等高风险操作前请先向我确认。',
-          ].filter(Boolean).join('\n')
-        } else {
-          prompt = [
-            '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
-            body.raw ? `原始报错：${String(body.raw).slice(0, 2000)}` : '',
-            body.plain ? `白话解释：${String(body.plain)}` : '',
-            body.action ? `我当时想做的事：${String(body.action)}` : '',
-            '请用中文说明：①为什么失败 ②最稳妥的修复步骤 ③以后怎么避免。',
-          ].filter(Boolean).join('\n')
+        let note = ''
+        // 整理上下文失败也不能 500：拼一段兜底 prompt 让前端仍能发给 AI。
+        try {
+          if (kind === 'conflict') {
+            prompt = GCONFLICT.buildDiagnosisPrompt({
+              path: String(body.path || ''),
+              count: Number(body.count || 0),
+              text: String(body.text || ''),
+            })
+          } else if (kind === 'nl') {
+            const snap = await service.snapshot()
+            const changed = ((snap && snap.entries) || []).filter(e => e && !e.ignored).slice(0, 30)
+            const fileLines = changed.length
+              ? changed.map(e => `- [${e.state}] ${e.path}`).join('\n')
+              : '（当前没有未提交变更）'
+            prompt = [
+              '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
+              `用户指令：${String(body.text || '').trim()}`,
+              `当前代码仓：${cwd}`,
+              snap && snap.branch ? `当前分支：${snap.branch}` : '',
+              `当前待处理文件（共 ${((snap && snap.summary && snap.summary.changed) || 0)} 项，最多列出前 30 项）：`,
+              fileLines,
+              '请结合仓库现状帮我完成（如需排除临时/无关文件，请先合理更新 .gitignore 或按需暂存再存档）；涉及删除文件、重置历史或强推等高风险操作前请先向我确认。',
+            ].filter(Boolean).join('\n')
+          } else {
+            prompt = [
+              '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
+              body.raw ? `原始报错：${String(body.raw).slice(0, 2000)}` : '',
+              body.plain ? `白话解释：${String(body.plain)}` : '',
+              body.action ? `我当时想做的事：${String(body.action)}` : '',
+              '请用中文说明：①为什么失败 ②最稳妥的修复步骤 ③以后怎么避免。',
+            ].filter(Boolean).join('\n')
+          }
+        } catch (err) {
+          note = messageOf(err)
+          prompt = `我在 Git Guard 里请求 AI 诊断，但整理上下文时出错了（${note}）。请根据下面这条信息帮我判断下一步怎么排查。`
         }
         let injected = false
-        let note = ''
         try {
           const agents = optional('agents')
           const agent = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : null
           if (agent && typeof agent.followup === 'function') {
-            agent.followup({ role: 'user', content: [{ type: 'text', text: prompt }] })
+            const delivered = agent.followup({ role: 'user', content: [{ type: 'text', text: prompt }] })
+            // followup 可能是异步的：等它落定，失败也只降级不抛错。
+            if (delivered && typeof delivered.then === 'function') await delivered
             injected = true
-          } else {
+          } else if (!note) {
             note = 'no-agent'
           }
         } catch (err) {
-          note = messageOf(err)
+          if (!note) note = messageOf(err)
+          injected = false
         }
         return { ok: true, cwd, injected, note, prompt }
       }
@@ -1503,7 +1512,7 @@ export function apply(ctx, config = {}) {
         }
         const snapshot = await service.snapshot()
         const input = { ...body.input, ...classified.params }
-        const plan = GINTENT.buildPlan(classified.action, input, snapshot)
+        const plan = await GINTENT.buildActionPlan(executor, classified.action, input, snapshot)
         return {
           ok: true, cwd,
           classified,
@@ -1516,7 +1525,7 @@ export function apply(ctx, config = {}) {
         const actionKey = String(body.actionKey ?? '')
         const input = body.input && typeof body.input === 'object' ? body.input : {}
         const snapshot = await service.snapshot()
-        const plan = GINTENT.buildPlan(actionKey, input, snapshot)
+        const plan = await GINTENT.buildActionPlan(executor, actionKey, input, snapshot)
         return {
           ok: true, cwd, plan,
           needInput: !plan.ok,
@@ -1530,7 +1539,7 @@ export function apply(ctx, config = {}) {
         const input = body.input && typeof body.input === 'object' ? body.input : {}
         const confirmed = body.confirmed === true
         const snapshot = await service.snapshot()
-        const plan = GINTENT.buildPlan(actionKey, input, snapshot)
+        const plan = await GINTENT.buildActionPlan(executor, actionKey, input, snapshot)
         if (!plan.ok) {
           return {
             ok: false, cwd, needInput: true, missing: plan.missing || [],
@@ -1619,7 +1628,7 @@ export function apply(ctx, config = {}) {
           ? { ...(proposal.input || {}), ...body.input }
           : proposal.input
         const snapshot = await service.snapshot()
-        const plan = planFor(proposal.actionKey, input || {}, snapshot)
+        const plan = await planFor(proposal.actionKey, input || {}, snapshot, executor)
         if (!plan.ok) {
           return {
             ok: false, cwd, needInput: true, missing: plan.missing || [],
