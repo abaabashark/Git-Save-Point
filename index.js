@@ -28,6 +28,7 @@ const GINTENT = require('./lib/intent.cjs')
 const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
+const GSAFETY = require('./lib/safety-scan.cjs')
 
 export const name = 'git-guard'
 export const inject = ['connection', 'sessions', 'workingDirectory']
@@ -53,7 +54,15 @@ const FALLBACK_POLL_MS = 8000
 // 每个仓库的每个会话最多保留 10 条提议。
 const PROPOSAL_LIMIT = 10
 const REQUEST_TTL_MS = 30 * 60 * 1000
-const PROPOSAL_ACTION = { smartSave: 'propose_commits', reviewChanges: 'propose_commits', smartConflict: 'propose_conflict_resolution' }
+const PROPOSAL_ACTION = { smartSave: 'propose_commits', reviewChanges: 'propose_commits', smartConflict: 'propose_conflict_resolution', nlOrchestrate: 'propose_action' }
+// 微调任务的期望动作取决于被微调的卡类型；保存为提交卡、冲突为冲突卡。
+function expectedProposalAction(request) {
+  if (!request) return ''
+  if (request.kind === 'refineProposal') {
+    return request.proposalType === 'conflict' ? 'propose_conflict_resolution' : 'propose_commits'
+  }
+  return PROPOSAL_ACTION[request.kind] || ''
+}
 const READ_TOOL_ACTIONS = new Set(['snapshot', 'log', 'diff', 'branches', 'conflicts', 'recoveries', 'stashList', 'graph', 'compare', 'suggest_message'])
 // 「AI 保护点」只在 24 小时内、且晚于最新提交时提示用户。
 const AGENT_RECOVERY_TTL_MS = 24 * 60 * 60 * 1000
@@ -620,6 +629,64 @@ export function apply(ctx, config = {}) {
         detail,
         diffSnippets: detail.text || '',
       })
+    } else if (kind === 'refineProposal') {
+      const proposalId = String(body.proposalId || '').trim()
+      if (!proposalId) return { ok: false, cwd, error: 'no-proposal', message: '缺少要微调的提议 ID。' }
+      const old = findProposal(queueFor(entry, request.sessionId), proposalId)
+      if (!old) {
+        return { ok: false, cwd, error: 'no-proposal', message: '这张提议已经不在队列里，请刷新面板后重试。' }
+      }
+      const proposalType = old.kind === 'conflict' ? 'conflict' : old.kind === 'commits' ? 'commits' : ''
+      if (!proposalType) {
+        return { ok: false, cwd, error: 'bad-proposal', message: '只有存档分组和冲突决策的提议可以微调。' }
+      }
+      const instruction = String(body.instruction || '').trim()
+      if (!instruction) return { ok: false, cwd, error: 'no-instruction', message: '请先写下想怎么改。' }
+      request.refineOf = old.id
+      request.proposalType = proposalType
+      prompt = GPROPOSALS.buildRefineProposalPrompt({
+        proposalId: old.id,
+        proposalType,
+        originalSummary: summarizeProposalForPrompt(old),
+        instruction,
+        requestId: request.id,
+      })
+    } else if (kind === 'nlOrchestrate') {
+      const query = String(body.query || '').trim()
+      if (!query) return { ok: false, cwd, error: 'no-query', message: '请先输入想让 AI 拆解的操作。' }
+      prompt = GPROPOSALS.buildNlOrchestratePrompt({
+        query,
+        branch: snapshot.branch,
+        summary: snapshot.summary,
+        requestId: request.id,
+      })
+    } else if (kind === 'askContext') {
+      prompt = GPROPOSALS.buildAskContextPrompt({
+        question: body.question,
+        view: body.view,
+        branch: snapshot.branch,
+        selectedFiles: body.selectedFiles,
+        diffSnippet: body.diffSnippet,
+        commitHash: body.commitHash,
+        requestId: request.id,
+      })
+    } else if (kind === 'summarizeAgentTurn') {
+      let diffSnippet = String(body.diffSnippet || '')
+      if (!diffSnippet) {
+        const entries = await changedEntries(entry, snapshot)
+        if (entries.length) diffSnippet = await collectDiffSnippets(entry, entries, 5000)
+      }
+      let recoveryLabel = String(body.recoveryLabel || '').trim()
+      if (!recoveryLabel) {
+        const latest = await latestAgentRecoveryFor(entry, snapshot)
+        recoveryLabel = String(latest?.label || '')
+      }
+      prompt = GPROPOSALS.buildSummarizeTurnPrompt({
+        branch: snapshot.branch,
+        summary: snapshot.summary,
+        diffSnippet,
+        recoveryLabel,
+      })
     } else {
       const entries = await changedEntries(entry, snapshot)
       if (!entries.length) {
@@ -642,6 +709,20 @@ export function apply(ctx, config = {}) {
           })
     }
     return { ok: true, prompt }
+  }
+
+  function summarizeProposalForPrompt(proposal) {
+    if (!proposal) return ''
+    if (proposal.kind === 'commits') {
+      const groups = (proposal.groups || []).map(group => `${group.message}（${(group.paths || []).length} 个文件）`)
+      const exclude = (proposal.exclude || []).map(item => item && item.path).filter(Boolean)
+      return `提交分组 ${groups.length} 组：${groups.join('；') || '（空）'}${exclude.length ? `；排除：${exclude.join('、')}` : ''}`
+    }
+    if (proposal.kind === 'conflict') {
+      const count = (proposal.decisions || []).length
+      return `冲突文件 ${proposal.path}：已对 ${count} 个冲突块给出选择`
+    }
+    return String(proposal.summary || proposal.kind || '')
   }
 
   function planFor(actionKey, input, snapshot) {
@@ -759,13 +840,13 @@ export function apply(ctx, config = {}) {
         if (!pending || !pending.ready || pending.sessionId !== sessionId || entryKey(rootOf(sessionId)) !== entryKey(pending.cwd)) {
           return { ok: false, error: 'stale-request', message: '这个请求已过期、已被替换，或不属于当前会话和仓库。' }
         }
-        if (action !== PROPOSAL_ACTION[pending.kind] && !READ_TOOL_ACTIONS.has(action)) {
+        if (action !== expectedProposalAction(pending) && !READ_TOOL_ACTIONS.has(action)) {
           return { ok: false, error: 'wrong-action', message: '这个工具操作与面板请求的任务类型不符。' }
         }
         if (action === 'propose_conflict_resolution' && GPROPOSALS.normalizeRelPath(args.path) !== pending.path) {
           return { ok: false, error: 'wrong-path', message: '这条冲突提议的文件与面板所选文件不符。' }
         }
-      } else if (Array.from(agentRequests.values()).some(r => r.sessionId === sessionId && action === PROPOSAL_ACTION[r.kind])) {
+      } else if (Array.from(agentRequests.values()).some(r => r.sessionId === sessionId && action === expectedProposalAction(r))) {
         return { ok: false, error: 'request-id-required', message: '请带上面板任务提示中的 requestId 再提交提议。' }
       }
       const cwd = requestId ? pending.cwd : agentCwd(sessionId)
@@ -879,7 +960,7 @@ export function apply(ctx, config = {}) {
           }
           const taskKind = pending?.kind
           const proposal = addProposal(queue, { ...normalized.proposal, source: 'agent', taskKind, requestId },
-            old => old.kind === 'commits' && old.taskKind === taskKind)
+            GPROPOSALS.replaceForProposal('commits', { refineOf: pending?.refineOf, taskKind }))
           if (requestId) agentRequests.delete(requestId)
           return {
             ok: true, cwd, proposal, proposalId: proposal.id,
@@ -896,7 +977,7 @@ export function apply(ctx, config = {}) {
           const proposal = addProposal(
             queue,
             { ...normalized.proposal, source: 'agent', requestId },
-            old => old.kind === 'conflict' && old.path === normalized.proposal.path,
+            GPROPOSALS.replaceForProposal('conflict', { refineOf: pending?.refineOf, path: normalized.proposal.path }),
           )
           if (requestId) agentRequests.delete(requestId)
           return {
@@ -1195,6 +1276,15 @@ export function apply(ctx, config = {}) {
           latestCommit: snapshot.head ? { subject: snapshot.head.subject, date: snapshot.head.date } : null,
         }
       }
+      case 'preSaveCheck': {
+        const snapshot = await service.snapshot()
+        if (!snapshot || !snapshot.repo) {
+          return { ok: false, cwd, error: 'not-repo', message: '当前目录不是 Git 仓库，无法做存档前安检。' }
+        }
+        const files = (snapshot.entries || []).filter(e => e && !e.dir && !e.ignored && e.state !== 'clean')
+        const result = GSAFETY.scanPreSaveFiles(files, snapshot.root)
+        return { ok: true, cwd, safe: result.safe, warnings: result.warnings }
+      }
       case 'waitChange': {
         const waited = await hub.wait(body.version, body.timeoutMs)
         return { ok: true, cwd, ...waited, config: configFor(cwd) }
@@ -1258,14 +1348,36 @@ export function apply(ctx, config = {}) {
       }
       case 'agentTask': {
         const kind = String(body.kind || '')
-        if (!['smartSave', 'smartConflict', 'reviewChanges', 'explainCommit'].includes(kind)) {
+        const kinds = ['smartSave', 'smartConflict', 'reviewChanges', 'explainCommit', 'askContext', 'refineProposal', 'nlOrchestrate', 'summarizeAgentTurn']
+        if (!kinds.includes(kind)) {
           return { ok: false, cwd, error: 'bad-kind', message: '未知的 AI 任务类型。' }
         }
-        if (!sessionId) {
+        const needsTool = kind === 'smartSave' || kind === 'smartConflict' || kind === 'refineProposal' || kind === 'nlOrchestrate'
+        const previewable = kind === 'askContext' || kind === 'summarizeAgentTurn' || kind === 'refineProposal' || kind === 'nlOrchestrate'
+        // 没有会话（或显式 preview）时，退化成可复制的 Prompt，而不是把任务丢掉。
+        const previewOnly = body.preview === true || !sessionId
+        if (!sessionId && !previewable) {
           return { ok: false, cwd, error: 'no-session', message: '请先打开要接收 AI 任务的会话。' }
         }
-        if (!aiAvailable && (kind === 'smartSave' || kind === 'smartConflict')) {
+        if (!previewOnly && !aiAvailable && needsTool) {
           return { ok: false, cwd, error: 'tool-unavailable', message: `git_guard 工具不可用：${toolUnavailableReason}` }
+        }
+        if (previewOnly) {
+          const pseudo = {
+            id: randomUUID(),
+            sessionId: sessionId || '',
+            kind,
+            cwd: entry.cwd,
+            preview: true,
+            expiresAt: Date.now() + REQUEST_TTL_MS,
+          }
+          const result = await prepareAgentTask(entry, body, pseudo)
+          if (!result.ok) return result
+          return {
+            ok: true, kind, prompt: result.prompt, preview: true,
+            cwd: entry.cwd, sessionId: sessionId || null,
+            message: sessionId ? '已按预览模式生成 Prompt。' : '当前没有可注入的会话，以下是可复制的 Prompt。',
+          }
         }
         discardRequests(sessionId, kind)
         const request = { id: randomUUID(), sessionId, kind, cwd: entry.cwd, expiresAt: Date.now() + REQUEST_TTL_MS }
@@ -1338,6 +1450,10 @@ export function apply(ctx, config = {}) {
       case 'graph': {
         const graph = await service.graph(body.limit, body.scope === 'current' ? 'current' : 'all')
         return { ok: !graph.error, cwd, graph }
+      }
+      case 'historySearch': {
+        const result = await service.searchLog(body.keyword, body.limit, body.scope === 'current' ? 'current' : 'all')
+        return { ok: result.ok !== false, cwd, result }
       }
       case 'compareCommits': {
         const compare = await service.compareCommits(body.from, body.to)
