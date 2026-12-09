@@ -105,9 +105,9 @@ window.__ModuleLoader__.load({
         'actions.branch.git': '新建分支 checkout -b',
         'actions.sync': '同步到远程仓库',
         'actions.sync.git': '同步 pull + push',
-        'actions.stash': '暂存当前草稿',
+        'actions.stash': '收进草稿箱',
         'actions.stash.git': '暂存 stash push',
-        'actions.stashPop': '取回草稿',
+        'actions.stashPop': '放回项目中',
         'actions.stashPop.git': '取回 stash pop',
         'actions.discard': '丢弃选中修改',
         'actions.discard.git': '丢弃 restore',
@@ -183,15 +183,28 @@ window.__ModuleLoader__.load({
         'result.retry': '重试',
         'stash.title': '草稿箱',
         'stash.title.git': '草稿 Stash 列表',
-        'stash.empty': '草稿箱是空的',
-        'stash.saveFirst': '把当前改动收进草稿箱',
-        'stash.hint': '存进来的改动会列在这里，随时能预览内容、取回或清理。',
+        'stash.saveFirst': '收进草稿箱',
+        'stash.hint': '把当前改动先收起来，项目立刻恢复原样；需要时随时一键放回。',
+        'stash.pick.all': '全选',
+        'stash.pick.count': '已选 {n}/{m}',
+        'stash.pick.title': '可收起的改动',
+        'stash.pick.note': '只收起勾选的文件，其余留在项目里。',
+        'stash.pick.empty': '当前没有可收起的改动。',
+        'stash.pick.submit': '收进草稿箱（{n}）',
+        'stash.list.title': '草稿清单',
+        'stash.list.count': '共 {n} 条',
+        'stash.list.empty': '还没有草稿。收起的改动会出现在这里。',
+        'stash.anim.project': '当前项目',
+        'stash.anim.drafts': '草稿箱',
+        'stash.anim.clean': '恢复原样',
+        'stash.anim.back': '随时放回',
+        'stash.anim.aria': '动画演示：把当前改动收进草稿箱，项目恢复原样；需要时随时放回。',
         'stash.files': '{n} 个文件',
         'stash.preview': '看内容',
         'stash.preview.git': '预览 diff',
-        'stash.pop': '取回并删除这条',
+        'stash.pop': '放回项目中',
         'stash.pop.git': 'stash pop',
-        'stash.apply': '取回（保留备份）',
+        'stash.apply': '放回项目中（保留备份）',
         'stash.apply.git': 'stash apply',
         'stash.drop': '删掉这条草稿',
         'stash.drop.git': 'stash drop',
@@ -288,9 +301,9 @@ window.__ModuleLoader__.load({
         'actions.branch.git': 'Branch (checkout -b)',
         'actions.sync': 'Sync with remote',
         'actions.sync.git': 'Pull + push',
-        'actions.stash': 'Shelve current draft',
+        'actions.stash': 'Move to drafts',
         'actions.stash.git': 'Stash push',
-        'actions.stashPop': 'Take draft back',
+        'actions.stashPop': 'Put back into project',
         'actions.stashPop.git': 'Stash pop',
         'actions.discard': 'Discard selected changes',
         'actions.discard.git': 'Restore (discard)',
@@ -322,7 +335,7 @@ window.__ModuleLoader__.load({
         'branch.cleanBody': 'The working tree is clean — you can switch directly.',
         'branch.mode.carry': 'Bring the changes along',
         'branch.mode.carryHint': 'Fastest; may conflict when branches differ a lot',
-        'branch.mode.stash': 'Shelve them into drafts first (recommended)',
+        'branch.mode.stash': 'Move them to drafts first (recommended)',
         'branch.mode.stashHint': 'Target branch stays clean; changes are one click away',
         'branch.mode.save': 'Save them as a checkpoint first',
         'branch.mode.saveHint': 'Fixes the current progress on this branch, then switches',
@@ -366,15 +379,28 @@ window.__ModuleLoader__.load({
         'result.retry': 'Retry',
         'stash.title': 'Drafts',
         'stash.title.git': 'Stash list',
-        'stash.empty': 'The drafts box is empty',
-        'stash.saveFirst': 'Put current changes into the drafts box',
-        'stash.hint': 'Shelved changes show up here — preview, take back, or clear them anytime.',
+        'stash.saveFirst': 'Move to drafts',
+        'stash.hint': 'Set your changes aside to restore a clean workspace, and bring them back anytime.',
+        'stash.pick.all': 'Select all',
+        'stash.pick.count': '{n}/{m} selected',
+        'stash.pick.title': 'Changes to stash',
+        'stash.pick.note': 'Only checked files move to drafts; the rest stay in the project.',
+        'stash.pick.empty': 'No changes to set aside right now.',
+        'stash.pick.submit': 'Move to drafts ({n})',
+        'stash.list.title': 'Draft list',
+        'stash.list.count': '{n} total',
+        'stash.list.empty': 'No drafts yet. Stashed changes will show up here.',
+        'stash.anim.project': 'Project',
+        'stash.anim.drafts': 'Drafts',
+        'stash.anim.clean': 'Clean again',
+        'stash.anim.back': 'Back anytime',
+        'stash.anim.aria': 'Animation: changes go into the drafts box to restore a clean workspace, and come back anytime.',
         'stash.files': '{n} files',
         'stash.preview': 'Preview',
         'stash.preview.git': 'preview diff',
-        'stash.pop': 'Take back and drop',
+        'stash.pop': 'Put back into project',
         'stash.pop.git': 'stash pop',
-        'stash.apply': 'Take back (keep backup)',
+        'stash.apply': 'Put back into project (keep backup)',
         'stash.apply.git': 'stash apply',
         'stash.drop': 'Drop this draft',
         'stash.drop.git': 'stash drop',
@@ -555,7 +581,7 @@ window.__ModuleLoader__.load({
       'home.aux.title': '辅助与安全网',
       'home.stash': '草稿箱',
       'home.stash.git': 'git stash',
-      'home.stash.sub': '临时收起，稍后再取',
+      'home.stash.sub': '改动先收起，随时能放回',
       'home.recovery': '安全恢复点',
       'home.recovery.git': 'Git Save Point checkpoint',
       'home.recovery.sub': '误操作后的后悔药',
@@ -584,7 +610,7 @@ window.__ModuleLoader__.load({
       'home.page.settings.git': '配置 Config',
       'home.files.smallSave': '快速存档',
       'home.files.smallSave.git': '一键 Commit',
-      'home.files.smallStash': '存草稿',
+      'home.files.smallStash': '收进草稿箱',
       'home.files.smallStash.git': 'stash push',
       'home.files.sel': '已选 {n} 个文件',
       'home.files.stage': '加入待存档',
@@ -608,7 +634,7 @@ window.__ModuleLoader__.load({
       'home.branch.merge.git': 'merge',
       'home.branch.delete': '删除分支',
       'home.branch.delete.git': 'branch -d',
-      'home.stash.add': '存草稿',
+      'home.stash.add': '收进草稿箱',
       'home.recovery.add': '手动拍保护点',
       'home.nl.quick.save': '存个档',
       'home.nl.quick.save.git': 'stage + commit',
@@ -616,7 +642,7 @@ window.__ModuleLoader__.load({
       'home.nl.quick.branch.git': 'branch',
       'home.nl.quick.sync': '同步远程',
       'home.nl.quick.sync.git': 'pull + push',
-      'home.nl.quick.stash': '先存草稿',
+      'home.nl.quick.stash': '先收进草稿箱',
       'home.nl.quick.stash.git': 'stash',
       'home.settings.autoTitle': 'AI 改文件前自动拍保护点',
       'home.settings.autoHint': '每次 AI 修改文件前，先留一个可找回的恢复点。',
@@ -781,7 +807,7 @@ window.__ModuleLoader__.load({
       'home.aux.title': 'Helpers & safety net',
       'home.stash': 'Drafts',
       'home.stash.git': 'git stash',
-      'home.stash.sub': 'Tuck changes away, take them back later',
+      'home.stash.sub': 'Tuck changes away, bring them back anytime',
       'home.recovery': 'Recovery points',
       'home.recovery.git': 'Git Save Point checkpoint',
       'home.recovery.sub': 'Your undo button for mistakes',
@@ -810,7 +836,7 @@ window.__ModuleLoader__.load({
       'home.page.settings.git': 'Config',
       'home.files.smallSave': 'Quick save',
       'home.files.smallSave.git': 'Quick commit',
-      'home.files.smallStash': 'Stash',
+      'home.files.smallStash': 'Move to drafts',
       'home.files.smallStash.git': 'stash push',
       'home.files.sel': '{n} files selected',
       'home.files.stage': 'Add to save',
@@ -834,7 +860,7 @@ window.__ModuleLoader__.load({
       'home.branch.merge.git': 'merge',
       'home.branch.delete': 'Delete branch',
       'home.branch.delete.git': 'branch -d',
-      'home.stash.add': 'Stash',
+      'home.stash.add': 'Move to drafts',
       'home.recovery.add': 'Take recovery point',
       'home.nl.quick.save': 'Save it',
       'home.nl.quick.save.git': 'stage + commit',
@@ -842,7 +868,7 @@ window.__ModuleLoader__.load({
       'home.nl.quick.branch.git': 'branch',
       'home.nl.quick.sync': 'Sync remote',
       'home.nl.quick.sync.git': 'pull + push',
-      'home.nl.quick.stash': 'Stash first',
+      'home.nl.quick.stash': 'Move to drafts first',
       'home.nl.quick.stash.git': 'stash',
       'home.settings.autoTitle': 'Auto recovery point before AI edits',
       'home.settings.autoHint': 'Leave a restore point before every AI file edit.',
@@ -1622,6 +1648,44 @@ window.__ModuleLoader__.load({
 .gsp-stash-ref{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:var(--gsp-bg1);border-radius:5px;padding:1px 5px;flex:none}
 .gsp-stash-subj{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-stash-meta{font-size:11px;color:var(--gsp-text2);flex:none}
+.gsp-stash-intro{display:block;width:240px;max-width:100%;height:auto;margin:-2px auto 10px;overflow:visible}
+.gsp-stash-intro .gsp-sa-cap{font-size:9px;fill:var(--gsp-text3);text-anchor:middle}
+.gsp-stash-intro .gsp-sa-status{font-size:10px;fill:var(--gsp-text2);text-anchor:middle}
+.gsp-stash-intro .gsp-sa-chip{transform-box:fill-box;transform-origin:center;animation:gsp-sa-fly 4.5s ease-in-out infinite}
+.gsp-stash-intro .gsp-sa-chip2{animation-delay:.12s}
+.gsp-stash-intro .gsp-sa-check{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsp-sa-check 4.5s ease-in-out infinite}
+.gsp-stash-intro .gsp-sa-clean{opacity:0;animation:gsp-sa-clean 4.5s ease-in-out infinite}
+.gsp-stash-intro .gsp-sa-back{opacity:0;animation:gsp-sa-back 4.5s ease-in-out infinite}
+@keyframes gsp-sa-fly{0%,8%{transform:translate(0,0)}24%,56%{transform:translate(var(--sa-tx),var(--sa-ty))}74%,100%{transform:translate(0,0)}}
+@keyframes gsp-sa-check{0%,23%{opacity:0;transform:scale(.6)}30%,56%{opacity:1;transform:scale(1)}64%,100%{opacity:0;transform:scale(1)}}
+@keyframes gsp-sa-clean{0%,24%{opacity:0}30%,52%{opacity:1}60%,100%{opacity:0}}
+@keyframes gsp-sa-back{0%,58%{opacity:0}64%,88%{opacity:1}94%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .gsp-stash-intro .gsp-sa-chip,.gsp-stash-intro .gsp-sa-check,.gsp-stash-intro .gsp-sa-clean,.gsp-stash-intro .gsp-sa-back{animation:none}
+  .gsp-stash-intro .gsp-sa-chip{transform:translate(var(--sa-tx),var(--sa-ty))}
+  .gsp-stash-intro .gsp-sa-check,.gsp-stash-intro .gsp-sa-clean{opacity:1}
+  .gsp-stash-intro .gsp-sa-back{opacity:0}
+}
+.gsp-stash-guide{padding:2px 2px 4px;border-bottom:1px solid var(--gsp-border);margin-bottom:8px}
+.gsp-stash-lead{margin:0 auto 2px;max-width:300px;text-align:center;font-size:12px;line-height:1.55;color:var(--gsp-text2)}
+.gsp-stash-pick{border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);padding:8px;margin:0 2px;text-align:left}
+.gsp-stash-sec-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--gsp-text2)}
+.gsp-stash-sec-title:before{content:"";width:3px;height:10px;border-radius:2px;background:var(--gsp-accent);flex:none}
+.gsp-stash-pick-title{margin:0 0 6px}
+.gsp-stash-pick-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.gsp-stash-all{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--gsp-text2);cursor:pointer;flex:none}
+.gsp-stash-pick-count{font-size:11px;color:var(--gsp-text3);flex:1;min-width:80px}
+.gsp-stash-pick-list{max-height:156px;overflow:auto;border-top:1px solid var(--gsp-border);padding-top:3px}
+.gsp-stash-file{display:flex;align-items:center;gap:5px;padding:3px 2px;border-radius:4px;font-size:12px;cursor:pointer}
+.gsp-stash-file:hover{background:var(--gsp-bg2)}
+.gsp-stash-file-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text)}
+.gsp-stash-file .gsp-badge{font-size:10px;line-height:15px}
+.gsp-stash-pick-note{margin:5px 0 0;font-size:11px;line-height:1.4;color:var(--gsp-text3)}
+.gsp-stash-pick-empty{margin:0;text-align:center;font-size:12px;color:var(--gsp-text2);padding:6px 0}
+.gsp-stash-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
+.gsp-stash-list-title:before{background:var(--gsp-purple)}
+.gsp-stash-list-count{font-size:11px;color:var(--gsp-text3);flex:none}
+.gsp-stash-list-empty{margin:0;padding:8px 10px;border:1px dashed var(--gsp-border);border-radius:8px;text-align:center;font-size:12px;color:var(--gsp-text3);background:var(--gsp-bg1)}
 `
 
     // ── 阶段 3：冲突卡片 / 诊断 / 指令栏 / 设置行 ─────────────────────────────
@@ -3860,7 +3924,149 @@ window.__ModuleLoader__.load({
     }
 
     // ── drafts (stash) box ─────────────────────────────────────────────────────
-    function StashPanel({ t, gitMode, api2, onStart, onMutated }) {
+    /** 草稿箱空状态的小演示：改动收进箱子 → 项目恢复原样 → 再放回来。纯 SVG + CSS，跟随主题。*/
+    function StashIntroAnim({ t }) {
+      const label = fmt(t, 'stash.anim.aria')
+      const chipStyle = (tx, ty) => ({ '--sa-tx': tx + 'px', '--sa-ty': ty + 'px' })
+      return h('svg', {
+        className: 'gsp-stash-intro',
+        viewBox: '0 0 240 84',
+        width: 240,
+        height: 84,
+        role: 'img',
+        'aria-label': label,
+      },
+        h('title', null, label),
+        h('text', { className: 'gsp-sa-cap', x: 48, y: 9 }, fmt(t, 'stash.anim.project')),
+        h('text', { className: 'gsp-sa-cap', x: 192, y: 9 }, fmt(t, 'stash.anim.drafts')),
+        // 当前项目：一个窗口，带着两块“改动”
+        h('rect', { x: 16, y: 14, width: 64, height: 44, rx: 7, fill: 'var(--gsp-bg1)', stroke: 'var(--gsp-border2)' }),
+        h('line', { x1: 16, y1: 24, x2: 80, y2: 24, stroke: 'var(--gsp-border)' }),
+        h('circle', { cx: 22, cy: 19, r: 1.4, fill: 'var(--gsp-text3)' }),
+        h('circle', { cx: 27, cy: 19, r: 1.4, fill: 'var(--gsp-text3)' }),
+        h('circle', { cx: 32, cy: 19, r: 1.4, fill: 'var(--gsp-text3)' }),
+        // 干净后的对勾
+        h('g', { className: 'gsp-sa-check' },
+          h('circle', { cx: 80, cy: 15, r: 7.5, fill: 'var(--gsp-success)' }),
+          h('path', { d: 'M76.6 15.2l2.4 2.4 4.6-4.8', fill: 'none', stroke: 'var(--gsp-bg)', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),
+        // 草稿箱：盖 + 箱体 + 提手
+        h('rect', { x: 158, y: 30, width: 68, height: 33, rx: 6, fill: 'var(--gsp-bg1)', stroke: 'var(--gsp-border2)' }),
+        h('rect', { x: 152, y: 19, width: 80, height: 11, rx: 5, fill: 'var(--gsp-bg2)', stroke: 'var(--gsp-border2)' }),
+        h('rect', { x: 184, y: 23, width: 16, height: 3, rx: 1.5, fill: 'var(--gsp-text3)' }),
+        // 色块放在箱子之后，收起时可见地停在箱内
+        h('rect', { className: 'gsp-sa-chip', x: 28, y: 31, width: 24, height: 7, rx: 3.5, fill: 'var(--gsp-accent)', style: chipStyle(142, 9) }),
+        h('rect', { className: 'gsp-sa-chip gsp-sa-chip2', x: 28, y: 42, width: 16, height: 7, rx: 3.5, fill: 'var(--gsp-purple)', style: chipStyle(166, 5) }),
+        h('text', { className: 'gsp-sa-status gsp-sa-clean', x: 120, y: 78 }, fmt(t, 'stash.anim.clean')),
+        h('text', { className: 'gsp-sa-status gsp-sa-back', x: 120, y: 78 }, fmt(t, 'stash.anim.back')))
+    }
+
+    /** 当前工作区里可收进草稿箱的条目（含未跟踪目录，保持 git 的路径语义）。*/
+    function stashChangedEntries(snap) {
+      return ((snap && snap.entries) || []).filter(e => e && !e.ignored && e.state !== 'clean')
+    }
+
+    /** 勾选后的路径；skip 里的是用户主动取消的文件。*/
+    function stashPicked(entries, skip) {
+      return (entries || []).filter(e => !(skip && skip.has(e.path)))
+    }
+
+    /** 全选时走 `git stash push -u` 本身，部分选择才传 pathspec。*/
+    function stashInputFor(entries, skip) {
+      const picked = stashPicked(entries, skip)
+      return picked.length === (entries || []).length ? {} : { paths: picked.map(e => e.path) }
+    }
+
+    /** 草稿箱的“选文件”区：默认全选，一键全选/取消，按勾选路径收起。*/
+    function StashComposer({ t, gitMode, snap, onStash }) {
+      const [skip, setSkip] = useState(() => new Set())
+      const entries = stashChangedEntries(snap)
+      const pathsKey = entries.map(e => e.path).join('\n')
+      // 收起成功后文件清单会变；清掉旧的勾选状态，避免同名文件下次默认不勾。
+      useEffect(() => { setSkip(new Set()) }, [pathsKey])
+      const title = h('div', { className: 'gsp-stash-pick-title gsp-stash-sec-title' }, fmt(t, 'stash.pick.title'))
+      if (entries.length === 0) {
+        return h('div', { className: 'gsp-stash-pick' },
+          title,
+          h('p', { className: 'gsp-stash-pick-empty' }, fmt(t, 'stash.pick.empty')))
+      }
+      const picked = stashPicked(entries, skip)
+      const allPicked = picked.length === entries.length
+      const toggle = (path) => setSkip(prev => {
+        const next = new Set(prev)
+        if (next.has(path)) next.delete(path)
+        else next.add(path)
+        return next
+      })
+      const toggleAll = () => setSkip(allPicked ? new Set(entries.map(e => e.path)) : new Set())
+      const submit = () => {
+        if (picked.length === 0) return
+        onStash(stashInputFor(entries, skip))
+      }
+      return h('div', { className: 'gsp-stash-pick' },
+        title,
+        h('div', { className: 'gsp-stash-pick-head' },
+          h('label', { className: 'gsp-stash-all' },
+            h('input', {
+              type: 'checkbox', className: 'gsp-check', checked: allPicked,
+              ref: el => { if (el) el.indeterminate = picked.length > 0 && !allPicked },
+              onChange: toggleAll,
+            }),
+            h('span', null, fmt(t, 'stash.pick.all'))),
+          h('span', { className: 'gsp-stash-pick-count' },
+            fmt(t, 'stash.pick.count', { n: picked.length, m: entries.length })),
+          h('button', {
+            className: 'gsp-btn gsp-go gsp-small',
+            disabled: picked.length === 0,
+            onClick: submit,
+          }, fmt(t, 'stash.pick.submit', { n: picked.length }))),
+        h('div', { className: 'gsp-stash-pick-list' }, entries.map(e => {
+          const st = snap && snap.stats && snap.stats.byPath && snap.stats.byPath[e.path]
+          return h('label', { className: 'gsp-stash-file', key: e.path, title: e.path },
+            h('input', {
+              type: 'checkbox', className: 'gsp-check', checked: !skip.has(e.path),
+              onChange: () => toggle(e.path),
+            }),
+            h(StatusBadge, { state: e.state, t, gitMode }),
+            h('span', { className: 'gsp-stash-file-path' }, e.path + (e.dir ? '/' : '')),
+            st && st.adds > 0 ? h('span', { className: 'gsp-stat gsp-add' }, '+' + st.adds) : null,
+            st && st.dels > 0 ? h('span', { className: 'gsp-stat gsp-del' }, '-' + st.dels) : null)
+        })),
+        h('p', { className: 'gsp-stash-pick-note' }, fmt(t, 'stash.pick.note')))
+    }
+
+    /** 草稿箱常驻导览：说明 + 动画 + 选文件收起。列表里已有草稿时也不收起。*/
+    function StashGuide({ t, gitMode, snap, onStash }) {
+      return h('div', { className: 'gsp-stash-guide' },
+        h('p', { className: 'gsp-stash-lead' }, fmt(t, 'stash.hint')),
+        h(StashIntroAnim, { t }),
+        h(StashComposer, { t, gitMode, snap, onStash }))
+    }
+
+    /** 草稿清单：空列表也保留标题和空提示，跟“可收起的改动”明确分开。*/
+    function StashDrafts({ t, items, busy, onPreview, onRun }) {
+      const list = Array.isArray(items) ? items : []
+      return h('section', { className: 'gsp-stash-drafts' },
+        h('div', { className: 'gsp-stash-list-head' },
+          h('div', { className: 'gsp-stash-list-title gsp-stash-sec-title' }, fmt(t, 'stash.list.title')),
+          list.length > 0
+            ? h('span', { className: 'gsp-stash-list-count' }, fmt(t, 'stash.list.count', { n: list.length }))
+            : null),
+        !Array.isArray(items)
+          ? h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading'))
+          : list.length === 0
+            ? h('p', { className: 'gsp-stash-list-empty' }, fmt(t, 'stash.list.empty'))
+            : h('div', null, list.map(it => h('div', { className: 'gsp-stash-item', key: it.ref },
+              h('span', { className: 'gsp-stash-ref' }, it.ref),
+              h('span', { className: 'gsp-stash-subj' }, it.subject || fmt(t, 'stash.title')),
+              h('span', { className: 'gsp-stash-meta' },
+                fmt(t, 'stash.files', { n: it.files || 0 }) + ' +' + (it.adds || 0) + ' -' + (it.dels || 0) + ' · ' + shortDate(it.date)),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref) }, fmt(t, 'stash.preview')),
+              h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', { ref: it.ref }) }, fmt(t, 'stash.pop')),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', { ref: it.ref }) }, fmt(t, 'stash.apply')),
+              h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => onRun('stashDrop', { ref: it.ref }) }, fmt(t, 'stash.drop'))))))
+    }
+
+    function StashPanel({ t, gitMode, api2, snap, refreshKey, onStart }) {
       const [items, setItems] = useState(null)
       const [detail, setDetail] = useState(null)
       const [busy, setBusy] = useState('')
@@ -3868,7 +4074,7 @@ window.__ModuleLoader__.load({
         const out = await api2('stashList')
         setItems((out && out.stashes && out.stashes.items) || [])
       }, [api2])
-      useEffect(() => { load() }, [load])
+      useEffect(() => { load() }, [load, refreshKey])
 
       async function preview(ref) {
         setDetail({ ref, loading: true })
@@ -3895,31 +4101,17 @@ window.__ModuleLoader__.load({
               : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))))
       }
 
-      if (!items) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
-
+      const guide = h(StashGuide, { t, gitMode, snap, onStash: input => onStart('stash', input) })
       const run = async (actionKey, input) => {
         setBusy(actionKey)
         await onStart(actionKey, input)
         setBusy('')
-        load()
       }
 
       return h('div', { className: 'gsp-body' },
         h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'stash.title')),
-        items.length === 0
-          ? h('div', { className: 'gsp-empty' },
-            h('p', null, fmt(t, 'stash.empty')),
-            h('p', null, fmt(t, 'stash.hint')),
-            h('button', { className: 'gsp-btn gsp-go', onClick: () => onStart('stash', {}) }, fmt(t, 'stash.saveFirst')))
-          : items.map(it => h('div', { className: 'gsp-stash-item', key: it.ref },
-            h('span', { className: 'gsp-stash-ref' }, it.ref),
-            h('span', { className: 'gsp-stash-subj' }, it.subject || fmt(t, 'stash.title')),
-            h('span', { className: 'gsp-stash-meta' },
-              fmt(t, 'stash.files', { n: it.files || 0 }) + ' +' + (it.adds || 0) + ' -' + (it.dels || 0) + ' · ' + shortDate(it.date)),
-            h('button', { className: 'gsp-btn gsp-small', onClick: () => preview(it.ref) }, fmt(t, 'stash.preview')),
-            h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => run('stashPop', { ref: it.ref }) }, fmt(t, 'stash.pop')),
-            h('button', { className: 'gsp-btn gsp-small', onClick: () => run('stashApply', { ref: it.ref }) }, fmt(t, 'stash.apply')),
-            h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => run('stashDrop', { ref: it.ref }) }, fmt(t, 'stash.drop')))))
+        guide,
+        h(StashDrafts, { t, items, busy, onPreview: preview, onRun: run }))
     }
 
     /** 恢复点面板：列出安全回退点，可看内容、一键找回。*/
@@ -4479,7 +4671,7 @@ window.__ModuleLoader__.load({
       'home.rescue.diagnose': 'Ask AI to diagnose',
       'home.files.ready': '{n} file(s) selected for this save · {m} left untouched',
       'home.files.ready.git': '{n} staged for this commit · {m} excluded',
-      'home.files.stashRest': 'Stash the unselected files',
+      'home.files.stashRest': 'Move the rest to drafts',
       'home.files.stashRest.git': 'git stash push -- unselected files',
       'sync.plain.clean': 'Cloud and local are in sync.',
       'sync.plain.behind': '{b} new save(s) to download from the cloud.',
@@ -5022,7 +5214,7 @@ window.__ModuleLoader__.load({
                 className: 'gsp-btn gsp-small gsp-tone-ai', disabled: !summary.changed,
                 onClick: () => onAgentTask('reviewChanges', {}),
               }, tl(t, gitMode, 'home.ai.review')) : null,
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onStart('stash', {}) }, tl(t, gitMode, 'home.files.smallStash')),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onView('stash') }, tl(t, gitMode, 'home.files.smallStash')),
               onStashUnselected ? h('button', { className: 'gsp-btn gsp-small', disabled: !summary.changed, onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null,
               h('span', { className: 'gsp-note', style: { padding: 0, border: 0 } }, fmt(t, 'home.files.ctx')))),
         h('div', { className: 'gsp-body' }, rows),
@@ -5215,6 +5407,7 @@ window.__ModuleLoader__.load({
       const [lazy, setLazy] = useState(() => new Map())
       const [selected, setSelected] = useState(() => new Set())
       const [flow, setFlow] = useState(null)
+      const [stashRefresh, setStashRefresh] = useState(0)
       const [result, setResult] = useState(null)
       const [agentNote, setAgentNote] = useState(null)
       const [showDir, setShowDir] = useState(false)
@@ -5334,6 +5527,9 @@ window.__ModuleLoader__.load({
         setFlow(null)
         setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
         if (out && out.ok && out.result && out.result.ok) {
+          if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop') {
+            setStashRefresh(n => n + 1)
+          }
           if (out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
           onMutated()
           const cmds = ((out && out.logs) || []).map(l => l && l.cmd).filter(Boolean)
@@ -5666,7 +5862,7 @@ window.__ModuleLoader__.load({
         const picked = selectedRef.current || new Set()
         const paths = all.map(e => e.path).filter(p => !picked.has(p))
         if (!paths.length) return null
-        return startAction('stash', { paths, message: '收起草稿（未勾选的文件）' })
+        return startAction('stash', { paths, message: '收进草稿箱（未勾选的文件）' })
       }, [st, startAction])
 
       const restoreAgentRecovery = useCallback(async (recovery) => {
@@ -5873,9 +6069,8 @@ window.__ModuleLoader__.load({
         body = h('div', { className: 'gsp-subpage' },
           h(SubpageBar, {
             t, title: tl(t, gitMode, 'home.page.stash'), onBack: () => setView('home'),
-            right: h('button', { className: 'gsp-btn gsp-small gsp-tone-save', onClick: () => startAction('stash', {}) }, '+ ' + fmt(t, 'home.stash.add')),
           }),
-          h(StashPanel, { api2, t, gitMode, onStart: startAction, onMutated }))
+          h(StashPanel, { api2, t, gitMode, snap, refreshKey: stashRefresh, onStart: startAction }))
       } else if (view === 'recovery') {
         body = h('div', { className: 'gsp-subpage' },
           h(SubpageBar, {
@@ -6067,6 +6262,7 @@ window.__ModuleLoader__.load({
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
         undoErrorText,
         HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitSavePointPanel,
+        StashIntroAnim, StashGuide, StashComposer, StashDrafts, StashPanel, stashChangedEntries, stashPicked, stashInputFor,
         COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,

@@ -90,11 +90,11 @@
 | 保存当前进度（存档） | Commit | `git add -A` + `git commit` |
 | 撤销刚才的修改（回档） | Restore | `git restore --staged -- <路径>` + `git restore -- <路径>` |
 | 创建实验分支（开副本） | Checkout -b | `git checkout -b <分支名>` |
-| 切换分支（切换世界线） | Checkout | `git checkout <分支名>`（有未存档改动时可选先存草稿 / 先存档 / 带着改动切过去） |
+| 切换分支（切换世界线） | Checkout | `git checkout <分支名>`（有未存档改动时可选先收进草稿箱 / 先存档 / 带着改动切过去） |
 | 合并分支（把副本合入） | Merge | `git merge <分支名>` |
 | 删除废弃分支 | Branch -d / -D | `git branch -d <分支名>`（强删未合并分支需二次确认） |
 | 同步到远程（上传/拉取） | Pull + Push | `git pull --rebase` + `git push`（首次发布自动 `git push -u origin <分支>`；强推改用 `--force-with-lease` 并需二次确认） |
-| 暂存当前草稿 | Stash | `git stash push -u -m "…"`；草稿箱支持预览 Diff、取回、保留备份取回或删除 |
+| 收进草稿箱 | Stash | `git stash push -u -m "…"`；可先勾选要收起的文件（支持全选），草稿箱支持预览 Diff、放回、保留备份放回或删除 |
 | 回滚到某个存档 | Checkout `<hash>` -- . | 将工作区还原到指定存档内容（可选「回档并记为新存档」） |
 | 打标签（钉住一个存档） | Tag | `git tag <名称> <hash>` |
 
