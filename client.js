@@ -51,6 +51,8 @@ window.__ModuleLoader__.load({
         'mode.git': 'Git 命令',
         'mode.plainHint': '用存档/回档的语言操作，隐藏 Git 术语',
         'mode.gitHint': '显示真实 Git 命令与术语',
+        'mode.globalHint': '全局默认模式（对所有页面生效）',
+        'mode.pageHint': '仅在当前页面生效，切换页面后恢复全局设置',
         'tree.viewAll': '完整工作树',
         'tree.viewAll.git': '工作树 · 全部文件',
         'tree.viewChanged': '只看变更',
@@ -247,6 +249,8 @@ window.__ModuleLoader__.load({
         'mode.git': 'Git commands',
         'mode.plainHint': 'Save/restore wording, Git jargon hidden',
         'mode.gitHint': 'Real Git terms and commands',
+        'mode.globalHint': 'Global default mode (applies to every page)',
+        'mode.pageHint': 'Only this page; switching pages restores the global default',
         'tree.viewAll': 'Full working tree',
         'tree.viewAll.git': 'worktree · all files',
         'tree.viewChanged': 'Changes only',
@@ -2399,14 +2403,60 @@ window.__ModuleLoader__.load({
       }, label)
     }
 
-    function ModeSwitch({ mode, onMode, t }) {
-      return h('div', { className: 'gsp-mode', title: fmt(t, mode === 'plain' ? 'mode.plainHint' : 'mode.gitHint') },
+    const MODE_STORAGE_KEY = 'dsh-git-save-point:mode'
+
+    function normalizeMode(mode) {
+      return mode === 'git' ? 'git' : 'plain'
+    }
+
+    // 全局默认模式只由「保护设置」页写入；其它页面只改内存里的 pageModeOverride，
+    // 这样切换 Tab/子页时不会把临时选择带进下一次打开的面板。
+    function readModePreference(storage) {
+      try {
+        const box = storage || (typeof window !== 'undefined' ? window.localStorage : null)
+        return box && box.getItem(MODE_STORAGE_KEY) === 'git' ? 'git' : 'plain'
+      } catch {
+        return 'plain'
+      }
+    }
+
+    function saveModePreference(mode, storage) {
+      try {
+        const box = storage || (typeof window !== 'undefined' ? window.localStorage : null)
+        if (box) box.setItem(MODE_STORAGE_KEY, normalizeMode(mode))
+      } catch {
+        // 隐私模式 / 沙箱里 localStorage 不可用时保留当前会话的内存态即可
+      }
+    }
+
+    function resolveMode(state) {
+      const cur = state || {}
+      return normalizeMode(cur.pageModeOverride || cur.globalMode)
+    }
+
+    function pickMode(state, mode, isGlobal) {
+      const next = normalizeMode(mode)
+      if (isGlobal) return { globalMode: next, pageModeOverride: null }
+      return { globalMode: normalizeMode((state || {}).globalMode), pageModeOverride: next }
+    }
+
+    function resetPageMode(state) {
+      if (!state || state.pageModeOverride == null) return state
+      return { globalMode: state.globalMode, pageModeOverride: null }
+    }
+
+    function ModeSwitch({ mode, onMode, t, hint }) {
+      const plainHint = fmt(t, 'mode.plainHint')
+      const gitHint = fmt(t, 'mode.gitHint')
+      return h('div', { className: 'gsp-mode', title: hint || (mode === 'plain' ? plainHint : gitHint) },
         h('button', {
           className: 'gsp-mode-btn' + (mode === 'plain' ? ' gsp-on' : ''),
+          title: hint || plainHint,
           onClick: () => onMode('plain'),
         }, fmt(t, 'mode.plain')),
         h('button', {
           className: 'gsp-mode-btn' + (mode === 'git' ? ' gsp-on' : ''),
+          title: hint || gitHint,
           onClick: () => onMode('git'),
         }, fmt(t, 'mode.git')))
     }
@@ -5406,9 +5456,18 @@ window.__ModuleLoader__.load({
       const sessionId = props && props.gspSessionId
       const st = useSavePointStore(sessionId)
       const api2 = useMemo(() => makeApi(sessionId), [sessionId])
-      const [gitMode, setGitMode] = useState(false)
+      const [modeState, setModeState] = useState(() => ({
+        globalMode: readModePreference(),
+        pageModeOverride: null,
+      }))
       const [showChangedOnly, setShowChangedOnly] = useState(true)
-      const [view, setView] = useState('home')
+      const [view, setViewState] = useState('home')
+      const gitMode = resolveMode(modeState) === 'git'
+      // 所有页面跳转都走这里：进入任何新页面都丢掉上一页的临时模式。
+      const setView = useCallback((next) => {
+        setModeState(state => resetPageMode(state))
+        setViewState(next)
+      }, [])
       const [reviewId, setReviewId] = useState(null)
       const [diffPath, setDiffPath] = useState(null)
       const [diffMode, setDiffMode] = useState('worktree')
@@ -5428,6 +5487,19 @@ window.__ModuleLoader__.load({
       const rootKey = (snap && snap.root) || ''
       const refresh = useCallback(() => trackRequest(st, 'refresh', {}, 'busy.read',
         () => refreshSnapshot(sessionId, 'manual')), [st, sessionId])
+      const switchMode = (mode) => {
+        const isGlobal = view === 'settings'
+        if (isGlobal) saveModePreference(mode)
+        setModeState(state => pickMode(state, mode, isGlobal))
+      }
+      const modeBar = (extra) => h('div', { className: 'gsp-head gsp-modebar' },
+        h(ModeSwitch, {
+          mode: gitMode ? 'git' : 'plain',
+          onMode: switchMode,
+          t,
+          hint: fmt(t, view === 'settings' ? 'mode.globalHint' : 'mode.pageHint'),
+        }),
+        extra || null)
       useEffect(() => {
         if (st.openHome) {
           setView('home')
@@ -5958,10 +6030,12 @@ window.__ModuleLoader__.load({
 
       if (!snap) {
         return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
-          h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
+          h('div', { className: 'gsp-loading', style: { flex: 1 } }, fmt(t, 'common.loading')), modeBar())
       }
       if (!snap.repo) {
-        return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress, h(NotRepoGuide, { t, api2, refresh, apply: out => applySnapshot(sessionId, out && out.snapshot, out && out.version, out && out.config) }))
+        return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress,
+          h('div', { className: 'gsp-body' }, h(NotRepoGuide, { t, api2, refresh, apply: out => applySnapshot(sessionId, out && out.snapshot, out && out.version, out && out.config) })),
+          modeBar())
       }
 
       const dirPanel = showDir
@@ -6096,9 +6170,7 @@ window.__ModuleLoader__.load({
           commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
           onOpenRepo: () => { setShowDir(true); setView('home') },
           onStart: startAction, onView: setView,
-        }), h('div', { className: 'gsp-head' },
-          h(ModeSwitch, { mode: gitMode ? 'git' : 'plain', onMode: m => setGitMode(m === 'git'), t }),
-          h('button', { className: 'gsp-btn', disabled: pending.some(op => op.action === 'refresh'), onClick: refresh }, fmt(t, 'common.refresh'))))
+        }))
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
           diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
@@ -6135,7 +6207,10 @@ window.__ModuleLoader__.load({
           onCancel: () => { setSafety(null); setSafetyError('') },
         }),
         progress, agentNoteBar, view === 'proposals' ? null : tray,
-        view === 'home' ? null : card, view === 'home' ? null : resultCard, echoBar, body)
+        view === 'home' ? null : card, view === 'home' ? null : resultCard, echoBar, body,
+        modeBar(view === 'settings'
+          ? h('button', { className: 'gsp-btn', disabled: pending.some(op => op.action === 'refresh'), onClick: refresh }, fmt(t, 'common.refresh'))
+          : null))
     }
 
     function GitSavePointTitle(props) {
@@ -6267,6 +6342,7 @@ window.__ModuleLoader__.load({
       // 仅供自动化测试（不影响宿主装载）：纯函数 + 字典 + 冲突行组件。
       __test: {
         DICTS, fmt, tl, buildSubTree, pruneChanged, normalizeNewFileDiff,
+        MODE_STORAGE_KEY, normalizeMode, readModePreference, saveModePreference, resolveMode, pickMode, resetPageMode,
         laneColor, lanePath, heatScale, unwrapGraphPayload, reachableCommits, collapseRuns, visibleLayout,
         CONFLICT_LINE_RE, isConflictLine, DiffLines,
         GSP_CSS, GSP_GRAPH_CSS, GSP_P3_CSS, GSP_MAP_CSS, GSP_HUB_CSS, GSPStyles,
