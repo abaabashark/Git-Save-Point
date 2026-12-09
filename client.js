@@ -1580,9 +1580,9 @@ window.__ModuleLoader__.load({
 .gsp-progress{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;font-size:13px;color:var(--gsp-text);background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);overflow-wrap:anywhere}
 .gsp-progress>span:not(.gsp-spinner){flex:1}
 .gsp-progress button{flex:none}
+/* 进度反馈按产品要求始终播放，不跟随系统“减少动态效果”。 */
 .gsp-spinner{width:12px;height:12px;flex:none;box-sizing:border-box;border:2px solid var(--gsp-border2);border-top-color:var(--gsp-accent);border-radius:50%;animation:gsp-spin .8s linear infinite}
 @keyframes gsp-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.gsp-spinner{animation:none}}
 .gsp-diff{font-family:var(--gsp-mono);font-size:12px}
 .gsp-diff-head{display:flex;align-items:center;gap:6px;padding:6px 2px 8px;flex-wrap:wrap}
 .gsp-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono)}
@@ -1664,12 +1664,7 @@ window.__ModuleLoader__.load({
 @keyframes gsp-sa-check{0%,23%{opacity:0;transform:scale(.6)}30%,56%{opacity:1;transform:scale(1)}64%,100%{opacity:0;transform:scale(1)}}
 @keyframes gsp-sa-clean{0%,24%{opacity:0}30%,52%{opacity:1}60%,100%{opacity:0}}
 @keyframes gsp-sa-back{0%,58%{opacity:0}64%,88%{opacity:1}94%,100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){
-  .gsp-stash-intro .gsp-sa-chip,.gsp-stash-intro .gsp-sa-check,.gsp-stash-intro .gsp-sa-clean,.gsp-stash-intro .gsp-sa-back{animation:none}
-  .gsp-stash-intro .gsp-sa-chip{transform:translate(var(--sa-tx),var(--sa-ty))}
-  .gsp-stash-intro .gsp-sa-check,.gsp-stash-intro .gsp-sa-clean{opacity:1}
-  .gsp-stash-intro .gsp-sa-back{opacity:0}
-}
+/* 草稿箱演示按产品要求始终播放，不跟随系统“减少动态效果”。 */
 .gsp-stash-guide{padding:2px 2px 4px;border-bottom:1px solid var(--gsp-border);margin-bottom:8px}
 .gsp-stash-lead{margin:0 auto 2px;max-width:300px;text-align:center;font-size:12px;line-height:1.55;color:var(--gsp-text2)}
 .gsp-stash-pick{border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);padding:8px;margin:0 2px;text-align:left}
@@ -1951,7 +1946,7 @@ window.__ModuleLoader__.load({
 .gsp-attn{position:relative}
 .gsp-attn::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;background:conic-gradient(from var(--gsp-attn-turn),var(--gsp-accent),var(--gsp-purple),var(--gsp-danger),var(--gsp-warn),var(--gsp-success),var(--gsp-teal),var(--gsp-accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:gsp-attn-ring 1.15s ease-in-out 2}
 @keyframes gsp-attn-ring{0%{opacity:0;--gsp-attn-turn:0deg}12%{opacity:1}72%{opacity:1}100%{opacity:0;--gsp-attn-turn:360deg}}
-@media (prefers-reduced-motion: reduce){.gsp-attn::before{animation:none;opacity:1}}
+/* 确认彩边按产品要求始终播放，不跟随系统“减少动态效果”。 */
 `
 
     function GSPStyles() {
@@ -2159,7 +2154,7 @@ window.__ModuleLoader__.load({
     Object.assign(DICTS.zh, GRAPH_DICTS.zh)
     Object.assign(DICTS.en, GRAPH_DICTS.en)
 
-    // ── 版本树样式（纯 CSS 动效，尊重 prefers-reduced-motion）──────────────────────
+    // ── 版本树样式（纯 CSS 动效，按产品要求始终播放）──────────────────────────
     const GSP_GRAPH_CSS = `
 .gsp-shield{width:16px;height:16px;flex:none;display:block}
 .gsp-echo{display:flex;align-items:center;gap:6px;margin:6px 8px 0;padding:3px 8px;border-radius:8px;background:var(--gsp-bg2);color:var(--gsp-text2);font-size:11.5px;flex:none}
@@ -2214,10 +2209,7 @@ window.__ModuleLoader__.load({
 @keyframes gsp-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 .gsp-wip-ring{animation:gsp-breathe 2.6s ease-in-out infinite}
 .gsp-shield{animation:none}
-@media (prefers-reduced-motion: reduce){
-  .gsp-save.gsp-anim,.gsp-save.gsp-focus,.gsp-wip-ring{animation:none}
-  .gsp-save{transition:none}
-}
+/* 存档与 WIP 动效按产品要求始终播放，不跟随系统“减少动态效果”。 */
 `
 
     // 存档分类前缀（轻量、可取消：再点一次就去掉前缀）
