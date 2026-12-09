@@ -1,4 +1,4 @@
-# Git Guard 自动生成的忽略清单（可自由修改）
+# Git Save Point 自动生成的忽略清单（可自由修改）
 node_modules/
 dist/
 build/
@@ -12,3 +12,5 @@ Thumbs.db
 .tmp/
 # 本地调试残留（asar 解包、一次性补丁脚本、预览页），不属于插件发布内容
 _work/
+dist
+_work

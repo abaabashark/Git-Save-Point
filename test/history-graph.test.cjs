@@ -9,13 +9,13 @@ const {
 } = require('./helpers.cjs')
 const { createGitExecutor } = require('../lib/git-exec.cjs')
 const { createRepository } = require('../lib/repository.cjs')
-const { createGitGuardService } = require('../lib/service.cjs')
+const { createGitSavePointService } = require('../lib/service.cjs')
 const { parseLogGraph, parseShortstat } = require('../lib/git-model.cjs')
 
 function makeService(cwd) {
   const executor = createGitExecutor({ spawn: nodeSpawn, cwd })
   const repository = createRepository({ executor })
-  return { executor, repository, service: createGitGuardService({ executor, repository }) }
+  return { executor, repository, service: createGitSavePointService({ executor, repository }) }
 }
 
 function commit(root, file, content, message) {
@@ -182,14 +182,14 @@ test('log / graph / searchLog：插件自己的恢复点引用不会混进时间
     commit(root, 'a.txt', 'one\n', '真实存档一')
     commit(root, 'a.txt', 'one\ntwo\n', '真实存档二')
 
-    // 造一枚"孤儿"恢复点：内容与真实历史无关，但被 refs/git-guard/recoveries/* 引用。
+    // 造一枚"孤儿"恢复点：内容与真实历史无关，但被 refs/git-save-point/recoveries/* 引用。
     writeFile(root, 'ghost.txt', 'ghost-only-marker\n')
     gitSync(root, ['add', 'ghost.txt'])
     const tree = gitSync(root, ['write-tree']).trim()
     gitSync(root, ['reset', '-q'])
     fs.rmSync(path.join(root, 'ghost.txt'))
-    const ghost = gitSync(root, ['commit-tree', tree, '-m', 'Git Guard 安全回退点：AI 改码前自动保护点']).trim()
-    gitSync(root, ['update-ref', 'refs/git-guard/recoveries/test-ghost', ghost])
+    const ghost = gitSync(root, ['commit-tree', tree, '-m', 'Git Save Point 安全回退点：AI 改码前自动保护点']).trim()
+    gitSync(root, ['update-ref', 'refs/git-save-point/recoveries/test-ghost', ghost])
     // 草稿箱有独立页面，stash 提交也不该出现在版本树里。
     writeFile(root, 'stash-draft.txt', 'stash-only-marker\n')
     gitSync(root, ['stash', 'push', '-u', '-q', '-m', '现场收藏'])

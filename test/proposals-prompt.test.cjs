@@ -149,7 +149,7 @@ test('replaceForProposal：没有微调来源时冲突卡只替换同路径', ()
 })
 
 test('replaceForProposal：直连工具的未标记提议仍按仓库覆写旧卡', () => {
-  // 有些调用不经过 agentTask（比如测试直接调 git_guard 工具），没有 taskKind。
+  // 有些调用不经过 agentTask（比如测试直接调 git_save_point 工具），没有 taskKind。
   // 旧行为是「同任务类型」即两者都为空，仍然覆盖，避免队列里堆两张互斥的存档卡。
   const replace = P.replaceForProposal('commits', { taskKind: undefined })
   assert.equal(replace({ id: 'u1', kind: 'commits' }), true)

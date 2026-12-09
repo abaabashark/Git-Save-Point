@@ -58,7 +58,7 @@ function textOf(node) {
 test('未初始化仓库的引导区里嵌了目录选择器（不再只有"一键开启"）', () => {
   const api2 = async () => ({ ok: true, dir: '/tmp', root: '/tmp', rel: [], dirs: [], repos: [] })
   const tree = T.NotRepoGuide({ t, api2, refresh: () => {} })
-  const picks = byClass(tree, 'gg-dirpick')
+  const picks = byClass(tree, 'gsp-dirpick')
   assert.equal(picks.length, 1, '引导区应包含目录选择器')
   const pick = T.RepoPicker({ t, api2 })
   assert.match(textOf(pick), /选择要管理的仓库目录/)
@@ -86,7 +86,7 @@ test('选择器会调用 browse / selectRepo，并支持回到上一级', () => 
   assert.match(clientSrc, /load\(d\.path\)/)
   assert.match(clientSrc, /'dir\.enter'/)
   const tree = T.RepoPicker({ t, api2: async () => ({ ok: true, dirs: [], rel: [] }), compact: true })
-  assert.equal(byClass(tree, 'gg-dirpick-compact').length, 1, '面板内切换目录用 compact 版')
+  assert.equal(byClass(tree, 'gsp-dirpick-compact').length, 1, '面板内切换目录用 compact 版')
 })
 
 test('目录选择相关文案中英成对，且没有裸露 key', () => {
@@ -102,7 +102,7 @@ test('目录选择相关文案中英成对，且没有裸露 key', () => {
 })
 
 test('面板顶部有切换目录的入口，且只在已有仓库时出现', () => {
-  assert.match(clientSrc, /className: 'gg-cwd'/)
+  assert.match(clientSrc, /className: 'gsp-cwd'/)
   assert.match(clientSrc, /fmt\(t, 'dir\.changeRepo'\)/, '顶部是「更换代码仓」这类动作文案，而不是裸目录名')
-  assert.match(clientSrc, /h\(GGStyles\), head, dirPanel,/)
+  assert.match(clientSrc, /h\(GSPStyles\), head, dirPanel,/)
 })

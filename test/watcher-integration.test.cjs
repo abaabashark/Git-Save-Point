@@ -10,7 +10,7 @@ const H = require('./helpers.cjs')
 const ENTRY = path.join(__dirname, '..', 'index.js')
 
 // 必须在这个文件里开着监听（全局默认是开的，agent-tool 测试自己关掉了）。
-delete process.env.GIT_GUARD_NO_WATCH
+delete process.env.GIT_SAVE_POINT_NO_WATCH
 
 const wait = ms => new Promise(r => setTimeout(r, ms))
 

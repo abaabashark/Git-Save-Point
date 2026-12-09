@@ -1,5 +1,5 @@
-# Mounts the Git Guard host plugin. The browser half is discovered
+# Mounts the Git Save Point host plugin. The browser half is discovered
 # through the package's `dsh.client` manifest and `./client` export.
 - insert:
-    - id: git-guard
-      name: dsh-git-guard
+    - id: git-save-point
+      name: dsh-git-save-point

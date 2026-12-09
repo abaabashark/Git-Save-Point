@@ -8,12 +8,12 @@ const {
 } = require('./helpers.cjs')
 const { createGitExecutor } = require('../lib/git-exec.cjs')
 const { createRepository } = require('../lib/repository.cjs')
-const { createGitGuardService } = require('../lib/service.cjs')
+const { createGitSavePointService } = require('../lib/service.cjs')
 
 function makeService(cwd) {
   const executor = createGitExecutor({ spawn: nodeSpawn, cwd })
   const repository = createRepository({ executor })
-  const service = createGitGuardService({ executor, repository })
+  const service = createGitSavePointService({ executor, repository })
   return { executor, repository, service }
 }
 

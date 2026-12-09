@@ -62,9 +62,9 @@ test('提示条文案：完整版与窄版都有中英，占位符保持一致',
 })
 
 test('提示条样式：定高单行 + 文字省略，不允许换行堆成竖排', () => {
-  const css = T.GG_CSS + clientSrc
-  const rule = clientSrc.match(/\.gg-banner\{([^}]*)\}/)
-  assert.ok(rule, '找不到 .gg-banner 样式')
+  const css = T.GSP_CSS + clientSrc
+  const rule = clientSrc.match(/\.gsp-banner\{([^}]*)\}/)
+  assert.ok(rule, '找不到 .gsp-banner 样式')
   const body = rule[1]
   assert.match(body, /flex-wrap:nowrap/, '必须禁止换行')
   assert.match(body, /height:30px/, '必须定高，否则会把对话框往上顶')
@@ -72,27 +72,27 @@ test('提示条样式：定高单行 + 文字省略，不允许换行堆成竖�
   assert.match(body, /overflow:hidden/)
   assert.match(body, /min-height:30px/)
 
-  const title = clientSrc.match(/\.gg-banner-title\{([^}]*)\}/)
-  assert.ok(title, '找不到 .gg-banner-title 样式')
+  const title = clientSrc.match(/\.gsp-banner-title\{([^}]*)\}/)
+  assert.ok(title, '找不到 .gsp-banner-title 样式')
   assert.match(title[1], /white-space:nowrap/, '标题必须单行')
   assert.match(title[1], /text-overflow:ellipsis/, '放不下时用省略号')
   assert.match(title[1], /min-width:0/, 'flex 子项必须允许收缩')
 
-  const acts = clientSrc.match(/\.gg-banner-acts\{([^}]*)\}/)
+  const acts = clientSrc.match(/\.gsp-banner-acts\{([^}]*)\}/)
   assert.ok(acts, '按钮区要固定不被压缩')
   assert.match(acts[1], /flex:0 0 auto/)
 
-  const btn = clientSrc.match(/\.gg-banner-btn\{([^}]*)\}/)
+  const btn = clientSrc.match(/\.gsp-banner-btn\{([^}]*)\}/)
   assert.match(btn[1], /white-space:nowrap/, '按钮文字也不能折行')
   assert.match(btn[1], /flex:0 0 auto/)
 
-  assert.equal(/\.gg-banner-sub\{/.test(clientSrc), false, '旧的第二行说明样式必须删掉')
+  assert.equal(/\.gsp-banner-sub\{/.test(clientSrc), false, '旧的第二行说明样式必须删掉')
   void css
 })
 
 test('提示条结构：标题 + 按钮组分离，按宽度收起盾牌，窄档按钮只显示图标', () => {
-  assert.match(clientSrc, /className: 'gg-banner-title' /, '标题必须是独立的单行元素')
-  assert.match(clientSrc, /className: 'gg-banner-acts'/, '按钮要包在固定宽度的容器里')
+  assert.match(clientSrc, /className: 'gsp-banner-title' /, '标题必须是独立的单行元素')
+  assert.match(clientSrc, /className: 'gsp-banner-acts'/, '按钮要包在固定宽度的容器里')
   assert.match(clientSrc, /L\.shield \? h\(Shield/, '盾牌要能按宽度隐藏')
   assert.match(clientSrc, /L\.quickLabel \? fmt\(t, 'graph\.quickSave'\) : '💾'/, '窄档快速存档退化成图标')
   assert.match(clientSrc, /'data-tier': L\.tier/, '档位要能通过 data-tier 调试')

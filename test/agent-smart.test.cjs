@@ -35,7 +35,7 @@ function git(cwd, args, opts = {}) {
 }
 
 function makeRepo(files = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-smart-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-smart-'))
   git(root, ['init', '-q'])
   git(root, ['config', 'user.name', 'Tester'])
   git(root, ['config', 'user.email', 'tester@example.com'])
@@ -242,7 +242,7 @@ const { pathToFileURL } = require('node:url')
 
 const ENTRY = path.join(__dirname, '..', 'index.js')
 const loadMod = () => import(pathToFileURL(ENTRY).href)
-process.env.GIT_GUARD_NO_WATCH = '1'
+process.env.GIT_SAVE_POINT_NO_WATCH = '1'
 
 function mountHost(root, extra = {}) {
   const routes = []
@@ -687,7 +687,7 @@ test('agentTask 需要会话；工具注册失败会说明原因，讲解与纯�
 })
 
 test('智能存档校验真实 Agent 会话、仓库、任务类型与重试 ID；共享仓库的提议独立', async () => {
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-bound-ws-'))
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-bound-ws-'))
   const repoA = initRepoAt(workspace, 'a', { 'shared.txt': 'in A' })
   const repoB = initRepoAt(workspace, 'b', { 'shared.txt': 'in B' })
   const { call, tools } = await startHost(workspace, { agents: undefined })
@@ -774,7 +774,7 @@ test('宿主工具服务延迟启动或卸载时同步发布 AI 能力', async (
   assert.equal((await snapshotOf(call)).aiAvailable, false)
   activate({
     tools: { register(definition) {
-      assert.equal(definition.name, 'git_guard')
+      assert.equal(definition.name, 'git_save_point')
       return () => { disposed = true }
     } },
     effect(fn) { cleanup = fn() },
@@ -786,7 +786,7 @@ test('宿主工具服务延迟启动或卸载时同步发布 AI 能力', async (
 })
 
 test('agentCwd：会话选择优先，无会话时跟随最近一次选择的仓库', async () => {
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-smart-ws-'))
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-smart-ws-'))
   const repoA = initRepoAt(workspace, 'repo-a', { 'a.txt': 'a\n' })
   const repoB = initRepoAt(workspace, 'repo-b', { 'b.txt': 'b\n' })
   commitAll(repoA, 'chore: a')
@@ -832,7 +832,7 @@ test('latestAgentRecovery：只认 24h 内且晚于最新提交的 AI 保护点'
   fs.writeFileSync(path.join(root, 'dirty2.txt'), 'dirty2\n')
   const fresh = await def.execute({ action: 'checkpoint', label: 'AI 再来一次' }, {})
   assert.ok(fresh.checkpoint)
-  const file = path.join(root, '.git', 'git-guard-recoveries.json')
+  const file = path.join(root, '.git', 'git-save-point-recoveries.json')
   const list = JSON.parse(fs.readFileSync(file, 'utf8'))
   const target = list.find(item => item.id === fresh.checkpoint.id)
   target.createdAt = Date.now() - 25 * 60 * 60 * 1000
@@ -861,7 +861,7 @@ test('systemPrompt.section 可选注册；没有该服务时保持兼容', async
   })
   mod.apply(host.ctx)
   assert.equal(sections.length, 1)
-  assert.equal(sections[0].name, 'plugin:git-guard')
+  assert.equal(sections[0].name, 'plugin:git-save-point')
   assert.equal(sections[0].order, 500)
   assert.equal(sections[0].interpolate, false)
   assert.match(sections[0].text, /propose_commits/)

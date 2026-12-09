@@ -11,7 +11,7 @@ const ENTRY = path.join(__dirname, '..', 'index.js')
 const loadMod = () => import(pathToFileURL(ENTRY).href)
 
 // 这些用例只验证 HTTP 路由，不需要真实文件监听（否则轮询定时器会拖住测试进程）。
-process.env.GIT_GUARD_NO_WATCH = '1'
+process.env.GIT_SAVE_POINT_NO_WATCH = '1'
 
 function mount(root) {
   const routes = []

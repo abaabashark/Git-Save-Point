@@ -12,7 +12,7 @@ const loadMod = () => import(pathToFileURL(ENTRY).href)
 
 // 这些用例只验证事件/工具接线，不开真实 fs 监听（否则测试进程会被 watcher 挂住）。
 // 真实文件监听的联调在 test/watcher-integration.test.cjs 里单独验证。
-process.env.GIT_GUARD_NO_WATCH = '1'
+process.env.GIT_SAVE_POINT_NO_WATCH = '1'
 
 function mount(root, extra = {}) {
   const routes = []
@@ -55,12 +55,12 @@ async function mountRepo(root, config = {}) {
   return { mod, call, ...h }
 }
 
-test('注册了 git_guard Agent 工具，且描述里写明破坏性操作 user-only', async () => {
+test('注册了 git_save_point Agent 工具，且描述里写明破坏性操作 user-only', async () => {
   const root = H.makeRepo()
   const { tools } = await mountRepo(root)
   assert.equal(tools.length, 1)
   const def = tools[0].definition
-  assert.equal(def.name, 'git_guard')
+  assert.equal(def.name, 'git_save_point')
   assert.equal(typeof def.execute, 'function')
   assert.equal(def.parameters.type, 'object')
   assert.ok(def.parameters.properties.action.enum.includes('snapshot'))
@@ -185,7 +185,7 @@ test('tools/pre-execute 钩子：写文件类工具前自动拍保护点，且�
   const list2 = await second.call({ action: 'recoveries' })
   assert.equal(list2.list.length, 0)
   assert.equal(list2.config.autoCheckpointBeforeAgent, false)
-  assert.ok(fs.existsSync(path.join(root2, '.git', 'git-guard-config.json')))
+  assert.ok(fs.existsSync(path.join(root2, '.git', 'git-save-point-config.json')))
 
   H.cleanup(root)
   H.cleanup(root2)
@@ -198,7 +198,7 @@ test('config 路由：读写 autoCheckpointBeforeAgent 并持久化', async () =
   assert.equal(initial.config.autoCheckpointBeforeAgent, false)
   const on = await call({ action: 'config', autoCheckpointBeforeAgent: true })
   assert.equal(on.config.autoCheckpointBeforeAgent, true)
-  const saved = JSON.parse(fs.readFileSync(path.join(root, '.git', 'git-guard-config.json'), 'utf8'))
+  const saved = JSON.parse(fs.readFileSync(path.join(root, '.git', 'git-save-point-config.json'), 'utf8'))
   assert.equal(saved.autoCheckpointBeforeAgent, true)
   H.cleanup(root)
 })

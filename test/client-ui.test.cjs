@@ -131,15 +131,15 @@ test('冲突行高亮：兼容 unified / combined diff 的行首前缀', () => {
   for (const line of no) assert.equal(T.isConflictLine(line), false, JSON.stringify(line))
 })
 
-test('DiffLines 给冲突行加 gg-conflict，增删行各归其类', () => {
+test('DiffLines 给冲突行加 gsp-conflict，增删行各归其类', () => {
   const el = T.DiffLines({ hunks: [{ header: '@@ -1,2 +1,2 @@', oldStart: 1, newStart: 1, lines: [' keep', '+<<<<<<< HEAD', '+mine', '-theirs', '>>>>>>> other'] }] })
   const rows = el.children[0].slice(1) // [0] 是 hunk 头
   const cls = rows.map(r => r.props.className)
-  assert.equal(cls[0], 'gg-dl ')
-  assert.equal(cls[1], 'gg-dl gg-conflict')
-  assert.equal(cls[2], 'gg-dl gg-add')
-  assert.equal(cls[3], 'gg-dl gg-del')
-  assert.equal(cls[4], 'gg-dl gg-conflict')
+  assert.equal(cls[0], 'gsp-dl ')
+  assert.equal(cls[1], 'gsp-dl gsp-conflict')
+  assert.equal(cls[2], 'gsp-dl gsp-add')
+  assert.equal(cls[3], 'gsp-dl gsp-del')
+  assert.equal(cls[4], 'gsp-dl gsp-conflict')
 })
 
 test('buildSubTree：懒加载结果生成目录树，并把增删行一路累加', () => {

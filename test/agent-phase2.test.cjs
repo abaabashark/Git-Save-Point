@@ -11,14 +11,14 @@ const { pathToFileURL } = require('node:url')
 
 const ENTRY = path.join(__dirname, '..', 'index.js')
 const loadMod = () => import(pathToFileURL(ENTRY).href)
-process.env.GIT_GUARD_NO_WATCH = '1'
+process.env.GIT_SAVE_POINT_NO_WATCH = '1'
 
 function git(cwd, args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' })
 }
 
 function makeRepo(files = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-phase2-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-phase2-'))
   git(root, ['init', '-q'])
   git(root, ['config', 'user.name', 'Tester'])
   git(root, ['config', 'user.email', 'tester@example.com'])

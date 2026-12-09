@@ -32,12 +32,12 @@ async function mountRepo(root) {
 
 test('host 入口：导出 name/inject/apply，且注册了 POST 路由', async () => {
   const mod = await loadMod()
-  assert.equal(mod.name, 'git-guard')
+  assert.equal(mod.name, 'git-save-point')
   assert.ok(Array.isArray(mod.inject) && mod.inject.includes('connection'))
   const { ctx, routes } = mount(process.cwd())
   mod.apply(ctx, {})
   assert.equal(routes.length, 1)
-  assert.equal(routes[0].path, '/api/git-guard')
+  assert.equal(routes[0].path, '/api/git-save-point')
   assert.deepEqual(routes[0].methods, ['POST'])
   assert.equal(routes[0].requestBody, 'buffered')
 })
@@ -260,7 +260,7 @@ test('host 入口：commitStyle 与 commitStyleCustom 可配置持久化并联�
   const preview = await call({ action: 'agentTask', kind: 'nlOrchestrate', query: '整理存档', preview: true })
   assert.equal(preview.ok, true)
 
-  // 重新挂载插件实例后仍能从 .git/git-guard-config.json 读到持久化的规范配置
+  // 重新挂载插件实例后仍能从 .git/git-save-point-config.json 读到持久化的规范配置
   const { ctx: ctx2, routes: routes2 } = mount(root)
   mod.apply(ctx2, {})
   const snap2 = await routes2[0].fetch({ json: async () => ({ action: 'snapshot' }) }).then(r => r.json())

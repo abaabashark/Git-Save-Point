@@ -29,7 +29,7 @@ function nodeSpawn(argv, opts = {}) {
     child.stderr.on('data', d => { stderr += d; if (stderr.length > cap) { killed = true; child.kill() } })
     child.on('error', reject)
     child.on('close', code => {
-      if (killed) { reject(new Error('git-guard: output exceeded ' + cap + ' chars')); return }
+      if (killed) { reject(new Error('git-save-point: output exceeded ' + cap + ' chars')); return }
       resolve({ code: code === null ? 1 : code, stdout, stderr })
     })
   })
@@ -44,10 +44,10 @@ function gitSync(cwd, args) {
 
 /** Fresh temp git repo with local identity configured. */
 function makeRepo() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-test-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-test-'))
   gitSync(root, ['init', '-q'])
-  gitSync(root, ['config', 'user.email', 'test@git-guard.dev'])
-  gitSync(root, ['config', 'user.name', 'GG Tester'])
+  gitSync(root, ['config', 'user.email', 'test@git-save-point.dev'])
+  gitSync(root, ['config', 'user.name', 'GSP Tester'])
   // 关闭换行符自动转换：断言按字节比较，不受宿主平台 autocrlf 影响。
   gitSync(root, ['config', 'core.autocrlf', 'false'])
   return root
@@ -55,7 +55,7 @@ function makeRepo() {
 
 /** Fresh temp directory with NO git repo inside. */
 function makePlainDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'gg-plain-'))
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-plain-'))
 }
 
 function writeFile(root, rel, content) {

@@ -1,12 +1,12 @@
 'use strict'
-// dsh-git-guard · web client (DeepSeek Harness).
-// Registers a right-sidebar page (kind "git-guard"), its title, and a
+// dsh-git-save-point · web client (DeepSeek Harness).
+// Registers a right-sidebar page (kind "git-save-point"), its title, and a
 // composer dock strip that surfaces pending changes. All data comes from
-// the host plugin's /api/git-guard JSON API.
+// the host plugin's /api/git-save-point JSON API.
 //
 // Conventions (per DSH plugin practices):
 // - No external deps: React comes from the module table, styles are inline
-//   <style> elements scoped with .gg-* classes, all visible strings go
+//   <style> elements scoped with .gsp-* classes, all visible strings go
 //   through the locale service.
 // - Colours come from the DSH theme tokens (--dsw-alias-*), so the panel is
 //   readable in both light and dark themes; only semantic status dots keep
@@ -14,25 +14,25 @@
 
 /* eslint-disable no-undef */
 window.__ModuleLoader__.load({
-  id: 'dsh-git-guard',
+  id: 'dsh-git-save-point',
   factory(require) {
     const React = require('react')
     const { createElement: h, useState, useEffect, useMemo, useCallback, useRef } = React
 
-    const NS = 'dsh-git-guard'
-    const TAB_KIND = 'git-guard'
-    const TAB_ID = 'dsh-git-guard'
-    const API_PATH = '/api/git-guard'
+    const NS = 'dsh-git-save-point'
+    const TAB_KIND = 'git-save-point'
+    const TAB_ID = 'dsh-git-save-point'
+    const API_PATH = '/api/git-save-point'
 
     // ── locale dictionaries (mirrors locale/*.json panel keys) ────────────────
     // Keys ending in ".git" hold the command-mode wording of the same term;
     // helper tl() falls back to the plain wording when a twin is missing.
     const DICTS = {
       zh: {
-        'tab.title': 'Git Guard',
-        'guide.title': 'Git Guard',
+        'tab.title': 'Git Save Point',
+        'guide.title': 'Git Save Point',
         'guide.description': '可视化查看工作区变更：完整文件树、Diff、提交历史。新手模式用"存档/回档"的说法操作 Git；命令模式直接看真实 Git 命令与术语。',
-        'banner.pending': 'Git Guard 检测到 {n} 个文件有变更',
+        'banner.pending': 'Git Save Point 检测到 {n} 个文件有变更',
         'banner.view': '查看变更',
         'banner.pendingShort': '{n} 个文件待存',
         'common.loading': '加载中…',
@@ -198,7 +198,7 @@ window.__ModuleLoader__.load({
         'stash.loading': '读取草稿内容…',
         'stash.back': '返回草稿列表',
         'recovery.title': '安全回退点',
-        'recovery.title.git': '恢复点 refs/git-guard',
+        'recovery.title.git': '恢复点 refs/git-save-point',
         'recovery.empty': '暂无恢复点记录',
         'recovery.restore': '恢复到这个点',
         'recovery.restoring': '恢复中…',
@@ -212,10 +212,10 @@ window.__ModuleLoader__.load({
         'done.selectedCleared': '',
       },
       en: {
-        'tab.title': 'Git Guard',
-        'guide.title': 'Git Guard',
+        'tab.title': 'Git Save Point',
+        'guide.title': 'Git Save Point',
         'guide.description': 'Visually inspect workspace changes: full file tree, diffs, commit history. Beginner mode drives Git with save/restore wording; command mode shows real Git commands and terms.',
-        'banner.pending': 'Git Guard detected changes in {n} files',
+        'banner.pending': 'Git Save Point detected changes in {n} files',
         'banner.view': 'View changes',
         'banner.pendingShort': '{n} files to save',
         'common.loading': 'Loading…',
@@ -557,7 +557,7 @@ window.__ModuleLoader__.load({
       'home.stash.git': 'git stash',
       'home.stash.sub': '临时收起，稍后再取',
       'home.recovery': '安全恢复点',
-      'home.recovery.git': 'git-guard checkpoint',
+      'home.recovery.git': 'Git Save Point checkpoint',
       'home.recovery.sub': '误操作后的后悔药',
       'home.revert': '撤回改动',
       'home.revert.git': 'git restore .',
@@ -776,14 +776,14 @@ window.__ModuleLoader__.load({
       'home.ai.title': 'AI assistant',
       'home.ai': 'One sentence to Git',
       'home.ai.git': 'natural language → git',
-      'home.ai.sub': 'Say it in plain words; Git Guard plans and runs it',
+      'home.ai.sub': 'Say it in plain words; Git Save Point plans and runs it',
       'home.ai.sub.git': 'Translate a sentence into commands',
       'home.aux.title': 'Helpers & safety net',
       'home.stash': 'Drafts',
       'home.stash.git': 'git stash',
       'home.stash.sub': 'Tuck changes away, take them back later',
       'home.recovery': 'Recovery points',
-      'home.recovery.git': 'git-guard checkpoint',
+      'home.recovery.git': 'Git Save Point checkpoint',
       'home.recovery.sub': 'Your undo button for mistakes',
       'home.revert': 'Revert changes',
       'home.revert.git': 'git restore .',
@@ -961,7 +961,7 @@ window.__ModuleLoader__.load({
       'busy.saveFailed': '存档失败',
       'busy.close': '关闭提示',
       'busy.network': '没有收到操作结果，请刷新查看当前状态。',
-      'agent.noTool': '当前宿主未启用 git_guard 工具，仍可手动存档。',
+      'agent.noTool': '当前宿主未启用 git_save_point 工具，仍可手动存档。',
       'agent.noReceipt': 'dsh 没有确认接收这次请求。',
       'agent.scopeChanged': '已切换仓库，请在当前仓库重新发起。',
       'agent.chatSent': '请求已送达，分析结果会显示在当前对话。',
@@ -994,7 +994,7 @@ window.__ModuleLoader__.load({
       'busy.saveFailed': 'Save failed',
       'busy.close': 'Dismiss notification',
       'busy.network': 'No result received. Refresh to check the current state.',
-      'agent.noTool': 'The git_guard tool is unavailable. You can still save manually.',
+      'agent.noTool': 'The git_save_point tool is unavailable. You can still save manually.',
       'agent.noReceipt': 'dsh did not acknowledge this request.',
       'agent.scopeChanged': 'The repository changed. Start again in the current repository.',
       'agent.chatSent': 'Request accepted. The analysis will appear in this conversation.',
@@ -1131,7 +1131,7 @@ window.__ModuleLoader__.load({
         return trackRequest(st, action, payload, label, () => api(sessionId, action, payload))
       }
       // 诊断 / AI 教程按钮需要沿同一个 api 句柄找回当前会话，避免再传一串 props。
-      call.ggSessionId = sessionId || ''
+      call.gspSessionId = sessionId || ''
       return call
     }
 
@@ -1311,7 +1311,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function useGGStore(sessionId) {
+    function useSavePointStore(sessionId) {
       const [, force] = useState(0)
       const st = storeFor(sessionId)
       useEffect(() => {
@@ -1503,381 +1503,381 @@ window.__ModuleLoader__.load({
       return CONFLICT_LINE_RE.test(String(line || ''))
     }
 
-    // ── styles (single <style> element, .gg-* scoped) ───────────────────────
-    const GG_CSS = `
-.gg-root{--gg-bg:var(--dsw-alias-bg-base,#fff);--gg-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gg-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gg-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gg-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gg-text:var(--dsw-alias-label-primary,#1f2328);--gg-text2:var(--dsw-alias-label-secondary,#59636e);--gg-text3:var(--dsw-alias-label-tertiary,#818b98);--gg-accent:var(--dsw-alias-brand-primary,#0969da);--gg-success:var(--dsw-alias-state-success-primary,#1a7f37);--gg-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gg-danger:var(--dsw-alias-state-error-primary,#cf222e);--gg-purple:var(--dsw-alias-color-purple-primary,#8250df);--gg-teal:var(--dsw-alias-color-cyan-primary,#0e7c86);--gg-add:var(--dsw-alias-code-diff-added,#1a7f37);--gg-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gg-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gg-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gg-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;width:100%;box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-height:0;font:13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gg-text);background:var(--gg-bg)}
-.gg-head{padding:10px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gg-border);flex:none}
-.gg-head-title{font-weight:600;font-size:13px}
-.gg-head-sub{font-size:12px;color:var(--gg-text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-mode{display:inline-flex;border:1px solid var(--gg-border);border-radius:6px;overflow:hidden;flex:none}
-.gg-mode-btn{padding:5px 9px;font-size:12px;border:0;background:transparent;color:var(--gg-text2);cursor:pointer}
-.gg-mode-btn.gg-on{background:var(--gg-bg2);color:var(--gg-text);font-weight:600}
-.gg-chip{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--gg-border);color:var(--gg-text2);white-space:nowrap;flex:none}
-.gg-chip.gg-warn{color:var(--gg-warn);border-color:var(--gg-warn)}
-.gg-chip.gg-good{color:var(--gg-success);border-color:var(--gg-success)}
-.gg-chip.gg-bad{color:var(--gg-danger);border-color:var(--gg-danger)}
-.gg-btn{padding:6px 11px;font-size:12px;border:1px solid var(--gg-border);border-radius:7px;min-height:32px;background:var(--gg-bg1);color:var(--gg-text);cursor:pointer;flex:none;font-family:inherit}
-.gg-btn:hover{background:var(--gg-bg2)}
-.gg-btn:disabled{opacity:.5;cursor:default}
-.gg-nav{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--gg-border);flex:none}
-.gg-nav-sp{flex:1}
-.gg-viewbtn{padding:5px 9px;font-size:12px;border:0;border-radius:6px;background:transparent;color:var(--gg-text2);cursor:pointer;font-family:inherit}
-.gg-viewbtn.gg-on{background:var(--gg-bg2);color:var(--gg-text);font-weight:600}
-.gg-toggleset{display:inline-flex;border:1px solid var(--gg-border);border-radius:6px;overflow:hidden;flex:none}
-.gg-body{flex:1;min-height:0;overflow:auto;padding:6px 6px 16px}
-.gg-summary{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--gg-bg1);border-bottom:1px solid var(--gg-border);flex:none;flex-wrap:wrap}
-.gg-summary-num{font-size:14px;font-weight:600}
-.gg-summary-sub{color:var(--gg-text2)}
-.gg-stat{font-size:12px}
-.gg-stat.gg-add{color:var(--gg-add)}.gg-stat.gg-del{color:var(--gg-del)}
-.gg-branchbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--gg-border);flex:none;flex-wrap:wrap}
-.gg-branchbar-label{font-size:12px;color:var(--gg-text2);flex:none}
-.gg-select{font:12px/1.4 inherit;color:var(--gg-text);background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:4px 8px;max-width:200px}
-.gg-tree-row{display:flex;align-items:center;gap:6px;min-height:30px;padding:5px 8px;border-radius:6px;cursor:default;min-width:0}
-.gg-tree-row.gg-click{cursor:pointer}
-.gg-tree-row.gg-click:hover{background:var(--gg-bg2)}
-.gg-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-tree-name.gg-dim{color:var(--gg-text3)}
-.gg-tree-caret{width:12px;flex:none;font-size:10.5px;color:var(--gg-text3);text-align:center}
-.gg-badge{font-size:11px;padding:0 5px;border-radius:8px;flex:none;white-space:nowrap}
-.gg-dots{font-size:11px;color:var(--gg-text2);flex:none;padding:2px 8px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
-.gg-dots:hover{color:var(--gg-text);text-decoration:underline}
-.gg-empty{padding:24px 12px;text-align:center;color:var(--gg-text2)}
-.gg-empty h4{margin:0 0 6px;color:var(--gg-text);font-size:14px}
-.gg-empty p{margin:0 0 12px;color:var(--gg-text2);font-size:12px}
-.gg-err{padding:8px 4px;color:var(--gg-danger);font-size:12px;white-space:pre-wrap}
-.gg-loading{padding:24px;text-align:center;color:var(--gg-text2)}
-.gg-progress{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;font-size:13px;color:var(--gg-text);background:var(--gg-bg1);border-bottom:1px solid var(--gg-border);overflow-wrap:anywhere}
-.gg-progress>span:not(.gg-spinner){flex:1}
-.gg-progress button{flex:none}
-.gg-spinner{width:12px;height:12px;flex:none;box-sizing:border-box;border:2px solid var(--gg-border2);border-top-color:var(--gg-accent);border-radius:50%;animation:gg-spin .8s linear infinite}
-@keyframes gg-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.gg-spinner{animation:none}}
-.gg-diff{font-family:var(--gg-mono);font-size:12px}
-.gg-diff-head{display:flex;align-items:center;gap:6px;padding:6px 2px 8px;flex-wrap:wrap}
-.gg-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gg-mono)}
-.gg-hunk-h{color:var(--gg-accent);background:var(--gg-bg1);padding:1px 6px;border-radius:4px 4px 0 0}
-.gg-dl{display:flex;min-height:18px}
-.gg-dl-no{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--gg-text3);user-select:none}
-.gg-dl-c{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all;padding-right:8px;color:var(--gg-text)}
-.gg-dl.gg-add .gg-dl-c{background:var(--gg-add-bg)}
-.gg-dl.gg-add .gg-dl-no{color:var(--gg-add)}
-.gg-dl.gg-del .gg-dl-c{background:var(--gg-del-bg)}
-.gg-dl.gg-del .gg-dl-no{color:var(--gg-del)}
-.gg-dl.gg-conflict .gg-dl-c{background:rgba(210,153,34,.18);font-weight:600}
-.gg-dl.gg-conflict .gg-dl-no{color:var(--gg-warn)}
-.gg-conflict-guide{margin:8px 0;padding:8px 10px;border:1px solid var(--gg-warn);border-radius:8px;background:var(--gg-bg1)}
-.gg-note{font-size:12px;color:var(--gg-text2);padding:4px 2px}
-.gg-hist{padding:0 4px}
-.gg-hist-item{border:1px solid var(--gg-border);border-radius:8px;margin-bottom:8px;overflow:hidden}
-.gg-hist-row{display:flex;align-items:center;gap:8px;padding:10px 11px;cursor:pointer}
-.gg-hist-row:hover{background:var(--gg-bg2)}
-.gg-hist-hash{font-family:var(--gg-mono);font-size:11px;color:var(--gg-accent);background:var(--gg-bg1);border-radius:5px;padding:1px 5px;flex:none}
-.gg-hist-subj{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-hist-meta{font-size:11px;color:var(--gg-text2);flex:none}
-.gg-hist-detail{border-top:1px solid var(--gg-border);padding:6px 9px}
-.gg-hist-file{display:flex;gap:6px;font-size:12px;padding:1px 0;font-family:var(--gg-mono)}
-.gg-hist-file .gg-dots2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gg-text)}
-.gg-init{margin:10px 6px}
-.gg-banner{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;margin:4px 0 2px;padding:0 8px;border:1px solid var(--gg-success);border-radius:8px;background:var(--gg-bg1);cursor:pointer;color:var(--gg-text);overflow:hidden}
-.gg-banner:hover{background:var(--gg-bg2)}
-.gg-banner-title{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gg-banner-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
-.gg-banner-btn{flex:0 0 auto;white-space:nowrap;font-size:12px;line-height:1.5;color:var(--gg-success);border:1px solid var(--gg-success);border-radius:6px;padding:0 7px;background:transparent;cursor:pointer;font-family:inherit}
-.gg-banner-btn:hover{background:var(--gg-bg2)}
-.gg-banner-btn.gg-primary{color:var(--dsw-alias-bg-base,#fff);background:var(--gg-success);border-color:var(--gg-success)}
-.gg-check{flex:none;margin:0 2px 0 0;accent-color:var(--gg-accent)}
-.gg-actions{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--gg-border);flex:none}
-.gg-act{font-size:12px;padding:3px 8px}
-.gg-act.gg-risk{color:var(--gg-danger);border-color:var(--gg-danger)}
-.gg-act-sep{flex:none;width:1px;background:var(--gg-border);margin:2px 3px}
-.gg-actioncard{width:100%;border:1px solid var(--gg-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gg-bg)}
-.gg-actioncard.gg-danger{border-color:var(--gg-danger)}
-.gg-card-title{font-size:13px;font-weight:600;color:var(--gg-text);margin-bottom:5px}
-.gg-card-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
-.gg-param{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--gg-text2);margin:6px 0}
-.gg-msg-row{display:flex;gap:6px;align-items:center}
-.gg-msg-row .gg-input{flex:1;min-width:0}
-.gg-input{background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:7px;color:var(--gg-text);padding:7px 10px;font-size:12px;width:100%;font-family:inherit}
-.gg-input:focus{outline:none;border-color:var(--gg-accent)}
-.gg-opt{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--gg-text);margin:3px 0;cursor:pointer}
-.gg-opt input{margin-top:2px;accent-color:var(--gg-accent)}
-.gg-opt-hint{display:block;color:var(--gg-text2);font-size:11px}
-.gg-term{background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:6px 8px;margin:6px 0;font-family:var(--gg-mono);font-size:11px;max-height:200px;overflow:auto}
-.gg-term-cmd{color:var(--gg-accent);white-space:pre-wrap;margin:0}
-.gg-term-out{color:var(--gg-text2);white-space:pre-wrap;margin:2px 0}
-.gg-term-err{color:var(--gg-danger);white-space:pre-wrap;margin:2px 0}
-.gg-runresult{width:100%;border:1px solid var(--gg-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gg-bg1)}
-.gg-runresult-head{display:flex;align-items:center;gap:6px}
-.gg-ok{color:var(--gg-success)}
-.gg-bad{color:var(--gg-danger)}
-.gg-btn.gg-go{color:var(--gg-success);border-color:var(--gg-success)}
-.gg-btn.gg-go:hover{background:var(--gg-bg2)}
-.gg-btn.gg-ghost{color:var(--gg-text2)}
-.gg-btn.gg-small{padding:4px 9px;font-size:12px;min-height:28px}
-.gg-sec-h{font-size:13px;color:var(--gg-text);margin:4px 2px 8px}
-.gg-config{border:1px solid var(--gg-warn);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--gg-bg1)}
-.gg-config-title{font-size:13px;font-weight:600;color:var(--gg-text);margin-bottom:4px}
-.gg-stash-item{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--gg-border);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}
-.gg-stash-ref{font-family:var(--gg-mono);font-size:11px;color:var(--gg-accent);background:var(--gg-bg1);border-radius:5px;padding:1px 5px;flex:none}
-.gg-stash-subj{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-stash-meta{font-size:11px;color:var(--gg-text2);flex:none}
+    // ── styles (single <style> element, .gsp-* scoped) ───────────────────────
+    const GSP_CSS = `
+.gsp-root{--gsp-bg:var(--dsw-alias-bg-base,#fff);--gsp-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gsp-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gsp-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gsp-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gsp-text:var(--dsw-alias-label-primary,#1f2328);--gsp-text2:var(--dsw-alias-label-secondary,#59636e);--gsp-text3:var(--dsw-alias-label-tertiary,#818b98);--gsp-accent:var(--dsw-alias-brand-primary,#0969da);--gsp-success:var(--dsw-alias-state-success-primary,#1a7f37);--gsp-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gsp-danger:var(--dsw-alias-state-error-primary,#cf222e);--gsp-purple:var(--dsw-alias-color-purple-primary,#8250df);--gsp-teal:var(--dsw-alias-color-cyan-primary,#0e7c86);--gsp-add:var(--dsw-alias-code-diff-added,#1a7f37);--gsp-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gsp-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gsp-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gsp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;width:100%;box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-height:0;font:13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gsp-text);background:var(--gsp-bg)}
+.gsp-head{padding:10px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-head-title{font-weight:600;font-size:13px}
+.gsp-head-sub{font-size:12px;color:var(--gsp-text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-mode{display:inline-flex;border:1px solid var(--gsp-border);border-radius:6px;overflow:hidden;flex:none}
+.gsp-mode-btn{padding:5px 9px;font-size:12px;border:0;background:transparent;color:var(--gsp-text2);cursor:pointer}
+.gsp-mode-btn.gsp-on{background:var(--gsp-bg2);color:var(--gsp-text);font-weight:600}
+.gsp-chip{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--gsp-border);color:var(--gsp-text2);white-space:nowrap;flex:none}
+.gsp-chip.gsp-warn{color:var(--gsp-warn);border-color:var(--gsp-warn)}
+.gsp-chip.gsp-good{color:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-chip.gsp-bad{color:var(--gsp-danger);border-color:var(--gsp-danger)}
+.gsp-btn{padding:6px 11px;font-size:12px;border:1px solid var(--gsp-border);border-radius:7px;min-height:32px;background:var(--gsp-bg1);color:var(--gsp-text);cursor:pointer;flex:none;font-family:inherit}
+.gsp-btn:hover{background:var(--gsp-bg2)}
+.gsp-btn:disabled{opacity:.5;cursor:default}
+.gsp-nav{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-nav-sp{flex:1}
+.gsp-viewbtn{padding:5px 9px;font-size:12px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text2);cursor:pointer;font-family:inherit}
+.gsp-viewbtn.gsp-on{background:var(--gsp-bg2);color:var(--gsp-text);font-weight:600}
+.gsp-toggleset{display:inline-flex;border:1px solid var(--gsp-border);border-radius:6px;overflow:hidden;flex:none}
+.gsp-body{flex:1;min-height:0;overflow:auto;padding:6px 6px 16px}
+.gsp-summary{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
+.gsp-summary-num{font-size:14px;font-weight:600}
+.gsp-summary-sub{color:var(--gsp-text2)}
+.gsp-stat{font-size:12px}
+.gsp-stat.gsp-add{color:var(--gsp-add)}.gsp-stat.gsp-del{color:var(--gsp-del)}
+.gsp-branchbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
+.gsp-branchbar-label{font-size:12px;color:var(--gsp-text2);flex:none}
+.gsp-select{font:12px/1.4 inherit;color:var(--gsp-text);background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:4px 8px;max-width:200px}
+.gsp-tree-row{display:flex;align-items:center;gap:6px;min-height:30px;padding:5px 8px;border-radius:6px;cursor:default;min-width:0}
+.gsp-tree-row.gsp-click{cursor:pointer}
+.gsp-tree-row.gsp-click:hover{background:var(--gsp-bg2)}
+.gsp-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-tree-name.gsp-dim{color:var(--gsp-text3)}
+.gsp-tree-caret{width:12px;flex:none;font-size:10.5px;color:var(--gsp-text3);text-align:center}
+.gsp-badge{font-size:11px;padding:0 5px;border-radius:8px;flex:none;white-space:nowrap}
+.gsp-dots{font-size:11px;color:var(--gsp-text2);flex:none;padding:2px 8px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
+.gsp-dots:hover{color:var(--gsp-text);text-decoration:underline}
+.gsp-empty{padding:24px 12px;text-align:center;color:var(--gsp-text2)}
+.gsp-empty h4{margin:0 0 6px;color:var(--gsp-text);font-size:14px}
+.gsp-empty p{margin:0 0 12px;color:var(--gsp-text2);font-size:12px}
+.gsp-err{padding:8px 4px;color:var(--gsp-danger);font-size:12px;white-space:pre-wrap}
+.gsp-loading{padding:24px;text-align:center;color:var(--gsp-text2)}
+.gsp-progress{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;font-size:13px;color:var(--gsp-text);background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);overflow-wrap:anywhere}
+.gsp-progress>span:not(.gsp-spinner){flex:1}
+.gsp-progress button{flex:none}
+.gsp-spinner{width:12px;height:12px;flex:none;box-sizing:border-box;border:2px solid var(--gsp-border2);border-top-color:var(--gsp-accent);border-radius:50%;animation:gsp-spin .8s linear infinite}
+@keyframes gsp-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gsp-spinner{animation:none}}
+.gsp-diff{font-family:var(--gsp-mono);font-size:12px}
+.gsp-diff-head{display:flex;align-items:center;gap:6px;padding:6px 2px 8px;flex-wrap:wrap}
+.gsp-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono)}
+.gsp-hunk-h{color:var(--gsp-accent);background:var(--gsp-bg1);padding:1px 6px;border-radius:4px 4px 0 0}
+.gsp-dl{display:flex;min-height:18px}
+.gsp-dl-no{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--gsp-text3);user-select:none}
+.gsp-dl-c{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all;padding-right:8px;color:var(--gsp-text)}
+.gsp-dl.gsp-add .gsp-dl-c{background:var(--gsp-add-bg)}
+.gsp-dl.gsp-add .gsp-dl-no{color:var(--gsp-add)}
+.gsp-dl.gsp-del .gsp-dl-c{background:var(--gsp-del-bg)}
+.gsp-dl.gsp-del .gsp-dl-no{color:var(--gsp-del)}
+.gsp-dl.gsp-conflict .gsp-dl-c{background:rgba(210,153,34,.18);font-weight:600}
+.gsp-dl.gsp-conflict .gsp-dl-no{color:var(--gsp-warn)}
+.gsp-conflict-guide{margin:8px 0;padding:8px 10px;border:1px solid var(--gsp-warn);border-radius:8px;background:var(--gsp-bg1)}
+.gsp-note{font-size:12px;color:var(--gsp-text2);padding:4px 2px}
+.gsp-hist{padding:0 4px}
+.gsp-hist-item{border:1px solid var(--gsp-border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.gsp-hist-row{display:flex;align-items:center;gap:8px;padding:10px 11px;cursor:pointer}
+.gsp-hist-row:hover{background:var(--gsp-bg2)}
+.gsp-hist-hash{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:var(--gsp-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gsp-hist-subj{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-hist-meta{font-size:11px;color:var(--gsp-text2);flex:none}
+.gsp-hist-detail{border-top:1px solid var(--gsp-border);padding:6px 9px}
+.gsp-hist-file{display:flex;gap:6px;font-size:12px;padding:1px 0;font-family:var(--gsp-mono)}
+.gsp-hist-file .gsp-dots2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text)}
+.gsp-init{margin:10px 6px}
+.gsp-banner{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;margin:4px 0 2px;padding:0 8px;border:1px solid var(--gsp-success);border-radius:8px;background:var(--gsp-bg1);cursor:pointer;color:var(--gsp-text);overflow:hidden}
+.gsp-banner:hover{background:var(--gsp-bg2)}
+.gsp-banner-title{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsp-banner-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.gsp-banner-btn{flex:0 0 auto;white-space:nowrap;font-size:12px;line-height:1.5;color:var(--gsp-success);border:1px solid var(--gsp-success);border-radius:6px;padding:0 7px;background:transparent;cursor:pointer;font-family:inherit}
+.gsp-banner-btn:hover{background:var(--gsp-bg2)}
+.gsp-banner-btn.gsp-primary{color:var(--dsw-alias-bg-base,#fff);background:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-check{flex:none;margin:0 2px 0 0;accent-color:var(--gsp-accent)}
+.gsp-actions{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-act{font-size:12px;padding:3px 8px}
+.gsp-act.gsp-risk{color:var(--gsp-danger);border-color:var(--gsp-danger)}
+.gsp-act-sep{flex:none;width:1px;background:var(--gsp-border);margin:2px 3px}
+.gsp-actioncard{width:100%;border:1px solid var(--gsp-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gsp-bg)}
+.gsp-actioncard.gsp-danger{border-color:var(--gsp-danger)}
+.gsp-card-title{font-size:13px;font-weight:600;color:var(--gsp-text);margin-bottom:5px}
+.gsp-card-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.gsp-param{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--gsp-text2);margin:6px 0}
+.gsp-msg-row{display:flex;gap:6px;align-items:center}
+.gsp-msg-row .gsp-input{flex:1;min-width:0}
+.gsp-input{background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:7px;color:var(--gsp-text);padding:7px 10px;font-size:12px;width:100%;font-family:inherit}
+.gsp-input:focus{outline:none;border-color:var(--gsp-accent)}
+.gsp-opt{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--gsp-text);margin:3px 0;cursor:pointer}
+.gsp-opt input{margin-top:2px;accent-color:var(--gsp-accent)}
+.gsp-opt-hint{display:block;color:var(--gsp-text2);font-size:11px}
+.gsp-term{background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:6px 8px;margin:6px 0;font-family:var(--gsp-mono);font-size:11px;max-height:200px;overflow:auto}
+.gsp-term-cmd{color:var(--gsp-accent);white-space:pre-wrap;margin:0}
+.gsp-term-out{color:var(--gsp-text2);white-space:pre-wrap;margin:2px 0}
+.gsp-term-err{color:var(--gsp-danger);white-space:pre-wrap;margin:2px 0}
+.gsp-runresult{width:100%;border:1px solid var(--gsp-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gsp-bg1)}
+.gsp-runresult-head{display:flex;align-items:center;gap:6px}
+.gsp-ok{color:var(--gsp-success)}
+.gsp-bad{color:var(--gsp-danger)}
+.gsp-btn.gsp-go{color:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-btn.gsp-go:hover{background:var(--gsp-bg2)}
+.gsp-btn.gsp-ghost{color:var(--gsp-text2)}
+.gsp-btn.gsp-small{padding:4px 9px;font-size:12px;min-height:28px}
+.gsp-sec-h{font-size:13px;color:var(--gsp-text);margin:4px 2px 8px}
+.gsp-config{border:1px solid var(--gsp-warn);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--gsp-bg1)}
+.gsp-config-title{font-size:13px;font-weight:600;color:var(--gsp-text);margin-bottom:4px}
+.gsp-stash-item{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--gsp-border);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}
+.gsp-stash-ref{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:var(--gsp-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gsp-stash-subj{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-stash-meta{font-size:11px;color:var(--gsp-text2);flex:none}
 `
 
     // ── 阶段 3：冲突卡片 / 诊断 / 指令栏 / 设置行 ─────────────────────────────
-    const GG_P3_CSS = `
-.gg-nl{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--gg-border);flex:none}
-.gg-nl input{flex:1;min-width:0;padding:7px 10px;font-size:12px;border:1px solid var(--gg-border);border-radius:6px;background:var(--gg-bg1);color:var(--gg-text);font-family:inherit}
-.gg-nl input:focus{outline:1px solid var(--gg-accent);border-color:var(--gg-accent)}
-.gg-nl-hint{font-size:11px;color:var(--gg-text3);padding:2px 10px 0;flex:none}
-.gg-nl-prev{margin:6px 10px 8px;padding:8px 10px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg1);flex:none}
-.gg-nl-prev .gg-card-title{font-size:12px;font-weight:600;margin-bottom:4px}
-.gg-nl-prev code{display:block;font-family:var(--gg-mono);font-size:11.5px;color:var(--gg-text2);word-break:break-all;margin:2px 0}
-.gg-conflict-card{margin:8px 0;padding:8px 10px;border:1px solid var(--gg-warn);border-radius:8px;background:var(--gg-warn-bg,rgba(210,153,34,.08))}
-.gg-cblock{border-top:1px dashed var(--gg-border);padding:6px 0}
-.gg-cblock:first-of-type{border-top:0;padding-top:2px}
-.gg-cblock-head{font-size:12px;color:var(--gg-text2)}
-.gg-cside{font-size:11.5px;color:var(--gg-text3);margin-top:2px;display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden}
-.gg-cprev{font-family:var(--gg-mono);font-size:11.5px;color:var(--gg-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.gg-cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.gg-pill.gg-src{font-size:11px;padding:0 5px;border-radius:5px;border:1px solid var(--gg-border);color:var(--gg-text3);line-height:14px}
-.gg-pill.gg-src.gg-src-agent{color:var(--gg-accent);border-color:var(--gg-accent)}
-.gg-cfg{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:11.5px;color:var(--gg-text3);border-bottom:1px solid var(--gg-border);flex:none;flex-wrap:wrap}
-.gg-cfg label{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--gg-text2)}
-.gg-cfg input{accent-color:var(--gg-accent);width:12px;height:12px}
-.gg-diag{margin-top:6px}
-.gg-diag textarea{width:100%;box-sizing:border-box;min-height:64px;font-family:var(--gg-mono);font-size:11.5px;padding:6px;border:1px solid var(--gg-border);border-radius:6px;background:var(--gg-bg1);color:var(--gg-text2)}
-.gg-guide{margin-top:8px}
-.gg-guide-toggle{padding:0;background:none;border:0;color:var(--gg-accent);font-size:11.5px;cursor:pointer;text-align:left}
-.gg-guide-body{margin-top:4px;padding:6px 9px;border:1px dashed var(--gg-border);border-radius:6px;background:var(--gg-bg1)}
-.gg-guide-format{margin:4px 0 0;font-family:var(--gg-mono);font-size:11px;color:var(--gg-text2);white-space:pre-wrap;word-break:break-all}
-.gg-guide textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;font:11.5px/1.45 var(--gg-mono);color:var(--gg-text2);background:var(--gg-bg2);border:1px solid var(--gg-border);border-radius:6px;padding:6px 8px;resize:vertical}
+    const GSP_P3_CSS = `
+.gsp-nl{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-nl input{flex:1;min-width:0;padding:7px 10px;font-size:12px;border:1px solid var(--gsp-border);border-radius:6px;background:var(--gsp-bg1);color:var(--gsp-text);font-family:inherit}
+.gsp-nl input:focus{outline:1px solid var(--gsp-accent);border-color:var(--gsp-accent)}
+.gsp-nl-hint{font-size:11px;color:var(--gsp-text3);padding:2px 10px 0;flex:none}
+.gsp-nl-prev{margin:6px 10px 8px;padding:8px 10px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);flex:none}
+.gsp-nl-prev .gsp-card-title{font-size:12px;font-weight:600;margin-bottom:4px}
+.gsp-nl-prev code{display:block;font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text2);word-break:break-all;margin:2px 0}
+.gsp-conflict-card{margin:8px 0;padding:8px 10px;border:1px solid var(--gsp-warn);border-radius:8px;background:var(--gsp-warn-bg,rgba(210,153,34,.08))}
+.gsp-cblock{border-top:1px dashed var(--gsp-border);padding:6px 0}
+.gsp-cblock:first-of-type{border-top:0;padding-top:2px}
+.gsp-cblock-head{font-size:12px;color:var(--gsp-text2)}
+.gsp-cside{font-size:11.5px;color:var(--gsp-text3);margin-top:2px;display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.gsp-cprev{font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gsp-cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gsp-pill.gsp-src{font-size:11px;padding:0 5px;border-radius:5px;border:1px solid var(--gsp-border);color:var(--gsp-text3);line-height:14px}
+.gsp-pill.gsp-src.gsp-src-agent{color:var(--gsp-accent);border-color:var(--gsp-accent)}
+.gsp-cfg{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:11.5px;color:var(--gsp-text3);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
+.gsp-cfg label{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--gsp-text2)}
+.gsp-cfg input{accent-color:var(--gsp-accent);width:12px;height:12px}
+.gsp-diag{margin-top:6px}
+.gsp-diag textarea{width:100%;box-sizing:border-box;min-height:64px;font-family:var(--gsp-mono);font-size:11.5px;padding:6px;border:1px solid var(--gsp-border);border-radius:6px;background:var(--gsp-bg1);color:var(--gsp-text2)}
+.gsp-guide{margin-top:8px}
+.gsp-guide-toggle{padding:0;background:none;border:0;color:var(--gsp-accent);font-size:11.5px;cursor:pointer;text-align:left}
+.gsp-guide-body{margin-top:4px;padding:6px 9px;border:1px dashed var(--gsp-border);border-radius:6px;background:var(--gsp-bg1)}
+.gsp-guide-format{margin:4px 0 0;font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text2);white-space:pre-wrap;word-break:break-all}
+.gsp-guide textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;font:11.5px/1.45 var(--gsp-mono);color:var(--gsp-text2);background:var(--gsp-bg2);border:1px solid var(--gsp-border);border-radius:6px;padding:6px 8px;resize:vertical}
 `
 
     // ── 真正的地铁图版式：左轨道 + 右存档条 ─────────────────────────────────
-    const GG_MAP_CSS = `
-.gg-gsum{padding:0 2px 6px;font-size:11px;color:var(--gg-text3);flex:none}
-.gg-gtrack{position:relative;width:100%}
-.gg-gsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.gg-wires path{transition:opacity .15s ease}
-.gg-slot-abs{position:absolute;right:0;display:flex;align-items:center;min-width:0}
-.gg-slot-abs .gg-save{flex:1;min-width:0}
-.gg-gtrack .gg-save{align-items:stretch;padding:4px 8px;border:1px solid transparent;border-left-width:2px;border-left-style:solid;border-radius:8px;background:transparent;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;cursor:pointer}
-.gg-gtrack .gg-save:hover{background:var(--gg-bg1);border-color:var(--gg-border)}
-.gg-gtrack .gg-save.gg-on{background:var(--gg-bg2);border-color:var(--gg-border2)}
-.gg-gtrack .gg-save.gg-wip{border-style:dashed}
-.gg-gtrack .gg-save-top{gap:6px}
-.gg-gtrack .gg-save-sub{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.gg-gtrack .gg-save-num{font-size:11px;color:var(--gg-text3);flex:none;font-family:var(--gg-mono)}
-.gg-gtrack .gg-save-meta{gap:6px;font-size:11px;color:var(--gg-text3);flex-wrap:nowrap;overflow:hidden}
-.gg-gtrack .gg-save-meta .gg-pill{flex:none}
-.gg-gapchip{margin-right:6px;font-size:11px;color:var(--gg-text3);border:1px dashed var(--gg-border2);border-radius:6px;padding:1px 5px;flex:none}
-.gg-pill.gg-tag::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;background:currentColor;transform:rotate(45deg);vertical-align:1px}
-.gg-pill.gg-remote::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.2px solid currentColor;vertical-align:1px}
-.gg-pill.gg-merge::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.4px solid currentColor;box-shadow:0 0 0 1.5px var(--gg-bg),0 0 0 2.6px currentColor;vertical-align:1px}
-.gg-pill.gg-here{background:var(--gg-accent);color:var(--gg-bg);border-color:transparent}
+    const GSP_MAP_CSS = `
+.gsp-gsum{padding:0 2px 6px;font-size:11px;color:var(--gsp-text3);flex:none}
+.gsp-gtrack{position:relative;width:100%}
+.gsp-gsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.gsp-wires path{transition:opacity .15s ease}
+.gsp-slot-abs{position:absolute;right:0;display:flex;align-items:center;min-width:0}
+.gsp-slot-abs .gsp-save{flex:1;min-width:0}
+.gsp-gtrack .gsp-save{align-items:stretch;padding:4px 8px;border:1px solid transparent;border-left-width:2px;border-left-style:solid;border-radius:8px;background:transparent;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;cursor:pointer}
+.gsp-gtrack .gsp-save:hover{background:var(--gsp-bg1);border-color:var(--gsp-border)}
+.gsp-gtrack .gsp-save.gsp-on{background:var(--gsp-bg2);border-color:var(--gsp-border2)}
+.gsp-gtrack .gsp-save.gsp-wip{border-style:dashed}
+.gsp-gtrack .gsp-save-top{gap:6px}
+.gsp-gtrack .gsp-save-sub{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.gsp-gtrack .gsp-save-num{font-size:11px;color:var(--gsp-text3);flex:none;font-family:var(--gsp-mono)}
+.gsp-gtrack .gsp-save-meta{gap:6px;font-size:11px;color:var(--gsp-text3);flex-wrap:nowrap;overflow:hidden}
+.gsp-gtrack .gsp-save-meta .gsp-pill{flex:none}
+.gsp-gapchip{margin-right:6px;font-size:11px;color:var(--gsp-text3);border:1px dashed var(--gsp-border2);border-radius:6px;padding:1px 5px;flex:none}
+.gsp-pill.gsp-tag::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;background:currentColor;transform:rotate(45deg);vertical-align:1px}
+.gsp-pill.gsp-remote::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.2px solid currentColor;vertical-align:1px}
+.gsp-pill.gsp-merge::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.4px solid currentColor;box-shadow:0 0 0 1.5px var(--gsp-bg),0 0 0 2.6px currentColor;vertical-align:1px}
+.gsp-pill.gsp-here{background:var(--gsp-accent);color:var(--gsp-bg);border-color:transparent}
 `
 
     // ── 仓库目录选择器 ─────────────────────────────────────────────────────────
-    const GG_DIR_CSS = `
-.gg-dirwrap{padding:0 0 6px}
-.gg-repopath{display:flex;align-items:center;gap:4px;margin:0 2px 6px;padding:3px 8px;border-radius:6px;background:var(--gg-bg1);border:1px solid var(--gg-border);font-size:12px;color:var(--gg-text2);min-width:0}
-.gg-repopath-label{flex:none;color:var(--gg-text3)}
-.gg-repopath-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gg-mono);color:var(--gg-text)}
-.gg-dirpick{border:1px solid var(--gg-border);border-radius:10px;background:var(--gg-bg1);padding:8px 10px;margin:0 0 8px;box-sizing:border-box;max-width:100%;min-width:0}
-.gg-dirpick-compact{margin:0 0 6px}
-.gg-dir-head{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gg-text);margin-bottom:4px}
-.gg-dir-hint{margin:0 0 6px;font-size:11.5px;line-height:1.5;color:var(--gg-text3)}
-.gg-dir-cur{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gg-text3);margin:2px 0 3px;min-width:0}
-.gg-dir-cur-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gg-mono);color:var(--gg-text2)}
-.gg-dir-crumb{display:block;font-size:11px;color:var(--gg-text3);margin-bottom:6px;word-break:break-all}
-.gg-dir-note{font-size:11.5px;color:var(--gg-text3);padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-dir-found{color:var(--gg-accent)}
-.gg-dir-list{max-height:240px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;min-width:0}
-.gg-dir-row{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gg-text);font:inherit;font-size:12.5px;cursor:pointer;overflow:hidden}
-.gg-dir-row:hover{background:var(--gg-bg2)}
-.gg-dir-row.gg-is-repo{font-weight:600}
-.gg-dir-icon{width:8px;height:8px;flex:none;border-radius:1.5px;background:var(--gg-text3);opacity:.7}
-.gg-dir-row.gg-is-repo .gg-dir-icon{background:var(--gg-accent);opacity:1}
-.gg-dir-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-dir-foot{display:flex;justify-content:flex-end;gap:6px;min-width:0}
-.gg-dir-row{display:flex;align-items:center;gap:2px;padding:0 2px 0 0;background:transparent;border:0;width:100%;max-width:100%;box-sizing:border-box}
-.gg-dir-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gg-text);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;overflow:hidden}
-.gg-dir-row:hover .gg-dir-main{background:var(--gg-bg2)}
-.gg-dir-row.gg-sel .gg-dir-main{background:var(--gg-bg2);box-shadow:inset 0 0 0 1px var(--gg-accent)}
-.gg-dir-enter{flex:none;border:1px solid var(--gg-border);background:transparent;color:var(--gg-text3);border-radius:6px;font-size:11px;line-height:1.7;padding:0 5px;cursor:pointer;font-family:inherit}
-.gg-dir-enter:hover{color:var(--gg-accent);border-color:var(--gg-accent)}
-.gg-dir-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
-.gg-mini{padding:2px 6px;font-size:11.5px}
-.gg-cwd{display:inline-flex;align-items:center;gap:4px;max-width:120px;padding:1px 7px;border-radius:999px;border:1px solid var(--gg-border);background:transparent;color:var(--gg-text3);font:inherit;font-size:11px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-cwd:hover{color:var(--gg-text);border-color:var(--gg-border2)}
-.gg-pill.gg-repo{color:var(--gg-success);border-color:var(--gg-success)}
-.gg-dir-crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    const GSP_DIR_CSS = `
+.gsp-dirwrap{padding:0 0 6px}
+.gsp-repopath{display:flex;align-items:center;gap:4px;margin:0 2px 6px;padding:3px 8px;border-radius:6px;background:var(--gsp-bg1);border:1px solid var(--gsp-border);font-size:12px;color:var(--gsp-text2);min-width:0}
+.gsp-repopath-label{flex:none;color:var(--gsp-text3)}
+.gsp-repopath-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);color:var(--gsp-text)}
+.gsp-dirpick{border:1px solid var(--gsp-border);border-radius:10px;background:var(--gsp-bg1);padding:8px 10px;margin:0 0 8px;box-sizing:border-box;max-width:100%;min-width:0}
+.gsp-dirpick-compact{margin:0 0 6px}
+.gsp-dir-head{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gsp-text);margin-bottom:4px}
+.gsp-dir-hint{margin:0 0 6px;font-size:11.5px;line-height:1.5;color:var(--gsp-text3)}
+.gsp-dir-cur{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gsp-text3);margin:2px 0 3px;min-width:0}
+.gsp-dir-cur-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);color:var(--gsp-text2)}
+.gsp-dir-crumb{display:block;font-size:11px;color:var(--gsp-text3);margin-bottom:6px;word-break:break-all}
+.gsp-dir-note{font-size:11.5px;color:var(--gsp-text3);padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-dir-found{color:var(--gsp-accent)}
+.gsp-dir-list{max-height:240px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;min-width:0}
+.gsp-dir-row{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;overflow:hidden}
+.gsp-dir-row:hover{background:var(--gsp-bg2)}
+.gsp-dir-row.gsp-is-repo{font-weight:600}
+.gsp-dir-icon{width:8px;height:8px;flex:none;border-radius:1.5px;background:var(--gsp-text3);opacity:.7}
+.gsp-dir-row.gsp-is-repo .gsp-dir-icon{background:var(--gsp-accent);opacity:1}
+.gsp-dir-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-dir-foot{display:flex;justify-content:flex-end;gap:6px;min-width:0}
+.gsp-dir-row{display:flex;align-items:center;gap:2px;padding:0 2px 0 0;background:transparent;border:0;width:100%;max-width:100%;box-sizing:border-box}
+.gsp-dir-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;overflow:hidden}
+.gsp-dir-row:hover .gsp-dir-main{background:var(--gsp-bg2)}
+.gsp-dir-row.gsp-sel .gsp-dir-main{background:var(--gsp-bg2);box-shadow:inset 0 0 0 1px var(--gsp-accent)}
+.gsp-dir-enter{flex:none;border:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text3);border-radius:6px;font-size:11px;line-height:1.7;padding:0 5px;cursor:pointer;font-family:inherit}
+.gsp-dir-enter:hover{color:var(--gsp-accent);border-color:var(--gsp-accent)}
+.gsp-dir-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
+.gsp-mini{padding:2px 6px;font-size:11.5px}
+.gsp-cwd{display:inline-flex;align-items:center;gap:4px;max-width:120px;padding:1px 7px;border-radius:999px;border:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text3);font:inherit;font-size:11px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-cwd:hover{color:var(--gsp-text);border-color:var(--gsp-border2)}
+.gsp-pill.gsp-repo{color:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-dir-crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `
 
     // 方案 A：主菜单大厅 / 专页。三档按钮尺寸 + 七种语义色，全部走主题变量。
-    const GG_HUB_CSS = `
-.gg-hub{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:8px 10px 16px;box-sizing:border-box}
-.gg-hub>*{flex:none;min-width:0}
-.gg-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-.gg-hub-status{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
-.gg-hub-status strong{font-size:17px;line-height:1.45}
-.gg-hub-branch,.gg-hub-diff,.gg-hub-count,.gg-hub-latest time{font-family:var(--gg-mono);font-size:11.5px}
-.gg-hub-branch{color:var(--gg-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-hub-diff{display:flex;gap:6px}
-.gg-hero-clean{color:var(--gg-success)}
-.gg-hero-add{color:var(--gg-add)}
-.gg-hero-del{color:var(--gg-del)}
-.gg-hub-latest{flex-basis:100%;min-width:0;display:flex;align-items:baseline;gap:6px;color:var(--gg-text3);font-size:12px}
-.gg-hub-latest>span:first-child,.gg-hub-latest time{flex:none}
-.gg-hub-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gg-text2)}
-.gg-hub-next{min-width:0}
-.gg-hub-primary,.gg-hub-command,.gg-hub-link{box-sizing:border-box;font:inherit;cursor:pointer;text-align:left}
-.gg-hub-primary,.gg-hub-pending{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:9px;padding:13px 14px;line-height:1.4;font-size:14px;font-weight:600}
-.gg-hub-primary{border:1px solid var(--gg-tone);background:var(--gg-tone);color:var(--gg-bg)}
-@supports (color:contrast-color(white)){.gg-hub-primary{color:contrast-color(var(--gg-tone))}}
-.gg-hub-primary:hover{box-shadow:inset 0 0 0 1px currentColor}
-.gg-hub-pending{box-sizing:border-box;color:var(--gg-text);background:var(--gg-bg2)}
-.gg-hub-hint,.gg-hub-scope{font-size:12.5px;line-height:1.5;color:var(--gg-text2);overflow-wrap:anywhere}
-.gg-hub-hint{margin-top:5px}
-.gg-hub-manual{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--gg-border);padding-top:9px}
-.gg-hub-scope{flex-basis:100%}
-.gg-hub-nav{display:flex;flex-direction:column;border:1px solid var(--gg-border);border-radius:9px;overflow:hidden}
-.gg-hub-link{display:flex;align-items:center;gap:10px;min-width:0;width:100%;min-height:46px;padding:9px 12px;border:0;background:var(--gg-bg1);color:var(--gg-text);line-height:1.45}
-.gg-hub-link+.gg-hub-link{border-top:1px solid var(--gg-border)}
-.gg-hub-link:hover,.gg-hub-command:hover{background:var(--gg-bg2)}
-.gg-hub-link:focus-visible{outline:2px solid var(--gg-accent);outline-offset:-2px}
-.gg-hub-icon,.gg-tile-go{flex:none;width:20px;text-align:center;font-size:15px;color:var(--gg-text3)}
-.gg-hub-label{flex:1;min-width:0;overflow-wrap:anywhere}
-.gg-hub-count{color:var(--gg-text2);white-space:nowrap}
-.gg-hub-command{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--gg-border);border-radius:8px;background:transparent;color:var(--gg-text2);font-size:13px}
-.gg-hub-command>span{font-family:var(--gg-mono);color:var(--gg-text3)}
-.gg-tile-main{font-weight:600;font-size:14px;line-height:1.35}
-.gg-tile-sub{font-size:11.5px;line-height:1.4;color:var(--gg-text2)}
-.gg-tone-save{--gg-tone:var(--gg-success)}
-.gg-tone-ai{--gg-tone:var(--gg-purple)}
-.gg-tone-primary{--gg-tone:var(--gg-accent)}
-.gg-tone-branch{--gg-tone:var(--gg-teal)}
-.gg-tone-warn{--gg-tone:var(--gg-warn)}
-.gg-tone-danger{--gg-tone:var(--gg-danger)}
-.gg-tone-neutral{--gg-tone:var(--gg-text2)}
-.gg-guard{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;margin-top:2px;border-radius:9px;border:1px solid color-mix(in srgb, var(--gg-success) 35%, var(--gg-border));background:color-mix(in srgb, var(--gg-success) 10%, var(--gg-bg1));font-size:11.5px;color:var(--gg-text2)}
-.gg-guard-x{flex:1;min-width:0}
-.gg-guard-confirm{display:flex;flex-direction:column;gap:5px;padding:8px;margin-top:2px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gg-warn) 45%, var(--gg-border));background:color-mix(in srgb, var(--gg-warn) 10%, var(--gg-bg1))}
-.gg-guard-confirm .gg-guard-title{font-weight:600;color:var(--gg-text)}
-.gg-guard-safe{color:var(--gg-success);font-size:11.5px}
-.gg-guard-actions{display:flex;gap:6px;flex-wrap:wrap}
-.gg-tray{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid color-mix(in srgb, var(--gg-purple) 55%, var(--gg-border));border-radius:12px;background:color-mix(in srgb, var(--gg-purple) 7%, var(--gg-bg1));max-height:48vh;overflow:auto;flex:none}
-.gg-tray-head{display:flex;align-items:center;gap:6px;min-width:0}
-.gg-tray-title{font-weight:600;color:var(--gg-purple);font-size:12.5px}
-.gg-tray-count{padding:0 6px;border-radius:999px;background:color-mix(in srgb, var(--gg-purple) 16%, var(--gg-bg1));color:var(--gg-purple);font-size:11px;line-height:16px}
-.gg-tray-sp{flex:1}
-.gg-tray-list{display:flex;flex-direction:column;gap:6px}
-.gg-review-page>.gg-tray{flex:1;max-height:none;min-height:0;border:0;border-radius:0;background:var(--gg-bg)}
-.gg-review-page>.gg-tray>.gg-tray-head{display:none}
-.gg-tray-card{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:10px;border:1px solid var(--gg-border);background:var(--gg-bg1)}
-.gg-tray-card.gg-danger{border-color:color-mix(in srgb, var(--gg-danger) 50%, var(--gg-border));background:color-mix(in srgb, var(--gg-danger) 6%, var(--gg-bg1))}
-.gg-prop-head{display:flex;align-items:flex-start;gap:6px;min-width:0}
-.gg-prop-title{font-weight:600;font-size:13px;color:var(--gg-text);min-width:0}
-.gg-prop-sub{font-size:11.5px;color:var(--gg-text2)}
-.gg-prop-groups{display:flex;flex-direction:column;gap:6px}
-.gg-prop-group{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg)}
-.gg-prop-check{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
-.gg-prop-body{display:flex;flex-direction:column;gap:4px;min-width:0}
-.gg-prop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.gg-prop-msg{flex:1;min-width:0}
-.gg-prop-reason{font-size:11.5px;color:var(--gg-text3)}
-.gg-prop-files{display:flex;flex-wrap:wrap;gap:3px}
-.gg-prop-file{padding:0 5px;border-radius:5px;background:var(--gg-bg2);color:var(--gg-text2);font-family:var(--gg-mono);font-size:11px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-prop-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gg-prop-ignore{color:var(--gg-text3)}
-.gg-prop-exclude{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px dashed color-mix(in srgb, var(--gg-warn) 50%, var(--gg-border));border-radius:8px;background:color-mix(in srgb, var(--gg-warn) 7%, var(--gg-bg1))}
-.gg-prop-exclude-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
-.gg-ai-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gg-purple) 50%, var(--gg-border));background:color-mix(in srgb, var(--gg-purple) 12%, var(--gg-bg1));color:var(--gg-purple);font-size:11.5px;font-weight:600}
-.gg-ai-reason{font-size:11.5px;color:var(--gg-text2);margin-top:2px}
-.gg-ai-custom{margin:4px 0;padding:6px 7px;border-radius:7px;border:1px solid color-mix(in srgb, var(--gg-purple) 35%, var(--gg-border));background:var(--gg-bg1);font-family:var(--gg-mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
-.gg-cai{display:flex;flex-direction:column;gap:4px;margin-top:5px;padding:6px 7px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gg-purple) 35%, var(--gg-border));background:color-mix(in srgb, var(--gg-purple) 7%, var(--gg-bg1))}
-.gg-cai-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gg-agent-note{display:flex;flex-direction:column;gap:5px;padding:8px 12px;border-bottom:1px solid var(--gg-border);background:color-mix(in srgb, var(--gg-accent) 7%, var(--gg-bg1));font-size:12px;color:var(--gg-text2);flex:none}
-.gg-agent-note.gg-ok{background:color-mix(in srgb, var(--gg-success) 9%, var(--gg-bg1));color:var(--gg-success)}
-.gg-agent-note textarea{width:100%;box-sizing:border-box;min-height:54px;resize:vertical;font-family:var(--gg-mono);font-size:11.5px}
-.gg-subpage{display:flex;flex-direction:column;flex:1;min-height:0}
-.gg-subbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--gg-border);flex:none;min-width:0}
-.gg-subbar-title{font-weight:600;font-size:14px;color:var(--gg-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-subbar-sp{flex:1}
-.gg-files-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--gg-border);flex:none;background:var(--gg-bg1);font-size:12px}
-.gg-files-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gg-batchbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gg-batchbar-n{font-weight:600;color:var(--gg-text2)}
-.gg-branch-card{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1);min-width:0}
-.gg-branch-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
-.gg-branch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:10px 11px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg1);color:var(--gg-text);font:inherit;font-size:13px;cursor:pointer;text-align:left;box-sizing:border-box}
-.gg-branch-row:hover{border-color:var(--gg-accent)}
-.gg-branch-name{font-family:var(--gg-mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-branch-go{color:var(--gg-accent);flex:none;font-size:12px}
-.gg-set-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1)}
-.gg-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:11px 0;border:0;border-bottom:1px solid var(--gg-border);background:transparent;color:var(--gg-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
-.gg-set-row:last-child{border-bottom:0}
-.gg-set-row:hover{color:var(--gg-accent)}
-.gg-set-hint{font-size:11.5px;color:var(--gg-text3)}
-.gg-btn[class*="gg-tone-"]{border-color:color-mix(in srgb, var(--gg-tone) 45%, var(--gg-border));color:var(--gg-tone)}
-.gg-btn.gg-tone-save{background:var(--gg-success);border-color:var(--gg-success);color:var(--gg-bg)}
-.gg-btn.gg-btn-view{border-color:var(--gg-border);color:var(--gg-text2);background:transparent}
-.gg-btn.gg-btn-view:hover{color:var(--gg-text);border-color:var(--gg-border2);background:var(--gg-bg2)}
-.gg-btn.gg-btn-view::after{content:' ›';color:var(--gg-text3)}
-.gg-nl-title{font-weight:600;font-size:14px;margin-bottom:2px}
-.gg-nl-sub{font-size:11.5px;color:var(--gg-text3);margin-bottom:8px}
-.gg-nl-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.gg-rescue{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gg-warn) 55%, var(--gg-border));background:color-mix(in srgb, var(--gg-warn) 8%, var(--gg-bg1));flex:none}
-.gg-rescue.gg-detached{border-color:color-mix(in srgb, var(--gg-danger) 50%, var(--gg-border));background:color-mix(in srgb, var(--gg-danger) 7%, var(--gg-bg1))}
-.gg-rescue-title{font-weight:600;font-size:13px;line-height:1.45;color:var(--gg-text)}
-.gg-rescue-body{font-size:11.5px;line-height:1.55;color:var(--gg-text2)}
-.gg-rescue-actions{display:flex;flex-wrap:wrap;gap:6px}
-.gg-safety{display:flex;flex-direction:column;gap:8px;margin:8px 10px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gg-warn) 55%, var(--gg-border));background:color-mix(in srgb, var(--gg-warn) 8%, var(--gg-bg1));flex:none}
-.gg-safety-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
-.gg-safety-row{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:11.5px;color:var(--gg-text2)}
-.gg-safety-tag{flex:none;padding:0 5px;border-radius:5px;background:var(--gg-bg2);color:var(--gg-text3);font-size:11px;line-height:16px}
-.gg-safety-path{min-width:0;font-family:var(--gg-mono);color:var(--gg-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-safety-reason{flex:none;color:var(--gg-text3)}
-.gg-safety-actions{display:flex;flex-wrap:wrap;gap:6px}
-.gg-safety-err{color:var(--gg-danger);font-size:11.5px}
+    const GSP_HUB_CSS = `
+.gsp-hub{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:8px 10px 16px;box-sizing:border-box}
+.gsp-hub>*{flex:none;min-width:0}
+.gsp-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.gsp-hub-status{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.gsp-hub-status strong{font-size:17px;line-height:1.45}
+.gsp-hub-branch,.gsp-hub-diff,.gsp-hub-count,.gsp-hub-latest time{font-family:var(--gsp-mono);font-size:11.5px}
+.gsp-hub-branch{color:var(--gsp-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-hub-diff{display:flex;gap:6px}
+.gsp-hero-clean{color:var(--gsp-success)}
+.gsp-hero-add{color:var(--gsp-add)}
+.gsp-hero-del{color:var(--gsp-del)}
+.gsp-hub-latest{flex-basis:100%;min-width:0;display:flex;align-items:baseline;gap:6px;color:var(--gsp-text3);font-size:12px}
+.gsp-hub-latest>span:first-child,.gsp-hub-latest time{flex:none}
+.gsp-hub-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text2)}
+.gsp-hub-next{min-width:0}
+.gsp-hub-primary,.gsp-hub-command,.gsp-hub-link{box-sizing:border-box;font:inherit;cursor:pointer;text-align:left}
+.gsp-hub-primary,.gsp-hub-pending{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:9px;padding:13px 14px;line-height:1.4;font-size:14px;font-weight:600}
+.gsp-hub-primary{border:1px solid var(--gsp-tone);background:var(--gsp-tone);color:var(--gsp-bg)}
+@supports (color:contrast-color(white)){.gsp-hub-primary{color:contrast-color(var(--gsp-tone))}}
+.gsp-hub-primary:hover{box-shadow:inset 0 0 0 1px currentColor}
+.gsp-hub-pending{box-sizing:border-box;color:var(--gsp-text);background:var(--gsp-bg2)}
+.gsp-hub-hint,.gsp-hub-scope{font-size:12.5px;line-height:1.5;color:var(--gsp-text2);overflow-wrap:anywhere}
+.gsp-hub-hint{margin-top:5px}
+.gsp-hub-manual{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--gsp-border);padding-top:9px}
+.gsp-hub-scope{flex-basis:100%}
+.gsp-hub-nav{display:flex;flex-direction:column;border:1px solid var(--gsp-border);border-radius:9px;overflow:hidden}
+.gsp-hub-link{display:flex;align-items:center;gap:10px;min-width:0;width:100%;min-height:46px;padding:9px 12px;border:0;background:var(--gsp-bg1);color:var(--gsp-text);line-height:1.45}
+.gsp-hub-link+.gsp-hub-link{border-top:1px solid var(--gsp-border)}
+.gsp-hub-link:hover,.gsp-hub-command:hover{background:var(--gsp-bg2)}
+.gsp-hub-link:focus-visible{outline:2px solid var(--gsp-accent);outline-offset:-2px}
+.gsp-hub-icon,.gsp-tile-go{flex:none;width:20px;text-align:center;font-size:15px;color:var(--gsp-text3)}
+.gsp-hub-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.gsp-hub-count{color:var(--gsp-text2);white-space:nowrap}
+.gsp-hub-command{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--gsp-border);border-radius:8px;background:transparent;color:var(--gsp-text2);font-size:13px}
+.gsp-hub-command>span{font-family:var(--gsp-mono);color:var(--gsp-text3)}
+.gsp-tile-main{font-weight:600;font-size:14px;line-height:1.35}
+.gsp-tile-sub{font-size:11.5px;line-height:1.4;color:var(--gsp-text2)}
+.gsp-tone-save{--gsp-tone:var(--gsp-success)}
+.gsp-tone-ai{--gsp-tone:var(--gsp-purple)}
+.gsp-tone-primary{--gsp-tone:var(--gsp-accent)}
+.gsp-tone-branch{--gsp-tone:var(--gsp-teal)}
+.gsp-tone-warn{--gsp-tone:var(--gsp-warn)}
+.gsp-tone-danger{--gsp-tone:var(--gsp-danger)}
+.gsp-tone-neutral{--gsp-tone:var(--gsp-text2)}
+.gsp-guard{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;margin-top:2px;border-radius:9px;border:1px solid color-mix(in srgb, var(--gsp-success) 35%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-success) 10%, var(--gsp-bg1));font-size:11.5px;color:var(--gsp-text2)}
+.gsp-guard-x{flex:1;min-width:0}
+.gsp-guard-confirm{display:flex;flex-direction:column;gap:5px;padding:8px;margin-top:2px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gsp-warn) 45%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 10%, var(--gsp-bg1))}
+.gsp-guard-confirm .gsp-guard-title{font-weight:600;color:var(--gsp-text)}
+.gsp-guard-safe{color:var(--gsp-success);font-size:11.5px}
+.gsp-guard-actions{display:flex;gap:6px;flex-wrap:wrap}
+.gsp-tray{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid color-mix(in srgb, var(--gsp-purple) 55%, var(--gsp-border));border-radius:12px;background:color-mix(in srgb, var(--gsp-purple) 7%, var(--gsp-bg1));max-height:48vh;overflow:auto;flex:none}
+.gsp-tray-head{display:flex;align-items:center;gap:6px;min-width:0}
+.gsp-tray-title{font-weight:600;color:var(--gsp-purple);font-size:12.5px}
+.gsp-tray-count{padding:0 6px;border-radius:999px;background:color-mix(in srgb, var(--gsp-purple) 16%, var(--gsp-bg1));color:var(--gsp-purple);font-size:11px;line-height:16px}
+.gsp-tray-sp{flex:1}
+.gsp-tray-list{display:flex;flex-direction:column;gap:6px}
+.gsp-review-page>.gsp-tray{flex:1;max-height:none;min-height:0;border:0;border-radius:0;background:var(--gsp-bg)}
+.gsp-review-page>.gsp-tray>.gsp-tray-head{display:none}
+.gsp-tray-card{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:10px;border:1px solid var(--gsp-border);background:var(--gsp-bg1)}
+.gsp-tray-card.gsp-danger{border-color:color-mix(in srgb, var(--gsp-danger) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-danger) 6%, var(--gsp-bg1))}
+.gsp-prop-head{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.gsp-prop-title{font-weight:600;font-size:13px;color:var(--gsp-text);min-width:0}
+.gsp-prop-sub{font-size:11.5px;color:var(--gsp-text2)}
+.gsp-prop-groups{display:flex;flex-direction:column;gap:6px}
+.gsp-prop-group{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg)}
+.gsp-prop-check{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+.gsp-prop-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gsp-prop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gsp-prop-msg{flex:1;min-width:0}
+.gsp-prop-reason{font-size:11.5px;color:var(--gsp-text3)}
+.gsp-prop-files{display:flex;flex-wrap:wrap;gap:3px}
+.gsp-prop-file{padding:0 5px;border-radius:5px;background:var(--gsp-bg2);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-prop-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-prop-ignore{color:var(--gsp-text3)}
+.gsp-prop-exclude{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px dashed color-mix(in srgb, var(--gsp-warn) 50%, var(--gsp-border));border-radius:8px;background:color-mix(in srgb, var(--gsp-warn) 7%, var(--gsp-bg1))}
+.gsp-prop-exclude-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.gsp-ai-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gsp-purple) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-purple) 12%, var(--gsp-bg1));color:var(--gsp-purple);font-size:11.5px;font-weight:600}
+.gsp-ai-reason{font-size:11.5px;color:var(--gsp-text2);margin-top:2px}
+.gsp-ai-custom{margin:4px 0;padding:6px 7px;border-radius:7px;border:1px solid color-mix(in srgb, var(--gsp-purple) 35%, var(--gsp-border));background:var(--gsp-bg1);font-family:var(--gsp-mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
+.gsp-cai{display:flex;flex-direction:column;gap:4px;margin-top:5px;padding:6px 7px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gsp-purple) 35%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-purple) 7%, var(--gsp-bg1))}
+.gsp-cai-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-agent-note{display:flex;flex-direction:column;gap:5px;padding:8px 12px;border-bottom:1px solid var(--gsp-border);background:color-mix(in srgb, var(--gsp-accent) 7%, var(--gsp-bg1));font-size:12px;color:var(--gsp-text2);flex:none}
+.gsp-agent-note.gsp-ok{background:color-mix(in srgb, var(--gsp-success) 9%, var(--gsp-bg1));color:var(--gsp-success)}
+.gsp-agent-note textarea{width:100%;box-sizing:border-box;min-height:54px;resize:vertical;font-family:var(--gsp-mono);font-size:11.5px}
+.gsp-subpage{display:flex;flex-direction:column;flex:1;min-height:0}
+.gsp-subbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--gsp-border);flex:none;min-width:0}
+.gsp-subbar-title{font-weight:600;font-size:14px;color:var(--gsp-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-subbar-sp{flex:1}
+.gsp-files-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none;background:var(--gsp-bg1);font-size:12px}
+.gsp-files-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-batchbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-batchbar-n{font-weight:600;color:var(--gsp-text2)}
+.gsp-branch-card{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1);min-width:0}
+.gsp-branch-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+.gsp-branch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:10px 11px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);color:var(--gsp-text);font:inherit;font-size:13px;cursor:pointer;text-align:left;box-sizing:border-box}
+.gsp-branch-row:hover{border-color:var(--gsp-accent)}
+.gsp-branch-name{font-family:var(--gsp-mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-branch-go{color:var(--gsp-accent);flex:none;font-size:12px}
+.gsp-set-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1)}
+.gsp-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:11px 0;border:0;border-bottom:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.gsp-set-row:last-child{border-bottom:0}
+.gsp-set-row:hover{color:var(--gsp-accent)}
+.gsp-set-hint{font-size:11.5px;color:var(--gsp-text3)}
+.gsp-btn[class*="gsp-tone-"]{border-color:color-mix(in srgb, var(--gsp-tone) 45%, var(--gsp-border));color:var(--gsp-tone)}
+.gsp-btn.gsp-tone-save{background:var(--gsp-success);border-color:var(--gsp-success);color:var(--gsp-bg)}
+.gsp-btn.gsp-btn-view{border-color:var(--gsp-border);color:var(--gsp-text2);background:transparent}
+.gsp-btn.gsp-btn-view:hover{color:var(--gsp-text);border-color:var(--gsp-border2);background:var(--gsp-bg2)}
+.gsp-btn.gsp-btn-view::after{content:' ›';color:var(--gsp-text3)}
+.gsp-nl-title{font-weight:600;font-size:14px;margin-bottom:2px}
+.gsp-nl-sub{font-size:11.5px;color:var(--gsp-text3);margin-bottom:8px}
+.gsp-nl-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gsp-rescue{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gsp-warn) 55%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-bg1));flex:none}
+.gsp-rescue.gsp-detached{border-color:color-mix(in srgb, var(--gsp-danger) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-danger) 7%, var(--gsp-bg1))}
+.gsp-rescue-title{font-weight:600;font-size:13px;line-height:1.45;color:var(--gsp-text)}
+.gsp-rescue-body{font-size:11.5px;line-height:1.55;color:var(--gsp-text2)}
+.gsp-rescue-actions{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-safety{display:flex;flex-direction:column;gap:8px;margin:8px 10px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gsp-warn) 55%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-bg1));flex:none}
+.gsp-safety-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
+.gsp-safety-row{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:11.5px;color:var(--gsp-text2)}
+.gsp-safety-tag{flex:none;padding:0 5px;border-radius:5px;background:var(--gsp-bg2);color:var(--gsp-text3);font-size:11px;line-height:16px}
+.gsp-safety-path{min-width:0;font-family:var(--gsp-mono);color:var(--gsp-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-safety-reason{flex:none;color:var(--gsp-text3)}
+.gsp-safety-actions{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-safety-err{color:var(--gsp-danger);font-size:11.5px}
 /* ── 阶段 2：随手问 AI / 提议微调 ─────────────────────────────────────────── */
-.gg-aibar{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px 10px;border-top:1px solid var(--gg-border);background:var(--gg-bg1);flex:none;min-width:0}
-.gg-aibar-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.gg-aibar-badge{flex:none;padding:1px 7px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gg-purple) 45%, var(--gg-border));color:var(--gg-purple);font-size:11px;line-height:17px}
-.gg-aibar-ctx{min-width:0;flex:1;font-size:11px;color:var(--gg-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-aibar-chips{display:flex;flex-wrap:wrap;gap:6px}
-.gg-ai-chip{flex:none;max-width:100%;padding:3px 9px;border:1px solid var(--gg-border);border-radius:999px;background:var(--gg-bg2);color:var(--gg-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-ai-chip:hover:not(:disabled){border-color:color-mix(in srgb, var(--gg-purple) 55%, var(--gg-border));color:var(--gg-purple)}
-.gg-ai-chip:disabled{opacity:.5;cursor:default}
-.gg-aibar-input{display:flex;align-items:center;gap:6px;min-width:0}
-.gg-aibar-input .gg-input{flex:1;min-width:0}
-.gg-refine{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--gg-border)}
-.gg-refine-row{display:flex;flex-wrap:wrap;gap:6px}
-.gg-refine .gg-input{flex:1;min-width:0}
-.gg-ai-cta{border-color:color-mix(in srgb, var(--gg-purple) 60%, var(--gg-border));color:var(--gg-purple);background:color-mix(in srgb, var(--gg-purple) 10%, var(--gg-bg1))}
-.gg-ai-cta:hover:not(:disabled){background:color-mix(in srgb, var(--gg-purple) 18%, var(--gg-bg1))}
-.gg-hub .gg-aibar{margin-top:10px;border-top:0;padding:0;background:transparent}
-.gg-agent-note.gg-pre{align-items:flex-start}
-.gg-agent-prompt{width:100%;max-height:180px;overflow:auto;margin:4px 0 0;padding:8px 10px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg);color:var(--gg-text2);font-family:var(--gg-mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.gg-guard-sum{flex:none}
-.gg-style-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
-.gg-style-opts{display:flex;flex-wrap:wrap;gap:6px}
-.gg-style-opt{padding:5px 9px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg);color:var(--gg-text2);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease}
-.gg-style-opt:hover:not(:disabled){border-color:var(--gg-accent);color:var(--gg-text)}
-.gg-style-opt.gg-on{border-color:var(--gg-accent);background:color-mix(in srgb,var(--gg-accent) 12%,var(--gg-bg1));color:var(--gg-text);font-weight:600}
-.gg-style-ex{font-size:11px;color:var(--gg-text3);font-family:var(--gg-mono);overflow-wrap:anywhere}
-.gg-style-custom{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed var(--gg-border2);border-radius:8px;background:var(--gg-bg)}
-.gg-style-custom-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gg-style-custom-row .gg-input{flex:1;min-width:140px}
-.gg-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--gg-text2);min-width:0}
-.gg-style-pill{padding:2px 8px;border:1px solid var(--gg-border);border-radius:999px;background:var(--gg-bg1);color:var(--gg-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-style-pill:hover{border-color:var(--gg-accent);color:var(--gg-accent)}
-.gg-style-pop{margin-top:6px;padding:8px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1)}
+.gsp-aibar{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px 10px;border-top:1px solid var(--gsp-border);background:var(--gsp-bg1);flex:none;min-width:0}
+.gsp-aibar-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gsp-aibar-badge{flex:none;padding:1px 7px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gsp-purple) 45%, var(--gsp-border));color:var(--gsp-purple);font-size:11px;line-height:17px}
+.gsp-aibar-ctx{min-width:0;flex:1;font-size:11px;color:var(--gsp-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-aibar-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-ai-chip{flex:none;max-width:100%;padding:3px 9px;border:1px solid var(--gsp-border);border-radius:999px;background:var(--gsp-bg2);color:var(--gsp-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-ai-chip:hover:not(:disabled){border-color:color-mix(in srgb, var(--gsp-purple) 55%, var(--gsp-border));color:var(--gsp-purple)}
+.gsp-ai-chip:disabled{opacity:.5;cursor:default}
+.gsp-aibar-input{display:flex;align-items:center;gap:6px;min-width:0}
+.gsp-aibar-input .gsp-input{flex:1;min-width:0}
+.gsp-refine{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--gsp-border)}
+.gsp-refine-row{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-refine .gsp-input{flex:1;min-width:0}
+.gsp-ai-cta{border-color:color-mix(in srgb, var(--gsp-purple) 60%, var(--gsp-border));color:var(--gsp-purple);background:color-mix(in srgb, var(--gsp-purple) 10%, var(--gsp-bg1))}
+.gsp-ai-cta:hover:not(:disabled){background:color-mix(in srgb, var(--gsp-purple) 18%, var(--gsp-bg1))}
+.gsp-hub .gsp-aibar{margin-top:10px;border-top:0;padding:0;background:transparent}
+.gsp-agent-note.gsp-pre{align-items:flex-start}
+.gsp-agent-prompt{width:100%;max-height:180px;overflow:auto;margin:4px 0 0;padding:8px 10px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.gsp-guard-sum{flex:none}
+.gsp-style-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gsp-style-opts{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-style-opt{padding:5px 9px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease}
+.gsp-style-opt:hover:not(:disabled){border-color:var(--gsp-accent);color:var(--gsp-text)}
+.gsp-style-opt.gsp-on{border-color:var(--gsp-accent);background:color-mix(in srgb,var(--gsp-accent) 12%,var(--gsp-bg1));color:var(--gsp-text);font-weight:600}
+.gsp-style-ex{font-size:11px;color:var(--gsp-text3);font-family:var(--gsp-mono);overflow-wrap:anywhere}
+.gsp-style-custom{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed var(--gsp-border2);border-radius:8px;background:var(--gsp-bg)}
+.gsp-style-custom-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-style-custom-row .gsp-input{flex:1;min-width:140px}
+.gsp-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--gsp-text2);min-width:0}
+.gsp-style-pill{padding:2px 8px;border:1px solid var(--gsp-border);border-radius:999px;background:var(--gsp-bg1);color:var(--gsp-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-style-pill:hover{border-color:var(--gsp-accent);color:var(--gsp-accent)}
+.gsp-style-pop{margin-top:6px;padding:8px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1)}
 `
 
-    function GGStyles() {
-      return h('style', null, GG_CSS + GG_GRAPH_CSS + GG_P3_CSS + GG_MAP_CSS + GG_DIR_CSS + GG_HUB_CSS)
+    function GSPStyles() {
+      return h('style', null, GSP_CSS + GSP_GRAPH_CSS + GSP_P3_CSS + GSP_MAP_CSS + GSP_DIR_CSS + GSP_HUB_CSS)
     }
 
     // ── 版本时空树（Commit DAG）文案 ────────────────────────────────────────────
@@ -2038,63 +2038,63 @@ window.__ModuleLoader__.load({
     Object.assign(DICTS.en, GRAPH_DICTS.en)
 
     // ── 版本树样式（纯 CSS 动效，尊重 prefers-reduced-motion）──────────────────────
-    const GG_GRAPH_CSS = `
-.gg-shield{width:16px;height:16px;flex:none;display:block}
-.gg-echo{display:flex;align-items:center;gap:6px;margin:6px 8px 0;padding:3px 8px;border-radius:8px;background:var(--gg-bg2);color:var(--gg-text2);font-size:11.5px;flex:none}
-.gg-echo code{font-family:var(--gg-mono);color:var(--gg-text);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gg-echo-x{border:0;background:transparent;color:var(--gg-text3);cursor:pointer;font-size:12px;padding:0 2px}
-.gg-gwrap{display:flex;flex-direction:column;min-height:0;flex:1}
-.gg-gtoolbar{display:flex;gap:5px;align-items:center;padding:6px 6px 5px;flex-wrap:wrap;flex:none;border-bottom:1px solid var(--gg-border)}
-.gg-gsearch{font:12px/1.4 inherit;background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:2px 7px;color:var(--gg-text);flex:1;min-width:90px}
-.gg-gsearch:focus{outline:none;border-color:var(--gg-accent)}
-.gg-gsel{font:12px/1.4 inherit;background:var(--gg-bg1);border:1px solid var(--gg-border);border-radius:6px;padding:2px 4px;color:var(--gg-text);max-width:110px}
-.gg-heat{display:flex;align-items:flex-end;gap:2px;height:24px;padding:3px 6px 4px;border-bottom:1px dashed var(--gg-border);flex:none;overflow:hidden}
-.gg-heat-bar{flex:1;min-width:2px;max-width:9px;border-radius:2px 2px 0 0;background:var(--gg-accent);opacity:.4}
-.gg-heat-bar.gg-hot{opacity:.95}
-.gg-heat-meta{font-size:11px;color:var(--gg-text3);white-space:nowrap;padding-left:5px;line-height:1.3}
-.gg-gbody{position:relative;padding:8px 6px 12px 4px;overflow:auto;flex:1;min-height:0}
-.gg-gsvg{position:absolute;left:4px;top:8px;pointer-events:none;overflow:visible}
-.gg-gcards{position:relative}
-.gg-slot{height:52px;display:flex;align-items:center;min-width:0}
-.gg-save{border:1px solid var(--gg-border);border-radius:10px;background:var(--gg-bg1);padding:4px 8px;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative;overflow:hidden;width:100%;height:46px;justify-content:center;transition:background .12s ease,border-color .12s ease}
-.gg-save:hover{background:var(--gg-bg2);border-color:var(--gg-border2)}
-.gg-save.gg-wip{border-style:dashed;background:var(--gg-bg)}
-.gg-save.gg-head{border-color:var(--gg-accent)}
-.gg-save.gg-on{border-color:var(--gg-accent);background:var(--gg-bg2)}
-.gg-save.gg-focus{animation:gg-pulse .9s ease-out 2}
-.gg-save.gg-anim{animation:gg-pop .18s ease-out}
-.gg-save-top{display:flex;align-items:center;gap:5px;min-width:0}
-.gg-save-num{font-family:var(--gg-mono);font-size:11px;color:var(--gg-text3);flex:none}
-.gg-save-sub{font-size:12.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gg-text)}
-.gg-save-meta{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gg-text3);min-width:0}
-.gg-mini{display:flex;height:3px;border-radius:2px;overflow:hidden;background:var(--gg-bg2);flex:1;min-width:24px;max-width:70px;flex:none}
-.gg-mini-a{background:var(--gg-add)}
-.gg-mini-d{background:var(--gg-del)}
-.gg-pill{font-size:10.5px;line-height:1.5;padding:0 5px;border-radius:8px;border:1px solid var(--gg-border);color:var(--gg-text2);white-space:nowrap;flex:none;background:transparent}
-.gg-pill.gg-branch{color:var(--gg-accent);border-color:var(--gg-accent)}
-.gg-pill.gg-tag{color:var(--gg-warn);border-color:var(--gg-warn)}
-.gg-pill.gg-here{color:var(--gg-success);border-color:var(--gg-success);font-weight:600}
-.gg-gapchip{font-size:11px;color:var(--gg-text3);padding:1px 4px;border-left:2px dashed var(--gg-border2);margin:0 0 2px 2px}
-.gg-drawer{border:1px solid var(--gg-border2);border-radius:10px;background:var(--gg-bg1);padding:8px 9px;margin:8px 0 10px;flex:none}
-.gg-drawer-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--gg-text);margin-bottom:5px}
-.gg-drawer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.gg-dact{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left;padding:3px 7px}
-.gg-dact small{font-size:10px;color:var(--gg-text3);font-weight:400}
-.gg-drawer-files{max-height:180px;overflow:auto;margin-top:6px}
-.gg-cmpbar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--gg-bg2);border-radius:8px;margin:6px 0;font-size:11.5px;color:var(--gg-text2);flex-wrap:wrap}
-.gg-tagbox{display:flex;gap:6px;align-items:center;padding:4px 0;flex-wrap:wrap}
-.gg-cats{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:4px 0}
-.gg-cat{cursor:pointer}
-.gg-cat:hover{border-color:var(--gg-accent);color:var(--gg-accent)}
-.gg-cat.gg-on{border-color:var(--gg-accent);color:var(--gg-accent);background:var(--gg-bg2)}
-@keyframes gg-pop{0%{opacity:0;transform:translateY(-4px) scale(.985)}100%{opacity:1;transform:none}}
-@keyframes gg-pulse{0%{box-shadow:0 0 0 0 rgba(35,134,224,.35)}100%{box-shadow:0 0 0 9px rgba(35,134,224,0)}}
-@keyframes gg-breathe{0%,100%{opacity:.35}50%{opacity:1}}
-.gg-wip-ring{animation:gg-breathe 2.6s ease-in-out infinite}
-.gg-shield{animation:none}
+    const GSP_GRAPH_CSS = `
+.gsp-shield{width:16px;height:16px;flex:none;display:block}
+.gsp-echo{display:flex;align-items:center;gap:6px;margin:6px 8px 0;padding:3px 8px;border-radius:8px;background:var(--gsp-bg2);color:var(--gsp-text2);font-size:11.5px;flex:none}
+.gsp-echo code{font-family:var(--gsp-mono);color:var(--gsp-text);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-echo-x{border:0;background:transparent;color:var(--gsp-text3);cursor:pointer;font-size:12px;padding:0 2px}
+.gsp-gwrap{display:flex;flex-direction:column;min-height:0;flex:1}
+.gsp-gtoolbar{display:flex;gap:5px;align-items:center;padding:6px 6px 5px;flex-wrap:wrap;flex:none;border-bottom:1px solid var(--gsp-border)}
+.gsp-gsearch{font:12px/1.4 inherit;background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:2px 7px;color:var(--gsp-text);flex:1;min-width:90px}
+.gsp-gsearch:focus{outline:none;border-color:var(--gsp-accent)}
+.gsp-gsel{font:12px/1.4 inherit;background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:2px 4px;color:var(--gsp-text);max-width:110px}
+.gsp-heat{display:flex;align-items:flex-end;gap:2px;height:24px;padding:3px 6px 4px;border-bottom:1px dashed var(--gsp-border);flex:none;overflow:hidden}
+.gsp-heat-bar{flex:1;min-width:2px;max-width:9px;border-radius:2px 2px 0 0;background:var(--gsp-accent);opacity:.4}
+.gsp-heat-bar.gsp-hot{opacity:.95}
+.gsp-heat-meta{font-size:11px;color:var(--gsp-text3);white-space:nowrap;padding-left:5px;line-height:1.3}
+.gsp-gbody{position:relative;padding:8px 6px 12px 4px;overflow:auto;flex:1;min-height:0}
+.gsp-gsvg{position:absolute;left:4px;top:8px;pointer-events:none;overflow:visible}
+.gsp-gcards{position:relative}
+.gsp-slot{height:52px;display:flex;align-items:center;min-width:0}
+.gsp-save{border:1px solid var(--gsp-border);border-radius:10px;background:var(--gsp-bg1);padding:4px 8px;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative;overflow:hidden;width:100%;height:46px;justify-content:center;transition:background .12s ease,border-color .12s ease}
+.gsp-save:hover{background:var(--gsp-bg2);border-color:var(--gsp-border2)}
+.gsp-save.gsp-wip{border-style:dashed;background:var(--gsp-bg)}
+.gsp-save.gsp-head{border-color:var(--gsp-accent)}
+.gsp-save.gsp-on{border-color:var(--gsp-accent);background:var(--gsp-bg2)}
+.gsp-save.gsp-focus{animation:gsp-pulse .9s ease-out 2}
+.gsp-save.gsp-anim{animation:gsp-pop .18s ease-out}
+.gsp-save-top{display:flex;align-items:center;gap:5px;min-width:0}
+.gsp-save-num{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text3);flex:none}
+.gsp-save-sub{font-size:12.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text)}
+.gsp-save-meta{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gsp-text3);min-width:0}
+.gsp-mini{display:flex;height:3px;border-radius:2px;overflow:hidden;background:var(--gsp-bg2);flex:1;min-width:24px;max-width:70px;flex:none}
+.gsp-mini-a{background:var(--gsp-add)}
+.gsp-mini-d{background:var(--gsp-del)}
+.gsp-pill{font-size:10.5px;line-height:1.5;padding:0 5px;border-radius:8px;border:1px solid var(--gsp-border);color:var(--gsp-text2);white-space:nowrap;flex:none;background:transparent}
+.gsp-pill.gsp-branch{color:var(--gsp-accent);border-color:var(--gsp-accent)}
+.gsp-pill.gsp-tag{color:var(--gsp-warn);border-color:var(--gsp-warn)}
+.gsp-pill.gsp-here{color:var(--gsp-success);border-color:var(--gsp-success);font-weight:600}
+.gsp-gapchip{font-size:11px;color:var(--gsp-text3);padding:1px 4px;border-left:2px dashed var(--gsp-border2);margin:0 0 2px 2px}
+.gsp-drawer{border:1px solid var(--gsp-border2);border-radius:10px;background:var(--gsp-bg1);padding:8px 9px;margin:8px 0 10px;flex:none}
+.gsp-drawer-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--gsp-text);margin-bottom:5px}
+.gsp-drawer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.gsp-dact{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left;padding:3px 7px}
+.gsp-dact small{font-size:10px;color:var(--gsp-text3);font-weight:400}
+.gsp-drawer-files{max-height:180px;overflow:auto;margin-top:6px}
+.gsp-cmpbar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--gsp-bg2);border-radius:8px;margin:6px 0;font-size:11.5px;color:var(--gsp-text2);flex-wrap:wrap}
+.gsp-tagbox{display:flex;gap:6px;align-items:center;padding:4px 0;flex-wrap:wrap}
+.gsp-cats{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.gsp-cat{cursor:pointer}
+.gsp-cat:hover{border-color:var(--gsp-accent);color:var(--gsp-accent)}
+.gsp-cat.gsp-on{border-color:var(--gsp-accent);color:var(--gsp-accent);background:var(--gsp-bg2)}
+@keyframes gsp-pop{0%{opacity:0;transform:translateY(-4px) scale(.985)}100%{opacity:1;transform:none}}
+@keyframes gsp-pulse{0%{box-shadow:0 0 0 0 rgba(35,134,224,.35)}100%{box-shadow:0 0 0 9px rgba(35,134,224,0)}}
+@keyframes gsp-breathe{0%,100%{opacity:.35}50%{opacity:1}}
+.gsp-wip-ring{animation:gsp-breathe 2.6s ease-in-out infinite}
+.gsp-shield{animation:none}
 @media (prefers-reduced-motion: reduce){
-  .gg-save.gg-anim,.gg-save.gg-focus,.gg-wip-ring{animation:none}
-  .gg-save{transition:none}
+  .gsp-save.gsp-anim,.gsp-save.gsp-focus,.gsp-wip-ring{animation:none}
+  .gsp-save{transition:none}
 }
 `
 
@@ -2273,22 +2273,22 @@ window.__ModuleLoader__.load({
       if (!state || state === 'clean') return null
       const label = gitMode ? state : fmt(t, 'status.' + state)
       return h('span', {
-        className: 'gg-badge',
+        className: 'gsp-badge',
         style: {
-          color: STATE_COLOR[state] || 'var(--gg-text2)',
-          border: '1px solid ' + (STATE_COLOR[state] || 'var(--gg-border)'),
+          color: STATE_COLOR[state] || 'var(--gsp-text2)',
+          border: '1px solid ' + (STATE_COLOR[state] || 'var(--gsp-border)'),
         },
       }, label)
     }
 
     function ModeSwitch({ mode, onMode, t }) {
-      return h('div', { className: 'gg-mode', title: fmt(t, mode === 'plain' ? 'mode.plainHint' : 'mode.gitHint') },
+      return h('div', { className: 'gsp-mode', title: fmt(t, mode === 'plain' ? 'mode.plainHint' : 'mode.gitHint') },
         h('button', {
-          className: 'gg-mode-btn' + (mode === 'plain' ? ' gg-on' : ''),
+          className: 'gsp-mode-btn' + (mode === 'plain' ? ' gsp-on' : ''),
           onClick: () => onMode('plain'),
         }, fmt(t, 'mode.plain')),
         h('button', {
-          className: 'gg-mode-btn' + (mode === 'git' ? ' gg-on' : ''),
+          className: 'gsp-mode-btn' + (mode === 'git' ? ' gsp-on' : ''),
           onClick: () => onMode('git'),
         }, fmt(t, 'mode.git')))
     }
@@ -2302,45 +2302,45 @@ window.__ModuleLoader__.load({
         const lazyState = lazy.get(node.path)
         const caret = node.collapsed ? '·' : isOpen ? '▾' : '▸'
         const rowChildren = [
-          h('span', { className: 'gg-tree-caret', key: 'c' }, caret),
-          h('span', { className: 'gg-tree-name', key: 'n' }, node.name + (node.collapsed && node.fileCount ? ' (' + node.fileCount + ')' : '')),
+          h('span', { className: 'gsp-tree-caret', key: 'c' }, caret),
+          h('span', { className: 'gsp-tree-name', key: 'n' }, node.name + (node.collapsed && node.fileCount ? ' (' + node.fileCount + ')' : '')),
         ]
         if (node.state && node.state !== 'clean' && node.state !== 'ignored') {
           rowChildren.push(h(StatusBadge, { key: 'b', state: node.state, t, gitMode }))
         }
         if (node.ignored) rowChildren.push(h(StatusBadge, { key: 'i', state: 'ignored', t, gitMode }))
-        if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gg-stat gg-add', key: 'a' }, '+' + adds))
-        if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gg-stat gg-del', key: 'd' }, '-' + dels))
+        if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-add', key: 'a' }, '+' + adds))
+        if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-del', key: 'd' }, '-' + dels))
         return h('div', null,
           h('div', {
-            className: 'gg-tree-row gg-click',
+            className: 'gsp-tree-row gsp-click',
             style: pad,
             onClick: () => onToggleDir(node),
           }, rowChildren),
           lazyState && lazyState.loading
-            ? h('div', { className: 'gg-tree-row gg-dim', style: { paddingLeft: (19 + depth * 13) + 'px' } }, fmt(t, 'tree.loading'))
+            ? h('div', { className: 'gsp-tree-row gsp-dim', style: { paddingLeft: (19 + depth * 13) + 'px' } }, fmt(t, 'tree.loading'))
             : null)
       }
       const rowChildren = [
         h('input', {
           key: 'k',
           type: 'checkbox',
-          className: 'gg-check',
+          className: 'gsp-check',
           checked: !!(picked && picked.has(node.path)),
           onClick: e => e.stopPropagation(),
           onChange: () => onPick && onPick(node.path),
         }),
-        h('span', { className: 'gg-tree-caret', key: 'c' }, ''),
+        h('span', { className: 'gsp-tree-caret', key: 'c' }, ''),
         h('span', {
           key: 'n',
-          className: 'gg-tree-name' + (node.state === 'clean' || node.ignored ? ' gg-dim' : ''),
+          className: 'gsp-tree-name' + (node.state === 'clean' || node.ignored ? ' gsp-dim' : ''),
         }, node.name + (node.renameFrom && !showChangedOnly ? ' ← ' + node.renameFrom.split('/').pop() : '')),
       ]
       if (node.state !== 'clean') rowChildren.push(h(StatusBadge, { key: 'b', state: node.state, t, gitMode }))
-      if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gg-stat gg-add', key: 'a' }, '+' + adds))
-      if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gg-stat gg-del', key: 'd' }, '-' + dels))
+      if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-add', key: 'a' }, '+' + adds))
+      if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-del', key: 'd' }, '-' + dels))
       return h('div', {
-        className: 'gg-tree-row gg-click',
+        className: 'gsp-tree-row gsp-click',
         style: pad,
         onClick: () => onOpenFile(node),
       }, rowChildren)
@@ -2357,7 +2357,7 @@ window.__ModuleLoader__.load({
           for (const c of lazyState.children) out.push(renderTreeNode(c, depth + 1, ctx2))
         } else if (node.collapsed) {
           out.push(h('button', {
-            className: 'gg-dots',
+            className: 'gsp-dots',
             style: { paddingLeft: (19 + depth * 13) + 'px' },
             onClick: () => ctx2.onToggleDir(node),
           }, fmt(ctx2.t, 'tree.more')))
@@ -2379,7 +2379,7 @@ window.__ModuleLoader__.load({
       const out = []
       for (const hk of hunks || []) {
         if (hk.header) {
-          out.push(h('div', { className: 'gg-hunk-h', key: 'h' + hk.oldStart + '-' + hk.newStart }, hk.header))
+          out.push(h('div', { className: 'gsp-hunk-h', key: 'h' + hk.oldStart + '-' + hk.newStart }, hk.header))
         }
         let oldNo = hk.oldStart
         let newNo = hk.newStart
@@ -2387,18 +2387,18 @@ window.__ModuleLoader__.load({
           // 冲突标记行（<<<<<<< / ======= / >>>>>>> / |||||||）整行高亮，
           // 行首可能带 unified/combined diff 的前缀，先剥掉再判定。
           const conflictLn = isConflictLine(ln)
-          const cls = conflictLn ? 'gg-conflict' : ln.startsWith('+') ? 'gg-add' : ln.startsWith('-') ? 'gg-del' : ''
+          const cls = conflictLn ? 'gsp-conflict' : ln.startsWith('+') ? 'gsp-add' : ln.startsWith('-') ? 'gsp-del' : ''
           const oldCol = ln.startsWith('+') ? '' : String(oldNo)
           const newCol = ln.startsWith('-') ? '' : String(newNo)
           if (!ln.startsWith('+')) oldNo += 1
           if (!ln.startsWith('-')) newNo += 1
-          out.push(h('div', { className: 'gg-dl ' + cls, key: out.length },
-            h('span', { className: 'gg-dl-no' }, oldCol),
-            h('span', { className: 'gg-dl-no' }, newCol),
-            h('span', { className: 'gg-dl-c' }, ln)))
+          out.push(h('div', { className: 'gsp-dl ' + cls, key: out.length },
+            h('span', { className: 'gsp-dl-no' }, oldCol),
+            h('span', { className: 'gsp-dl-no' }, newCol),
+            h('span', { className: 'gsp-dl-c' }, ln)))
         }
       }
-      return h('div', { className: 'gg-diff' }, out)
+      return h('div', { className: 'gsp-diff' }, out)
     }
 
     function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData, onAskContext, branch }) {
@@ -2453,95 +2453,95 @@ window.__ModuleLoader__.load({
       }, [busy, onApplyConflict, loadConf, onMutated])
 
       const head = [
-        h('button', { className: 'gg-btn', onClick: onBack, key: 'back' }, '← ' + fmt(t, 'diff.back')),
-        h('span', { className: 'gg-diff-path', key: 'path' }, path),
+        h('button', { className: 'gsp-btn', onClick: onBack, key: 'back' }, '← ' + fmt(t, 'diff.back')),
+        h('span', { className: 'gsp-diff-path', key: 'path' }, path),
       ]
       if (diff && diff.error === 'ignored') {
-        return h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-diff-head' }, head),
-          h('div', { className: 'gg-note' }, fmt(t, 'diff.ignored')))
+        return h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-diff-head' }, head),
+          h('div', { className: 'gsp-note' }, fmt(t, 'diff.ignored')))
       }
       if (canStage) {
-        head.push(h('div', { className: 'gg-toggleset', key: 'modes' },
+        head.push(h('div', { className: 'gsp-toggleset', key: 'modes' },
           h('button', {
-            className: 'gg-viewbtn' + (mode !== 'staged' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (mode !== 'staged' ? ' gsp-on' : ''),
             onClick: () => onDiffMode('worktree'),
           }, fmt(t, 'diff.worktreeMode')),
           h('button', {
-            className: 'gg-viewbtn' + (mode === 'staged' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (mode === 'staged' ? ' gsp-on' : ''),
             onClick: () => onDiffMode('staged'),
           }, fmt(t, 'diff.stagedMode'))))
       }
-      if (!diff) return h('div', { className: 'gg-body' }, h('div', { className: 'gg-diff-head' }, head), h('div', { className: 'gg-loading' }, fmt(t, 'common.loading')))
+      if (!diff) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-diff-head' }, head), h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
 
       const view = normalizeNewFileDiff(diff)
       const notes = []
-      if (view.binary) notes.push(h('div', { className: 'gg-note', key: 'bin' }, fmt(t, 'diff.binary')))
-      if (view.truncated) notes.push(h('div', { className: 'gg-note', key: 'trunc' }, fmt(t, 'diff.truncated')))
+      if (view.binary) notes.push(h('div', { className: 'gsp-note', key: 'bin' }, fmt(t, 'diff.binary')))
+      if (view.truncated) notes.push(h('div', { className: 'gsp-note', key: 'trunc' }, fmt(t, 'diff.truncated')))
       if (view.mode === 'new' && !view.binary) {
-        notes.push(h('div', { className: 'gg-note', key: 'new' }, fmt(t, 'diff.newFile')))
-        if (view.lineCount) notes.push(h('div', { className: 'gg-note', key: 'newn' }, fmt(t, 'diff.newFileTitle', { n: view.lineCount })))
+        notes.push(h('div', { className: 'gsp-note', key: 'new' }, fmt(t, 'diff.newFile')))
+        if (view.lineCount) notes.push(h('div', { className: 'gsp-note', key: 'newn' }, fmt(t, 'diff.newFileTitle', { n: view.lineCount })))
       }
-      if (view.error && view.plain) notes.push(h('div', { className: 'gg-err', key: 'err' }, view.plain))
+      if (view.error && view.plain) notes.push(h('div', { className: 'gsp-err', key: 'err' }, view.plain))
 
       // 冲突是"选择"，不是"报错"：每个块给三个按钮，选完立刻写回文件。
-      const conflictCard = conf && conf.count > 0 ? h('div', { className: 'gg-conflict-card' },
-        h('div', { className: 'gg-cblock-head', style: { fontWeight: 600 } }, fmt(t, 'conflict.resolveTitle', { n: conf.count })),
-        conf.blocks.map(b => h('div', { className: 'gg-cblock', key: 'cb' + b.id },
-          h('div', { className: 'gg-cblock-head' },
+      const conflictCard = conf && conf.count > 0 ? h('div', { className: 'gsp-conflict-card' },
+        h('div', { className: 'gsp-cblock-head', style: { fontWeight: 600 } }, fmt(t, 'conflict.resolveTitle', { n: conf.count })),
+        conf.blocks.map(b => h('div', { className: 'gsp-cblock', key: 'cb' + b.id },
+          h('div', { className: 'gsp-cblock-head' },
             fmt(t, 'conflict.block', { n: (b.id || 0) + 1 }) + ' · L' + b.startLine + '–' + b.endLine),
-          h('div', { className: 'gg-cside' },
+          h('div', { className: 'gsp-cside' },
             h('span', null, fmt(t, 'conflict.oursLabel') + (b.oursLabel ? '（' + b.oursLabel + '）' : '') + '：'),
-            h('span', { className: 'gg-cprev' }, b.oursPreview || '⋯')),
-          h('div', { className: 'gg-cside' },
+            h('span', { className: 'gsp-cprev' }, b.oursPreview || '⋯')),
+          h('div', { className: 'gsp-cside' },
             h('span', null, fmt(t, 'conflict.theirsLabel') + (b.theirsLabel ? '（' + b.theirsLabel + '）' : '') + '：'),
-            h('span', { className: 'gg-cprev' }, b.theirsPreview || '⋯')),
-          h('div', { className: 'gg-cbtns' },
-            h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
-            h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
-            h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
+            h('span', { className: 'gsp-cprev' }, b.theirsPreview || '⋯')),
+          h('div', { className: 'gsp-cbtns' },
+            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
           (() => {
             const d = aiFor(b.id)
             if (!d) return null
-            return h('div', { className: 'gg-cai' },
-              h('span', { className: 'gg-ai-badge' }, fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
-              d.reason ? h('div', { className: 'gg-ai-reason' }, fmt(t, 'diff.aiReason', { text: d.reason })) : null,
+            return h('div', { className: 'gsp-cai' },
+              h('span', { className: 'gsp-ai-badge' }, fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
+              d.reason ? h('div', { className: 'gsp-ai-reason' }, fmt(t, 'diff.aiReason', { text: d.reason })) : null,
               d.choice === 'custom'
                 ? h('div', null,
-                  h('div', { className: 'gg-ai-reason' }, fmt(t, 'diff.aiCustom')),
-                  h('div', { className: 'gg-ai-custom' }, d.customText || ''))
+                  h('div', { className: 'gsp-ai-reason' }, fmt(t, 'diff.aiCustom')),
+                  h('div', { className: 'gsp-ai-custom' }, d.customText || ''))
                 : null,
-              h('div', { className: 'gg-cai-actions' },
+              h('div', { className: 'gsp-cai-actions' },
                 h('button', {
-                  className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+                  className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
                   onClick: () => applyAI({ id: proposal.id, path, decisions: [d] }),
                 }, fmt(t, 'diff.aiAccept'))))
           })())),
-        h('div', { className: 'gg-cbtns' },
-          h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
-          h('button', { className: 'gg-btn gg-small', disabled: busy, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
+        h('div', { className: 'gsp-cbtns' },
+          h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
+          h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
           h('button', {
-            className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+            className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
             onClick: () => onAgentTask && onAgentTask('smartConflict', { path }),
           }, tl(t, gitMode, 'diff.aiSuggest')),
           proposal && aiDecisions.length > 0
             ? h('button', {
-              className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+              className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
               onClick: () => applyAI({ id: proposal.id, path, decisions: aiDecisions }),
             }, fmt(t, 'diff.aiAcceptAll'))
             : null,
           h(DiagnoseButton, {
-            t, api2, className: 'gg-btn gg-small gg-go',
+            t, api2, className: 'gsp-btn gsp-small gsp-go',
             label: fmt(t, 'conflict.aiDoctor'),
             payload: { kind: 'conflict', path, count: conf.count, text: conf.text || '' },
           }))) : null
 
       const hunks = view.hunks || []
       if (!view.error && !view.binary && hunks.length === 0) {
-        notes.push(h('div', { className: 'gg-note', key: 'empty' }, fmt(t, 'diff.empty')))
+        notes.push(h('div', { className: 'gsp-note', key: 'empty' }, fmt(t, 'diff.empty')))
       }
-      return h('div', { className: 'gg-body' },
-        h('div', { className: 'gg-diff-head' }, head),
+      return h('div', { className: 'gsp-body' },
+        h('div', { className: 'gsp-diff-head' }, head),
         conflictCard,
         notes,
         view.binary || hunks.length === 0 ? null : h(DiffLines, { hunks }),
@@ -2556,15 +2556,15 @@ window.__ModuleLoader__.load({
       const changed = s.changed || 0
       const conflicts = s.conflicts || 0
       const files = s.files || 0
-      let tint = 'var(--gg-success)'
+      let tint = 'var(--gsp-success)'
       let key = 'graph.shield.clean'
       let n = 0
-      if (conflicts > 0) { tint = 'var(--gg-warn)'; key = 'graph.shield.conflict'; n = conflicts }
-      else if (files >= 8) { tint = 'var(--gg-warn)'; key = 'graph.shield.heavy'; n = files }
-      else if (changed > 0) { tint = 'var(--gg-accent)'; key = 'graph.shield.light'; n = changed }
+      if (conflicts > 0) { tint = 'var(--gsp-warn)'; key = 'graph.shield.conflict'; n = conflicts }
+      else if (files >= 8) { tint = 'var(--gsp-warn)'; key = 'graph.shield.heavy'; n = files }
+      else if (changed > 0) { tint = 'var(--gsp-accent)'; key = 'graph.shield.light'; n = changed }
       const label = fmt(t, key, { n })
       return h('svg', {
-        className: 'gg-shield', viewBox: '0 0 24 24', role: 'img', 'aria-label': label,
+        className: 'gsp-shield', viewBox: '0 0 24 24', role: 'img', 'aria-label': label,
       },
         h('title', null, label),
         h('path', {
@@ -2584,31 +2584,31 @@ window.__ModuleLoader__.load({
       const list = heat || []
       const hs = heatScale(list, 16)
       const peak = list.reduce((m, d) => Math.max(m, heatCountOf(d)), 0)
-      return h('div', { className: 'gg-heat', title: fmt(t, 'graph.heat') },
+      return h('div', { className: 'gsp-heat', title: fmt(t, 'graph.heat') },
         (hs.length ? hs : [2]).map((hgt, i) => {
           const item = list[i]
           const cnt = heatCountOf(item)
           const dateLabel = (item && typeof item === 'object' && item.date) ? item.date : (list.length ? ('-' + (list.length - 1 - i) + 'd') : '')
           return h('span', {
             key: 'h' + i,
-            className: 'gg-heat-bar' + (cnt && cnt === peak && peak > 0 ? ' gg-hot' : ''),
+            className: 'gsp-heat-bar' + (cnt && cnt === peak && peak > 0 ? ' gsp-hot' : ''),
             style: { height: hgt + 'px' },
             title: (dateLabel ? dateLabel + ' · ' : '') + String(cnt),
           })
         }),
-        h('span', { className: 'gg-heat-meta' },
+        h('span', { className: 'gsp-heat-meta' },
           fmt(t, 'graph.heat.commits', { n: commits || 0 }) + ' · ' + fmt(t, 'graph.heat.tags', { n: tags || 0 })))
     }
 
     // ── 版本树：存档槽位卡片 ────────────────────────────────────────────────────
     function SaveCard({ row, total, t, gitMode, active, focus, onOpen, onGoFiles, onCompare, comparing, accent }) {
       const isWip = row.kind === 'wip'
-      const cls = ['gg-save']
-      if (isWip) cls.push('gg-wip')
-      if (row.isHead) cls.push('gg-head')
-      if (active) cls.push('gg-on')
-      if (focus) cls.push('gg-focus')
-      if (row.gap) cls.push('gg-anim')
+      const cls = ['gsp-save']
+      if (isWip) cls.push('gsp-wip')
+      if (row.isHead) cls.push('gsp-head')
+      if (active) cls.push('gsp-on')
+      if (focus) cls.push('gsp-focus')
+      if (row.gap) cls.push('gsp-anim')
       const refs = Array.isArray(row.refs) ? row.refs : []
       const tags = refs.filter(r => r.type === 'tag')
       const branches = refs.filter(r => r.type === 'branch' || (r.type === 'head' && r.name && r.name !== 'HEAD'))
@@ -2626,27 +2626,27 @@ window.__ModuleLoader__.load({
         onClick: () => (isWip ? onGoFiles() : onOpen(row)),
         onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); isWip ? onGoFiles() : onOpen(row) } },
       },
-        h('div', { className: 'gg-save-top' },
-          h('span', { className: 'gg-save-num' },
+        h('div', { className: 'gsp-save-top' },
+          h('span', { className: 'gsp-save-num' },
             isWip ? fmt(t, 'graph.wipNode') : '#' + String((total || 0) - (row.index || 0))),
-          h('span', { className: 'gg-save-sub' }, title),
-          here ? h('span', { className: 'gg-pill gg-here' }, fmt(t, 'graph.here')) : null,
-          row.isMerge ? h('span', { className: 'gg-pill gg-merge' }, fmt(t, 'graph.mergeTag')) : null),
-        h('div', { className: 'gg-save-meta' },
-          branches.slice(0, 1).map(r => h('span', { className: 'gg-pill gg-branch', key: 'b' + r.name }, r.name)),
-          tags.slice(0, 2).map(r => h('span', { className: 'gg-pill gg-tag', key: 't' + r.name }, r.name)),
-          remotes.slice(0, 1).map(r => h('span', { className: 'gg-pill gg-remote', key: 'r' + r.name }, r.name)),
+          h('span', { className: 'gsp-save-sub' }, title),
+          here ? h('span', { className: 'gsp-pill gsp-here' }, fmt(t, 'graph.here')) : null,
+          row.isMerge ? h('span', { className: 'gsp-pill gsp-merge' }, fmt(t, 'graph.mergeTag')) : null),
+        h('div', { className: 'gsp-save-meta' },
+          branches.slice(0, 1).map(r => h('span', { className: 'gsp-pill gsp-branch', key: 'b' + r.name }, r.name)),
+          tags.slice(0, 2).map(r => h('span', { className: 'gsp-pill gsp-tag', key: 't' + r.name }, r.name)),
+          remotes.slice(0, 1).map(r => h('span', { className: 'gsp-pill gsp-remote', key: 'r' + r.name }, r.name)),
           isWip
             ? h('span', null, fmt(t, 'graph.wipGo'))
             : [
-              sum > 0 ? h('span', { className: 'gg-mini', key: 'mini' },
-                h('span', { className: 'gg-mini-a', style: { width: Math.max(6, Math.round((adds / sum) * 100)) + '%' } }),
-                h('span', { className: 'gg-mini-d', style: { width: Math.max(6, Math.round((dels / sum) * 100)) + '%' } })) : null,
+              sum > 0 ? h('span', { className: 'gsp-mini', key: 'mini' },
+                h('span', { className: 'gsp-mini-a', style: { width: Math.max(6, Math.round((adds / sum) * 100)) + '%' } }),
+                h('span', { className: 'gsp-mini-d', style: { width: Math.max(6, Math.round((dels / sum) * 100)) + '%' } })) : null,
               sum > 0 ? h('span', { key: 'stat' }, '+' + adds + '/' + '-' + dels) : null,
               h('span', { key: 'time' }, shortDate(row.date)),
             ],
           comparing ? h('button', {
-            className: 'gg-pill gg-branch', type: 'button', style: { cursor: 'pointer' },
+            className: 'gsp-pill gsp-branch', type: 'button', style: { cursor: 'pointer' },
             onClick: e => { e.stopPropagation(); onCompare(row) },
           }, fmt(t, 'graph.drawer.compareTo')) : null))
     }
@@ -2694,54 +2694,54 @@ window.__ModuleLoader__.load({
         setTagName('')
         onMutated && onMutated()
       }
-      return h('div', { className: 'gg-drawer' },
-        h('div', { className: 'gg-drawer-h' },
+      return h('div', { className: 'gsp-drawer' },
+        h('div', { className: 'gsp-drawer-h' },
           h('span', null, num + ' · ' + (row.subject || fmt(t, 'graph.noSubject'))),
           h('span', { style: { flex: 1 } }),
-          h('button', { className: 'gg-btn gg-ghost gg-small', onClick: onClose }, fmt(t, 'graph.drawer.close'))),
-        h('div', { className: 'gg-note' }, (row.author || '') + ' · ' + shortDate(row.date) + ' · ' + fmt(t, 'graph.fileCount', { n: row.files || 0 })),
+          h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: onClose }, fmt(t, 'graph.drawer.close'))),
+        h('div', { className: 'gsp-note' }, (row.author || '') + ' · ' + shortDate(row.date) + ' · ' + fmt(t, 'graph.fileCount', { n: row.files || 0 })),
 
-        h('div', { className: 'gg-drawer-actions' },
+        h('div', { className: 'gsp-drawer-actions' },
           h('button', {
-            className: 'gg-btn gg-dact gg-go',
+            className: 'gsp-btn gsp-dact gsp-go',
             onClick: () => onStart('branch', { branchName: 'copy-' + (row.short || 'save'), hash }),
           }, tl(t, gitMode, 'graph.drawer.openCopy'), h('small', null, 'git checkout -b copy-' + (row.short || '') + ' ' + (row.short || ''))),
           h('button', {
-            className: 'gg-btn gg-dact',
+            className: 'gsp-btn gsp-dact',
             onClick: () => onStart('rollback', { hash }),
           }, tl(t, gitMode, 'graph.drawer.load'), h('small', null, 'git checkout ' + (row.short || '') + ' -- .')),
           h('button', {
-            className: 'gg-btn gg-dact',
+            className: 'gsp-btn gsp-dact',
             onClick: () => onStart('rollbackSave', { hash }),
           }, tl(t, gitMode, 'graph.drawer.loadSave'), h('small', null, fmt(t, 'graph.drawer.zeroRisk'))),
           h('button', {
-            className: 'gg-btn gg-dact',
+            className: 'gsp-btn gsp-dact',
             onClick: () => onSetBase(row),
           }, tl(t, gitMode, 'graph.drawer.compare'), h('small', null, base ? '…' + base.short : 'git diff')),
           base && base.hash !== hash ? h('button', {
-            className: 'gg-btn gg-dact',
+            className: 'gsp-btn gsp-dact',
             onClick: () => onCompare(row),
           }, fmt(t, 'graph.drawer.compareTo') + ' (' + base.short + ')', h('small', null, 'git diff ' + base.short + '..' + (row.short || ''))) : null,
           h('button', {
-            className: 'gg-btn gg-dact gg-tone-ai',
+            className: 'gsp-btn gsp-dact gsp-tone-ai',
             onClick: () => onAgentTask && onAgentTask('explainCommit', { hash }),
           }, tl(t, gitMode, 'save.aiExplain'), h('small', null, 'git show ' + (row.short || '')))),
 
-        h('div', { className: 'gg-drawer-h', style: { marginTop: 8 } }, tl(t, gitMode, 'graph.drawer.files')),
+        h('div', { className: 'gsp-drawer-h', style: { marginTop: 8 } }, tl(t, gitMode, 'graph.drawer.files')),
         files === null
-          ? h('div', { className: 'gg-note' }, fmt(t, 'common.loading'))
+          ? h('div', { className: 'gsp-note' }, fmt(t, 'common.loading'))
           : (files.length === 0
-            ? h('div', { className: 'gg-note' }, fmt(t, 'common.noChanges'))
-            : h('div', { className: 'gg-drawer-files' }, files.map(f => h('div', { key: f.path },
+            ? h('div', { className: 'gsp-note' }, fmt(t, 'common.noChanges'))
+            : h('div', { className: 'gsp-drawer-files' }, files.map(f => h('div', { key: f.path },
               h('div', {
-                className: 'gg-hist-file', style: { cursor: 'pointer' },
+                className: 'gsp-hist-file', style: { cursor: 'pointer' },
                 onClick: () => setOpenFile(openFile === f.path ? null : f.path),
               },
-                h('span', { className: 'gg-stat gg-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
-                h('span', { className: 'gg-stat gg-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-                h('span', { className: 'gg-dots2' }, f.path),
+                h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
+                h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
+                h('span', { className: 'gsp-dots2' }, f.path),
                 f.binary ? null : h('button', {
-                  className: 'gg-viewbtn gg-small', type: 'button',
+                  className: 'gsp-viewbtn gsp-small', type: 'button',
                   disabled: busyPath === f.path,
                   onClick: (e) => { e.stopPropagation(); restoreOne(f.path) },
                 }, busyPath === f.path ? fmt(t, 'common.loading') : fmt(t, 'graph.drawer.restoreFile'))),
@@ -2749,14 +2749,14 @@ window.__ModuleLoader__.load({
                 ? h(FileHistoryDiff, { api2, t, hash, path: f.path, parents: row.parents })
                 : null)))),
 
-        h('div', { className: 'gg-tagbox' },
+        h('div', { className: 'gsp-tagbox' },
           h('input', {
-            className: 'gg-input', style: { flex: 1, minWidth: 90 },
+            className: 'gsp-input', style: { flex: 1, minWidth: 90 },
             value: tagName, placeholder: fmt(t, 'graph.tag.ph'),
             onChange: e => setTagName(e.target.value),
           }),
-          h('button', { className: 'gg-btn gg-small', onClick: createTag }, fmt(t, 'graph.tag.create'))),
-        tagErr ? h('div', { className: 'gg-err' }, tagErr) : h('div', { className: 'gg-note' }, fmt(t, 'graph.tag.hint')))
+          h('button', { className: 'gsp-btn gsp-small', onClick: createTag }, fmt(t, 'graph.tag.create'))),
+        tagErr ? h('div', { className: 'gsp-err' }, tagErr) : h('div', { className: 'gsp-note' }, fmt(t, 'graph.tag.hint')))
     }
 
     /** 单文件时光机：parent..hash 的 diff（根提交没有 parent，直接看新增内容）。*/
@@ -2768,13 +2768,13 @@ window.__ModuleLoader__.load({
         api2('compareFile', { from, to: hash, path }).then(out => { if (alive) setDiff(out) })
         return () => { alive = false }
       }, [api2, hash, path, parents])
-      if (!diff) return h('div', { className: 'gg-note' }, fmt(t, 'common.loading'))
-      if (!diff.ok) return h('div', { className: 'gg-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
+      if (!diff) return h('div', { className: 'gsp-note' }, fmt(t, 'common.loading'))
+      if (!diff.ok) return h('div', { className: 'gsp-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
       const view = diff.file || diff.diff || {}
-      if (view.binary) return h('div', { className: 'gg-note' }, fmt(t, 'diff.binary'))
+      if (view.binary) return h('div', { className: 'gsp-note' }, fmt(t, 'diff.binary'))
       const hunks = view.hunks || []
-      if (hunks.length === 0) return h('div', { className: 'gg-note' }, fmt(t, 'diff.empty'))
-      return h('div', { className: 'gg-diff', style: { padding: '2px 0 6px' } }, h(DiffLines, { hunks, t }))
+      if (hunks.length === 0) return h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))
+      return h('div', { className: 'gsp-diff', style: { padding: '2px 0 6px' } }, h(DiffLines, { hunks, t }))
     }
 
     // ── 版本树：穿越对比 ────────────────────────────────────────────────────────
@@ -2791,31 +2791,31 @@ window.__ModuleLoader__.load({
       }, [api2, cmp, path])
       const files = (cmp && cmp.files) || []
       const sum = (cmp && cmp.summary) || { files: 0, adds: 0, dels: 0 }
-      return h('div', { className: 'gg-drawer' },
-        h('div', { className: 'gg-drawer-h' },
+      return h('div', { className: 'gsp-drawer' },
+        h('div', { className: 'gsp-drawer-h' },
           h('span', null, fmt(t, 'graph.cmp.title')),
-          h('span', { className: 'gg-pill' }, cmp.baseLabel || ''),
-          h('span', { className: 'gg-pill gg-branch' }, (cmp.targetLabel || '')),
+          h('span', { className: 'gsp-pill' }, cmp.baseLabel || ''),
+          h('span', { className: 'gsp-pill gsp-branch' }, (cmp.targetLabel || '')),
           h('span', { style: { flex: 1 } }),
-          h('button', { className: 'gg-btn gg-ghost gg-small', onClick: onClear }, fmt(t, 'graph.cmp.clear'))),
+          h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: onClear }, fmt(t, 'graph.cmp.clear'))),
         sum.files === 0
-          ? h('div', { className: 'gg-note' }, fmt(t, 'graph.cmp.same'))
+          ? h('div', { className: 'gsp-note' }, fmt(t, 'graph.cmp.same'))
           : [
-            h('div', { className: 'gg-note', key: 'sum' },
+            h('div', { className: 'gsp-note', key: 'sum' },
               fmt(t, 'graph.cmp.files', { n: sum.files }) + '  +' + sum.adds + '/-' + sum.dels),
-            h('div', { className: 'gg-drawer-files', key: 'files' }, files.map(f => h('div', {
-              className: 'gg-hist-file', key: f.path, style: { cursor: 'pointer' },
+            h('div', { className: 'gsp-drawer-files', key: 'files' }, files.map(f => h('div', {
+              className: 'gsp-hist-file', key: f.path, style: { cursor: 'pointer' },
               onClick: () => setPath(path === f.path ? null : f.path),
             },
-              h('span', { className: 'gg-stat gg-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
-              h('span', { className: 'gg-stat gg-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-              h('span', { className: 'gg-dots2' }, f.path)))),
-            path ? h('div', { className: 'gg-diff', key: 'diff' },
-              !diff ? h('div', { className: 'gg-note' }, fmt(t, 'common.loading'))
-                : !diff.ok ? h('div', { className: 'gg-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
+              h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
+              h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
+              h('span', { className: 'gsp-dots2' }, f.path)))),
+            path ? h('div', { className: 'gsp-diff', key: 'diff' },
+              !diff ? h('div', { className: 'gsp-note' }, fmt(t, 'common.loading'))
+                : !diff.ok ? h('div', { className: 'gsp-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
                   : ((diff.file || diff.diff) && (diff.file || diff.diff).hunks && (diff.file || diff.diff).hunks.length
                     ? h(DiffLines, { hunks: (diff.file || diff.diff).hunks, t })
-                    : h('div', { className: 'gg-note' }, fmt(t, 'diff.empty')))) : null,
+                    : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty')))) : null,
           ])
     }
 
@@ -2828,17 +2828,17 @@ window.__ModuleLoader__.load({
         return h('g', { key: 'n' + r.hash },
           h('circle', {
             cx, cy: r.cy, r: 5.6, fill: 'none', stroke: col,
-            strokeWidth: 1.6, strokeDasharray: '2.5 2.5', className: 'gg-wip-ring',
+            strokeWidth: 1.6, strokeDasharray: '2.5 2.5', className: 'gsp-wip-ring',
           }),
           h('circle', { cx, cy: r.cy, r: 1.9, fill: col, opacity: 0.85 }))
       }
       return h('g', { key: 'n' + r.hash },
         r.isHead ? h('circle', {
-          cx, cy: r.cy, r: 9.4, fill: 'none', stroke: 'var(--gg-accent)',
+          cx, cy: r.cy, r: 9.4, fill: 'none', stroke: 'var(--gsp-accent)',
           strokeWidth: 1.3, strokeDasharray: '2.4 2.6', opacity: 0.95,
         }) : null,
         r.isMerge ? h('circle', { cx, cy: r.cy, r: 7.4, fill: 'none', stroke: col, strokeWidth: 1.3, opacity: 0.75 }) : null,
-        h('circle', { cx, cy: r.cy, r: 4.8, fill: col, stroke: 'var(--gg-bg)', strokeWidth: 1.8 }))
+        h('circle', { cx, cy: r.cy, r: 4.8, fill: col, stroke: 'var(--gsp-bg)', strokeWidth: 1.8 }))
     }
 
     function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, saving, onMutated, onGoFiles, refreshKey, __initialData, onAgentTask, onAskContext }) {
@@ -2952,16 +2952,16 @@ window.__ModuleLoader__.load({
 
       const hasChanges = !!((snap && snap.summary && ((snap.summary.changed || 0) > 0 || (snap.summary.staged || 0) > 0)) || (data && (data.changed || 0) > 0))
       if (!data) {
-        return h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-loading' }, fmt(t, 'graph.loading') + (err ? ' · ' + err : '')))
+        return h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-loading' }, fmt(t, 'graph.loading') + (err ? ' · ' + err : '')))
       }
       if (rows.length === 0) {
-        return h('div', { className: 'gg-empty' },
+        return h('div', { className: 'gsp-empty' },
           h('h4', null, tl(t, gitMode, 'history.title')),
           h('p', null, fmt(t, 'graph.empty')),
-          h('p', { className: 'gg-note' }, fmt(t, 'graph.emptyHint')),
+          h('p', { className: 'gsp-note' }, fmt(t, 'graph.emptyHint')),
           h('button', {
-            className: 'gg-btn gg-go',
+            className: 'gsp-btn gsp-go',
             disabled: saving || !hasChanges, 'aria-busy': !!saving,
             onClick: onQuickSave,
             title: hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'),
@@ -2971,11 +2971,11 @@ window.__ModuleLoader__.load({
 
       // 地铁图：一条连续 SVG 轨道 + 与节点逐行对齐的存档条（绝对定位，不再堆叠卡片）。
       const graphSvg = h('svg', {
-        className: 'gg-gsvg', width: laid.width, height: laid.height + 6,
+        className: 'gsp-gsvg', width: laid.width, height: laid.height + 6,
         viewBox: '0 0 ' + laid.width + ' ' + (laid.height + 6),
         'aria-hidden': 'true',
       },
-        h('g', { className: 'gg-wires' }, laid.edges.map(e => h('path', {
+        h('g', { className: 'gsp-wires' }, laid.edges.map(e => h('path', {
           key: e.from + '>' + e.to,
           d: e.path,
           fill: 'none',
@@ -2985,16 +2985,16 @@ window.__ModuleLoader__.load({
           strokeLinecap: 'round',
           opacity: e.kind === 'wip' ? 0.65 : 0.95,
         }))),
-        h('g', { className: 'gg-knobs' }, laid.rows.map(r => graphKnob(r))))
+        h('g', { className: 'gsp-knobs' }, laid.rows.map(r => graphKnob(r))))
 
       const trackCards = laid.rows.map(r => h('div', {
-        className: 'gg-slot gg-slot-abs',
+        className: 'gsp-slot gsp-slot-abs',
         key: r.hash,
         'data-hash': r.hash,
         style: { top: r.y + 3, height: ROW_H - 8, left: laid.width + 12 },
       },
-        r.gap ? h('div', { className: 'gg-gapchip' }, fmt(t, 'graph.hidden', { n: r.gap })) : null,
-        r.tail ? h('div', { className: 'gg-gapchip' }, '… ' + fmt(t, 'graph.hidden', { n: r.tail })) : null,
+        r.gap ? h('div', { className: 'gsp-gapchip' }, fmt(t, 'graph.hidden', { n: r.gap })) : null,
+        r.tail ? h('div', { className: 'gsp-gapchip' }, '… ' + fmt(t, 'graph.hidden', { n: r.tail })) : null,
         h(SaveCard, {
           row: r, total, t, gitMode,
           accent: laneColor(typeof r.colorIndex === 'number' ? r.colorIndex : r.lane),
@@ -3016,52 +3016,52 @@ window.__ModuleLoader__.load({
               : '')
           : '')
 
-      const trackView = h('div', { className: 'gg-gtrack', style: { height: laid.height + 6 } }, graphSvg, trackCards)
+      const trackView = h('div', { className: 'gsp-gtrack', style: { height: laid.height + 6 } }, graphSvg, trackCards)
 
-      return h('div', { className: 'gg-gwrap' },
+      return h('div', { className: 'gsp-gwrap' },
         h(HeatStrip, { heat: data.heat, t, tags: (data.tags || []).length, commits: total }),
-        h('div', { className: 'gg-gtoolbar' },
+        h('div', { className: 'gsp-gtoolbar' },
           h('button', {
-            className: 'gg-viewbtn' + (scope === 'all' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (scope === 'all' ? ' gsp-on' : ''),
             onClick: () => setScope('all'),
           }, tl(t, gitMode, 'graph.scopeAll')),
           h('button', {
-            className: 'gg-viewbtn' + (scope === 'current' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (scope === 'current' ? ' gsp-on' : ''),
             onClick: () => setScope('current'),
           }, tl(t, gitMode, 'graph.scopeCurrent')),
           h('select', {
-            className: 'gg-gsel', value: branchFilter,
+            className: 'gsp-gsel', value: branchFilter,
             onChange: e => setBranchFilter(e.target.value),
           }, [h('option', { value: '', key: '' }, fmt(t, 'graph.allBranches'))].concat(
             lanes.map(n => h('option', { value: n, key: n }, n)))),
           h('button', {
-            className: 'gg-viewbtn' + (searchMode === 'message' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (searchMode === 'message' ? ' gsp-on' : ''),
             onClick: () => switchSearchMode('message'),
           }, tl(t, gitMode, 'graph.mode.message')),
           h('button', {
-            className: 'gg-viewbtn' + (searchMode === 'code' ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (searchMode === 'code' ? ' gsp-on' : ''),
             onClick: () => switchSearchMode('code'),
           }, tl(t, gitMode, 'graph.mode.code')),
           h('input', {
-            className: 'gg-gsearch', value: query,
+            className: 'gsp-gsearch', value: query,
             placeholder: fmt(t, searchMode === 'code' ? 'graph.searchCodePh' : 'graph.search'),
             onChange: e => { setQuery(e.target.value); if (searchMode === 'code') setCodeHashes(null) },
             onKeyDown: e => { if (e.key === 'Enter' && searchMode === 'code') runCodeSearch() },
           }),
           searchMode === 'code'
             ? h('button', {
-              className: 'gg-viewbtn', disabled: codeBusy || !query.trim(),
+              className: 'gsp-viewbtn', disabled: codeBusy || !query.trim(),
               onClick: runCodeSearch,
             }, codeBusy ? fmt(t, 'graph.searching') : fmt(t, 'graph.searchRun'))
             : null,
           // 按钮写"下一步动作"：折叠时点它展开，展开后点它折叠。
           h('button', {
-            className: 'gg-viewbtn' + (folded ? ' gg-on' : ''),
+            className: 'gsp-viewbtn' + (folded ? ' gsp-on' : ''),
             onClick: () => setFolded(!folded),
           }, fmt(t, folded ? 'graph.unfold' : 'graph.fold'))),
-        codeErr ? h('div', { className: 'gg-note' }, fmt(t, 'graph.codeErr', { msg: codeErr })) : null,
-        h('div', { className: 'gg-gbody', ref: scroller },
-          h('div', { className: 'gg-gsum' }, sumText),
+        codeErr ? h('div', { className: 'gsp-note' }, fmt(t, 'graph.codeErr', { msg: codeErr })) : null,
+        h('div', { className: 'gsp-gbody', ref: scroller },
+          h('div', { className: 'gsp-gsum' }, sumText),
           trackView),
         openRowData
           ? h(SaveDrawer, {
@@ -3076,25 +3076,25 @@ window.__ModuleLoader__.load({
           : null,
         cmp ? h(ComparePanel, { api2, t, cmp, onClear: () => setCmp(null) }) : null,
         base && !cmp
-          ? h('div', { className: 'gg-cmpbar' },
+          ? h('div', { className: 'gsp-cmpbar' },
             fmt(t, 'graph.cmp.base') + ': ' + base.short + ' · ' + (base.subject || ''),
             h('span', { style: { flex: 1 } }),
-            h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => setBase(null) }, fmt(t, 'graph.cmp.clear')))
+            h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => setBase(null) }, fmt(t, 'graph.cmp.clear')))
           : null,
-        h('div', { className: 'gg-cmpbar' },
+        h('div', { className: 'gsp-cmpbar' },
           h('button', {
-            className: 'gg-btn gg-small gg-go',
+            className: 'gsp-btn gsp-small gsp-go',
             disabled: saving || !hasChanges, 'aria-busy': !!saving,
             onClick: onQuickSave,
             title: hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'),
           }, fmt(t, saving ? 'busy.save' : 'graph.quickSave')),
-          h('span', { className: 'gg-note' }, hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'))),
+          h('span', { className: 'gsp-note' }, hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'))),
         h(ContextualAiBar, {
           t, gitMode, view: 'history',
           branch: (snap && snap.branch) || (data && data.branch) || '',
           onAsk: onAskContext,
         }),
-        toast ? h('div', { className: 'gg-note' }, toast) : null)
+        toast ? h('div', { className: 'gsp-note' }, toast) : null)
     }
 
 
@@ -3116,13 +3116,13 @@ window.__ModuleLoader__.load({
 
     /** 通过 api2 反查当前面板绑定的会话（与 triggerAgentTask 同一套绑定）。*/
     function panelSession(api2) {
-      const sid = api2 && api2.ggSessionId
+      const sid = api2 && api2.gspSessionId
       if (!sid || !ctxRef.current) return null
       try { return ctxRef.current.sessions?.binding?.(sid)?.session || null } catch (err) { return null }
     }
 
     function panelSnapshot(api2) {
-      const sid = api2 && api2.ggSessionId
+      const sid = api2 && api2.gspSessionId
       if (!sid) return null
       try { return storeFor(sid).snap || null } catch (err) { return null }
     }
@@ -3132,20 +3132,20 @@ window.__ModuleLoader__.load({
       const kind = payload.kind === 'conflict' ? 'conflict' : payload.kind === 'nl' ? 'nl' : 'error'
       if (kind === 'conflict') {
         return [
-          `我在 Git Guard 里解决合并冲突时卡住了：${String(payload.path || '')}（还有 ${Number(payload.count || 0)} 个冲突块）。`,
+          `我在 Git Save Point 里解决合并冲突时卡住了：${String(payload.path || '')}（还有 ${Number(payload.count || 0)} 个冲突块）。`,
           payload.text ? `冲突内容：\n${String(payload.text).slice(0, 2000)}` : '',
           '请用中文告诉我怎么逐块选择，以及处理完后如何继续。',
         ].filter(Boolean).join('\n')
       }
       if (kind === 'nl') {
         return [
-          '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
+          '我在 Git Save Point 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
           `用户指令：${String(payload.text || '').trim()}`,
-          '请结合当前仓库帮我在 Git Guard 里完成（高风险操作前先确认）。',
+          '请结合当前仓库帮我在 Git Save Point 里完成（高风险操作前先确认）。',
         ].filter(Boolean).join('\n')
       }
       return [
-        '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
+        '我在用 Git Save Point 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
         payload.raw ? `原始报错：${String(payload.raw).slice(0, 2000)}` : '',
         payload.plain ? `白话解释：${String(payload.plain)}` : '',
         payload.action ? `我当时想做的事：${String(payload.action)}` : '',
@@ -3200,18 +3200,18 @@ window.__ModuleLoader__.load({
         setNote(out.mode === 'session' ? fmt(t, 'remote.tutorSent')
           : out.mode === 'copied' ? fmt(t, 'remote.tutorCopied') : fmt(t, 'remote.tutorSelect'))
       }
-      return h('div', { className: 'gg-guide' },
-        h('button', { className: 'gg-viewbtn gg-guide-toggle', type: 'button', onClick: () => setOpen(v => !v) },
+      return h('div', { className: 'gsp-guide' },
+        h('button', { className: 'gsp-viewbtn gsp-guide-toggle', type: 'button', onClick: () => setOpen(v => !v) },
           fmt(t, open ? 'remote.guideHide' : 'remote.guideToggle')),
-        open ? h('div', { className: 'gg-guide-body' },
-          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep1')),
-          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep2')),
-          h('div', { className: 'gg-note' }, fmt(t, 'remote.guideStep3')),
-          h('pre', { className: 'gg-guide-format' }, fmt(t, 'remote.guideFormat'))) : null,
-        h('div', { className: 'gg-cbtns' },
-          h('button', { className: 'gg-btn gg-small gg-tone-ai', type: 'button', disabled: busy, onClick: teach },
+        open ? h('div', { className: 'gsp-guide-body' },
+          h('div', { className: 'gsp-note' }, fmt(t, 'remote.guideStep1')),
+          h('div', { className: 'gsp-note' }, fmt(t, 'remote.guideStep2')),
+          h('div', { className: 'gsp-note' }, fmt(t, 'remote.guideStep3')),
+          h('pre', { className: 'gsp-guide-format' }, fmt(t, 'remote.guideFormat'))) : null,
+        h('div', { className: 'gsp-cbtns' },
+          h('button', { className: 'gsp-btn gsp-small gsp-tone-ai', type: 'button', disabled: busy, onClick: teach },
             busy ? fmt(t, 'remote.tutorBusy') : fmt(t, 'remote.tutor'))),
-        note ? h('div', { className: 'gg-note' }, note) : null,
+        note ? h('div', { className: 'gsp-note' }, note) : null,
         ask ? h('textarea', { readOnly: true, value: ask, onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } } }) : null)
     }
 
@@ -3268,24 +3268,24 @@ window.__ModuleLoader__.load({
       const titleKey = showRemote ? 'error.remoteTitle' : isUpstream ? 'error.upstreamTitle' : 'error.identityTitle'
       const bodyKey = showRemote ? 'error.remoteBody' : isUpstream ? 'error.upstreamBody' : 'error.identityBody'
       const saveKey = showRemote ? 'config.apply' : isUpstream ? 'config.upstreamApply' : 'config.apply'
-      return h('div', { className: 'gg-config' },
-        h('div', { className: 'gg-config-title' }, fmt(t, titleKey)),
-        h('div', { className: 'gg-note' }, fmt(t, bodyKey)),
+      return h('div', { className: 'gsp-config' },
+        h('div', { className: 'gsp-config-title' }, fmt(t, titleKey)),
+        h('div', { className: 'gsp-note' }, fmt(t, bodyKey)),
         showRemote
-          ? h('label', { className: 'gg-param' }, fmt(t, 'config.remoteUrl'),
-            h('input', { className: 'gg-input', value: url, placeholder: 'https://github.com/you/repo.git', onChange: e => setUrl(e.target.value) }))
+          ? h('label', { className: 'gsp-param' }, fmt(t, 'config.remoteUrl'),
+            h('input', { className: 'gsp-input', value: url, placeholder: 'https://github.com/you/repo.git', onChange: e => setUrl(e.target.value) }))
           : isUpstream
             ? null
             : [
-              h('label', { className: 'gg-param', key: 'n' }, fmt(t, 'params.identityName'),
-                h('input', { className: 'gg-input', value: name, onChange: e => setName(e.target.value) })),
-              h('label', { className: 'gg-param', key: 'e' }, fmt(t, 'params.identityEmail'),
-                h('input', { className: 'gg-input', value: email, placeholder: 'you@example.com', onChange: e => setEmail(e.target.value) })),
+              h('label', { className: 'gsp-param', key: 'n' }, fmt(t, 'params.identityName'),
+                h('input', { className: 'gsp-input', value: name, onChange: e => setName(e.target.value) })),
+              h('label', { className: 'gsp-param', key: 'e' }, fmt(t, 'params.identityEmail'),
+                h('input', { className: 'gsp-input', value: email, placeholder: 'you@example.com', onChange: e => setEmail(e.target.value) })),
             ],
-        err ? h('div', { className: 'gg-err' }, err) : null,
+        err ? h('div', { className: 'gsp-err' }, err) : null,
         showRemote ? h(RemoteGuide, { t, api2 }) : null,
-        h('div', { className: 'gg-card-actions' },
-          h('button', { className: 'gg-btn gg-go', disabled: !canApply, onClick: apply },
+        h('div', { className: 'gsp-card-actions' },
+          h('button', { className: 'gsp-btn gsp-go', disabled: !canApply, onClick: apply },
             busy ? fmt(t, isUpstream && !showRemote ? 'config.upstreamBusy' : 'config.saving') : fmt(t, saveKey))))
     }
 
@@ -3307,11 +3307,11 @@ window.__ModuleLoader__.load({
         else if (out.mode === 'manual') setNote(fmt(t, 'diagnose.selectAll'))
         else setNote(fmt(t, 'diagnose.failed'))
       }, [api2, busy, payload, t])
-      return h('div', { className: 'gg-diag' },
-        h('div', { className: 'gg-cbtns' },
-          h('button', { className: className || 'gg-btn gg-small', disabled: busy, onClick: run },
+      return h('div', { className: 'gsp-diag' },
+        h('div', { className: 'gsp-cbtns' },
+          h('button', { className: className || 'gsp-btn gsp-small', disabled: busy, onClick: run },
             (busy ? '⋯ ' : '') + (label || fmt(t, 'diagnose.button')))),
-        note ? h('div', { className: 'gg-note' }, note) : null,
+        note ? h('div', { className: 'gsp-note' }, note) : null,
         prompt ? h('textarea', { readOnly: true, value: prompt, onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } } }) : null)
     }
 
@@ -3361,31 +3361,31 @@ window.__ModuleLoader__.load({
       const logs = (out.logs || []).filter(line => line.cmd || line.stderr || line.stdout)
       const notes = []
       if (out.completed?.length) {
-        notes.push(h('div', { className: 'gg-note gg-ok', key: 'commits' },
+        notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'commits' },
           fmt(t, 'agent.savedGroups', { n: out.completed.length }),
           out.completed.map(group => h('div', { key: group.hash || group.message },
             (group.hash || '').slice(0, 7) + ' · ' + group.message))))
       }
-      if (out.skipped?.length) notes.push(h('div', { className: 'gg-note', key: 'skips' },
+      if (out.skipped?.length) notes.push(h('div', { className: 'gsp-note', key: 'skips' },
         fmt(t, 'agent.skippedGroups', { n: out.skipped.length })))
       const needs = (!ok && (r.needsConfig || out.needsConfig)) || null
-      if (ok && r.recoveryId) notes.push(h('div', { className: 'gg-note gg-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
-      if (ok && r.recoveryFailed) notes.push(h('div', { className: 'gg-err', key: 'recf' }, fmt(t, 'result.recoveryFailed')))
+      if (ok && r.recoveryId) notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
+      if (ok && r.recoveryFailed) notes.push(h('div', { className: 'gsp-err', key: 'recf' }, fmt(t, 'result.recoveryFailed')))
       if (!ok) {
         const why = r.error || (out.error && out.error.message) || fmt(t, 'result.failed')
-        notes.push(h('div', { className: 'gg-err', key: 'why' }, unknown ? fmt(t, 'busy.network') : why))
-        if (r.failedStep) notes.push(h('div', { className: 'gg-note', key: 'step' }, '✗ ' + r.failedStep))
-        if (r.hint && !needs) notes.push(h('div', { className: 'gg-note', key: 'hint' }, r.hint))
+        notes.push(h('div', { className: 'gsp-err', key: 'why' }, unknown ? fmt(t, 'busy.network') : why))
+        if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, '✗ ' + r.failedStep))
+        if (r.hint && !needs) notes.push(h('div', { className: 'gsp-note', key: 'hint' }, r.hint))
       }
       const rawFromLogs = logs.map(l => (l && (l.stderr || l.stdout)) || '').filter(Boolean).join('\n')
       const rawErr = focusErrorLines(rawFromLogs || r.raw || (out.error && out.error.message) || r.error || '', 2000)
-      return h('div', { className: 'gg-runresult' },
-        h('div', { className: 'gg-runresult-head' },
-          h('span', { className: ok ? 'gg-ok' : 'gg-bad' }, unknown ? fmt(t, 'busy.unknown')
+      return h('div', { className: 'gsp-runresult' },
+        h('div', { className: 'gsp-runresult-head' },
+          h('span', { className: ok ? 'gsp-ok' : 'gsp-bad' }, unknown ? fmt(t, 'busy.unknown')
             : ok ? '✔ ' + fmt(t, 'result.ok') : '✖ ' + fmt(t, 'result.failed')),
           h('span', { style: { flex: 1 } }),
-          !ok && onRetry ? h('button', { className: 'gg-btn gg-small', onClick: onRetry }, fmt(t, 'result.retry')) : null,
-          h('button', { className: 'gg-btn gg-small', onClick: onClose }, '×')),
+          !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, 'result.retry')) : null,
+          h('button', { className: 'gsp-btn gsp-small', onClick: onClose }, '×')),
         notes,
         needs ? h(ConfigFix, { t, api2, needs, onRetry }) : null,
         !ok ? h(DiagnoseButton, {
@@ -3397,11 +3397,11 @@ window.__ModuleLoader__.load({
             action: String(out._actionKey || ''),
           },
         }) : null,
-        logs.length > 0 ? h('div', { className: 'gg-term' }, logs.map((l, i) => h('div', { key: i },
-          h('div', { className: 'gg-term-cmd' }, '$ ' + l.cmd),
-          l.stdout ? h('pre', { className: 'gg-term-out' }, l.stdout) : null,
-          l.stderr ? h('pre', { className: 'gg-term-err' }, l.code ? focusErrorLines(l.stderr, 4000) : l.stderr) : null))) : (
-          !ok && r.raw ? h('div', { className: 'gg-term' }, h('pre', { className: 'gg-term-err' }, focusErrorLines(r.raw, 4000))) : null))
+        logs.length > 0 ? h('div', { className: 'gsp-term' }, logs.map((l, i) => h('div', { key: i },
+          h('div', { className: 'gsp-term-cmd' }, '$ ' + l.cmd),
+          l.stdout ? h('pre', { className: 'gsp-term-out' }, l.stdout) : null,
+          l.stderr ? h('pre', { className: 'gsp-term-err' }, l.code ? focusErrorLines(l.stderr, 4000) : l.stderr) : null))) : (
+          !ok && r.raw ? h('div', { className: 'gsp-term' }, h('pre', { className: 'gsp-term-err' }, focusErrorLines(r.raw, 4000))) : null))
     }
 
     function CommitStylePicker({ t, style, custom, onSave, compact }) {
@@ -3445,26 +3445,26 @@ window.__ModuleLoader__.load({
       const meta = styleMetaOf(picked)
       const templates = ['style.tpl1', 'style.tpl2', 'style.tpl3']
 
-      return h('div', { className: 'gg-style-wrap' },
-        h('div', { className: 'gg-style-opts' }, COMMIT_STYLE_LIST.map(item => h('button', {
+      return h('div', { className: 'gsp-style-wrap' },
+        h('div', { className: 'gsp-style-opts' }, COMMIT_STYLE_LIST.map(item => h('button', {
           key: item.id,
           type: 'button',
           disabled: busy,
-          className: 'gg-style-opt' + (picked === item.id ? ' gg-on' : ''),
+          className: 'gsp-style-opt' + (picked === item.id ? ' gsp-on' : ''),
           onClick: () => pickOption(item.id),
         }, fmt(t, item.labelKey)))),
         !compact && picked !== 'custom'
-          ? h('div', { className: 'gg-style-ex' }, fmt(t, 'style.example', { ex: fmt(t, meta.exKey) }))
+          ? h('div', { className: 'gsp-style-ex' }, fmt(t, 'style.example', { ex: fmt(t, meta.exKey) }))
           : null,
         picked === 'custom'
-          ? h('div', { className: 'gg-style-custom' },
-            h('div', { className: 'gg-style-opts' }, templates.map(tk => h('button', {
-              key: tk, type: 'button', className: 'gg-ai-chip', disabled: busy,
+          ? h('div', { className: 'gsp-style-custom' },
+            h('div', { className: 'gsp-style-opts' }, templates.map(tk => h('button', {
+              key: tk, type: 'button', className: 'gsp-ai-chip', disabled: busy,
               onClick: () => { setDraft(fmt(t, tk)); setNote('') },
             }, fmt(t, tk)))),
-            h('div', { className: 'gg-style-custom-row' },
+            h('div', { className: 'gsp-style-custom-row' },
               h('input', {
-                className: 'gg-input',
+                className: 'gsp-input',
                 value: draft,
                 disabled: busy,
                 placeholder: fmt(t, 'style.customPh'),
@@ -3473,26 +3473,26 @@ window.__ModuleLoader__.load({
               }),
               h('button', {
                 type: 'button',
-                className: 'gg-btn gg-small gg-go',
+                className: 'gsp-btn gsp-small gsp-go',
                 disabled: busy,
                 onClick: saveCustom,
               }, busy ? fmt(t, 'style.saving') : fmt(t, 'style.customSave'))))
           : null,
-        note ? h('div', { className: 'gg-note' }, note) : null)
+        note ? h('div', { className: 'gsp-note' }, note) : null)
     }
 
     function CommitStyleQuickBar({ t, style, custom, onSaveStyle, extra }) {
       const [open, setOpen] = useState(false)
       return h('div', null,
-        h('div', { className: 'gg-style-bar' },
+        h('div', { className: 'gsp-style-bar' },
           h('span', null, fmt(t, 'style.current', { name: styleBadgeLabel(t, style, custom) })),
           onSaveStyle ? h('button', {
             type: 'button',
-            className: 'gg-style-pill',
+            className: 'gsp-style-pill',
             onClick: () => setOpen(v => !v),
           }, fmt(t, open ? 'style.done' : 'style.switch')) : null,
           extra || null),
-        open && onSaveStyle ? h('div', { className: 'gg-style-pop' },
+        open && onSaveStyle ? h('div', { className: 'gsp-style-pop' },
           h(CommitStylePicker, {
             t, style, custom, compact: true,
             onSave: async (patch) => {
@@ -3557,41 +3557,41 @@ window.__ModuleLoader__.load({
       }
 
       const rows = []
-      rows.push(h('div', { className: 'gg-card-title', key: 'title' },
+      rows.push(h('div', { className: 'gsp-card-title', key: 'title' },
         fmt(t, 'confirm.title') + ' · ' + (gitMode && plan.titleGit ? plan.titleGit : (plan.title || actionKey))))
 
       if (actionKey === 'switchBranch' && hint) {
-        rows.push(h('div', { className: 'gg-note', key: 'hint' },
+        rows.push(h('div', { className: 'gsp-note', key: 'hint' },
           (hint.dirty ? fmt(t, 'branch.dirtyTitle') + ' ' + fmt(t, 'branch.dirtyBody', { n: hint.changed || 0, name: input.branchName || '' }) : fmt(t, 'branch.cleanTitle', { name: input.branchName || '' }))))
         const modes = [
           { id: 'stash', label: 'branch.mode.stash', hintKey: 'branch.mode.stashHint' },
           { id: 'save', label: 'branch.mode.save', hintKey: 'branch.mode.saveHint' },
           { id: 'carry', label: 'branch.mode.carry', hintKey: 'branch.mode.carryHint' },
         ]
-        rows.push(h('div', { key: 'modes' }, modes.map(m => h('label', { className: 'gg-opt', key: m.id },
+        rows.push(h('div', { key: 'modes' }, modes.map(m => h('label', { className: 'gsp-opt', key: m.id },
           h('input', {
             type: 'radio',
-            name: 'gg-switch-mode',
+            name: 'gsp-switch-mode',
             checked: (input.mode || 'carry') === m.id,
             onChange: () => onInput({ mode: m.id }),
           }),
           h('span', null,
             fmt(t, m.label),
-            h('span', { className: 'gg-opt-hint' }, fmt(t, m.hintKey)))))))
+            h('span', { className: 'gsp-opt-hint' }, fmt(t, m.hintKey)))))))
       }
 
       if (danger) {
-        rows.push(h('div', { className: 'gg-err', key: 'why' }, danger.why))
-        rows.push(h('div', { className: 'gg-note', key: 'advice' }, danger.advice))
+        rows.push(h('div', { className: 'gsp-err', key: 'why' }, danger.why))
+        rows.push(h('div', { className: 'gsp-note', key: 'advice' }, danger.advice))
       }
-      if (!danger && plan.confirm) rows.push(h('div', { className: 'gg-note', key: 'confirm' }, plan.confirm))
-      if (paths.length > 0) rows.push(h('div', { className: 'gg-note', key: 'pf' }, fmt(t, 'params.files', { n: paths.length })))
+      if (!danger && plan.confirm) rows.push(h('div', { className: 'gsp-note', key: 'confirm' }, plan.confirm))
+      if (paths.length > 0) rows.push(h('div', { className: 'gsp-note', key: 'pf' }, fmt(t, 'params.files', { n: paths.length })))
 
       if (isSave) {
-        rows.push(h('div', { className: 'gg-cats', key: 'cats' },
-          h('span', { className: 'gg-note', style: { fontSize: 11 } }, fmt(t, 'graph.cat.hint')),
+        rows.push(h('div', { className: 'gsp-cats', key: 'cats' },
+          h('span', { className: 'gsp-note', style: { fontSize: 11 } }, fmt(t, 'graph.cat.hint')),
           SAVE_CATS.map(c => h('button', {
-            className: 'gg-pill gg-cat' + (String(input.message || '').indexOf(c.emoji) === 0 ? ' gg-on' : ''),
+            className: 'gsp-pill gsp-cat' + (String(input.message || '').indexOf(c.emoji) === 0 ? ' gsp-on' : ''),
             type: 'button', key: c.key,
             onClick: () => {
               const rest = String(input.message || '').replace(CAT_PREFIX_RE, '')
@@ -3601,22 +3601,22 @@ window.__ModuleLoader__.load({
       }
 
       if (isSave || isStash) {
-        rows.push(h('label', { className: 'gg-param', key: 'msg' },
+        rows.push(h('label', { className: 'gsp-param', key: 'msg' },
           tl(t, gitMode, isStash ? 'params.stashMessage' : 'params.message'),
-          h('div', { className: 'gg-msg-row' },
+          h('div', { className: 'gsp-msg-row' },
             h('input', {
-              className: 'gg-input', value: input.message || '',
+              className: 'gsp-input', value: input.message || '',
               placeholder: tl(t, gitMode, isStash ? 'params.stashMessage' : 'params.message'),
               onChange: e => onInput({ message: e.target.value }),
             }),
             isSave ? h('button', {
-              className: 'gg-viewbtn', type: 'button',
+              className: 'gsp-viewbtn', type: 'button',
               disabled: suggesting,
               onClick: () => suggest(false),
               title: fmt(t, 'actions.aiSuggestHint'),
             }, suggesting ? fmt(t, 'common.loading') : fmt(t, 'actions.aiSuggest')) : null,
             isSave ? h('button', {
-              className: 'gg-viewbtn gg-tone-ai', type: 'button',
+              className: 'gsp-viewbtn gsp-tone-ai', type: 'button',
               onClick: () => onAgentTask && onAgentTask('smartSave', {}),
               title: fmt(t, 'action.aiMessageHint'),
             }, tl(t, gitMode, 'action.aiMessage')) : null)),
@@ -3626,18 +3626,18 @@ window.__ModuleLoader__.load({
       }
 
       if (actionKey === 'branch') {
-        rows.push(h('label', { className: 'gg-param', key: 'bn' },
+        rows.push(h('label', { className: 'gsp-param', key: 'bn' },
           tl(t, gitMode, 'params.branchName'),
           h('input', {
-            className: 'gg-input', value: input.branchName || '', placeholder: fmt(t, 'params.branchPh'),
+            className: 'gsp-input', value: input.branchName || '', placeholder: fmt(t, 'params.branchPh'),
             onChange: e => onInput({ branchName: e.target.value }),
           })))
       }
 
       if ((actionKey === 'merge' || actionKey === 'branchDelete' || actionKey === 'switchBranch') && branches.length > 0) {
-        rows.push(h('label', { className: 'gg-param', key: 'pick' }, fmt(t, 'params.pickBranch'),
+        rows.push(h('label', { className: 'gsp-param', key: 'pick' }, fmt(t, 'params.pickBranch'),
           h('select', {
-            className: 'gg-select',
+            className: 'gsp-select',
             style: { width: '100%', maxWidth: '100%' },
             value: input.branchName || '',
             onChange: e => onInput({ branchName: e.target.value }),
@@ -3647,21 +3647,21 @@ window.__ModuleLoader__.load({
       }
 
       if (actionKey === 'setIdentity') {
-        rows.push(h('label', { className: 'gg-param', key: 'in' }, fmt(t, 'params.identityName'),
-          h('input', { className: 'gg-input', value: input.name || '', onChange: e => onInput({ name: e.target.value }) })))
-        rows.push(h('label', { className: 'gg-param', key: 'ie' }, fmt(t, 'params.identityEmail'),
-          h('input', { className: 'gg-input', value: input.email || '', onChange: e => onInput({ email: e.target.value }) })))
+        rows.push(h('label', { className: 'gsp-param', key: 'in' }, fmt(t, 'params.identityName'),
+          h('input', { className: 'gsp-input', value: input.name || '', onChange: e => onInput({ name: e.target.value }) })))
+        rows.push(h('label', { className: 'gsp-param', key: 'ie' }, fmt(t, 'params.identityEmail'),
+          h('input', { className: 'gsp-input', value: input.email || '', onChange: e => onInput({ email: e.target.value }) })))
       }
 
       if (actionKey === 'setRemote') {
-        rows.push(h('label', { className: 'gg-param', key: 'ru' }, fmt(t, 'config.remoteUrl'),
-          h('input', { className: 'gg-input', value: input.url || '', placeholder: 'https://github.com/you/repo.git', onChange: e => onInput({ url: e.target.value }) })))
+        rows.push(h('label', { className: 'gsp-param', key: 'ru' }, fmt(t, 'config.remoteUrl'),
+          h('input', { className: 'gsp-input', value: input.url || '', placeholder: 'https://github.com/you/repo.git', onChange: e => onInput({ url: e.target.value }) })))
         rows.push(h(RemoteGuide, { key: 'ru-guide', t, api2 }))
       }
 
       if (actionKey === 'sync' || actionKey === 'push') {
-        rows.push(h('label', { className: 'gg-param', key: 'force' },
-          h('label', { className: 'gg-opt' },
+        rows.push(h('label', { className: 'gsp-param', key: 'force' },
+          h('label', { className: 'gsp-opt' },
             h('input', {
               type: 'checkbox',
               checked: !!input.force,
@@ -3680,36 +3680,36 @@ window.__ModuleLoader__.load({
               : b
                 ? fmt(t, 'sync.plain.behind', { b })
                 : fmt(t, 'sync.plain.clean')
-        rows.push(h('div', { className: 'gg-note', key: 'syncPlain' }, plain))
+        rows.push(h('div', { className: 'gsp-note', key: 'syncPlain' }, plain))
         if ((actionKey === 'sync' || actionKey === 'push') && plan.firstPublish) {
-          rows.push(h('div', { className: 'gg-note gg-ok', key: 'firstPublish' },
+          rows.push(h('div', { className: 'gsp-note gsp-ok', key: 'firstPublish' },
             fmt(t, 'sync.firstPublishNote', { branch: plan.firstPublish })))
         }
       }
 
       if (missing.length > 0) {
-        rows.push(h('div', { className: 'gg-note', key: 'miss' }, fmt(t, 'confirm.needInfo', { what: missing.join(' / ') })))
+        rows.push(h('div', { className: 'gsp-note', key: 'miss' }, fmt(t, 'confirm.needInfo', { what: missing.join(' / ') })))
       }
 
       rows.push(h('button', {
-        className: 'gg-viewbtn', key: 'scripts',
+        className: 'gsp-viewbtn', key: 'scripts',
         onClick: () => setShowScripts(s => !s),
       }, fmt(t, showScripts ? 'confirm.scriptsHide' : 'confirm.scriptsShow')))
 
       if (showScripts) {
-        rows.push(h('div', { className: 'gg-term', key: 'preview' },
-          h('div', { className: 'gg-note' }, fmt(t, 'confirm.scriptsTitle')),
+        rows.push(h('div', { className: 'gsp-term', key: 'preview' },
+          h('div', { className: 'gsp-note' }, fmt(t, 'confirm.scriptsTitle')),
           (plan.scripts || []).length > 0
-            ? (plan.scripts || []).map((s, i) => h('pre', { className: 'gg-term-cmd', key: i }, '$ ' + s))
-            : h('div', { className: 'gg-note' }, fmt(t, 'common.loading')),
-          flow.tutor ? h('div', { className: 'gg-note' },
+            ? (plan.scripts || []).map((s, i) => h('pre', { className: 'gsp-term-cmd', key: i }, '$ ' + s))
+            : h('div', { className: 'gsp-note' }, fmt(t, 'common.loading')),
+          flow.tutor ? h('div', { className: 'gsp-note' },
             fmt(t, 'confirm.tutor') + '：' + flow.tutor.cmd + ' — ' + flow.tutor.teach) : null))
       }
 
-      rows.push(h('div', { className: 'gg-card-actions', key: 'acts' },
-        h('button', { className: 'gg-btn gg-ghost', disabled: flow.busy, onClick: onCancel }, fmt(t, 'confirm.cancel')),
+      rows.push(h('div', { className: 'gsp-card-actions', key: 'acts' },
+        h('button', { className: 'gsp-btn gsp-ghost', disabled: flow.busy, onClick: onCancel }, fmt(t, 'confirm.cancel')),
         h('button', {
-          className: 'gg-btn gg-go',
+          className: 'gsp-btn gsp-go',
           disabled: flow.busy || missing.length > 0,
           onClick: onConfirm,
           'aria-busy': !!flow.busy,
@@ -3719,7 +3719,7 @@ window.__ModuleLoader__.load({
             ? tl(t, gitMode, 'sync.firstPublish', { branch: plan.firstPublish })
             : fmt(t, 'confirm.execute'))))
 
-      return h('div', { className: 'gg-actioncard' + (danger ? ' gg-danger' : '') }, rows)
+      return h('div', { className: 'gsp-actioncard' + (danger ? ' gsp-danger' : '') }, rows)
     }
 
     // ── drafts (stash) box ─────────────────────────────────────────────────────
@@ -3741,24 +3741,24 @@ window.__ModuleLoader__.load({
 
       if (detail) {
         const d = detail.detail || {}
-        return h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-diff-head' },
-            h('button', { className: 'gg-btn', onClick: () => { setDetail(null); load() } }, '← ' + fmt(t, 'stash.back')),
-            h('span', { className: 'gg-diff-path' }, detail.ref)),
+        return h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-diff-head' },
+            h('button', { className: 'gsp-btn', onClick: () => { setDetail(null); load() } }, '← ' + fmt(t, 'stash.back')),
+            h('span', { className: 'gsp-diff-path' }, detail.ref)),
           !detail.loading && d.files && d.files.length > 0
-            ? d.files.map(f => h('div', { className: 'gg-hist-file', key: f.path },
-              h('span', { className: 'gg-stat gg-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
-              h('span', { className: 'gg-stat gg-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-              h('span', { className: 'gg-dots2' }, f.path)))
+            ? d.files.map(f => h('div', { className: 'gsp-hist-file', key: f.path },
+              h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
+              h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
+              h('span', { className: 'gsp-dots2' }, f.path)))
             : null,
           detail.loading
-            ? h('div', { className: 'gg-loading' }, fmt(t, 'stash.loading'))
+            ? h('div', { className: 'gsp-loading' }, fmt(t, 'stash.loading'))
             : (d.hunks && d.hunks.length > 0
               ? h(DiffLines, { hunks: d.hunks })
-              : h('div', { className: 'gg-note' }, fmt(t, 'diff.empty'))))
+              : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))))
       }
 
-      if (!items) return h('div', { className: 'gg-body' }, h('div', { className: 'gg-loading' }, fmt(t, 'common.loading')))
+      if (!items) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
 
       const run = async (actionKey, input) => {
         setBusy(actionKey)
@@ -3767,22 +3767,22 @@ window.__ModuleLoader__.load({
         load()
       }
 
-      return h('div', { className: 'gg-body' },
-        h('h4', { className: 'gg-sec-h' }, tl(t, gitMode, 'stash.title')),
+      return h('div', { className: 'gsp-body' },
+        h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'stash.title')),
         items.length === 0
-          ? h('div', { className: 'gg-empty' },
+          ? h('div', { className: 'gsp-empty' },
             h('p', null, fmt(t, 'stash.empty')),
             h('p', null, fmt(t, 'stash.hint')),
-            h('button', { className: 'gg-btn gg-go', onClick: () => onStart('stash', {}) }, fmt(t, 'stash.saveFirst')))
-          : items.map(it => h('div', { className: 'gg-stash-item', key: it.ref },
-            h('span', { className: 'gg-stash-ref' }, it.ref),
-            h('span', { className: 'gg-stash-subj' }, it.subject || fmt(t, 'stash.title')),
-            h('span', { className: 'gg-stash-meta' },
+            h('button', { className: 'gsp-btn gsp-go', onClick: () => onStart('stash', {}) }, fmt(t, 'stash.saveFirst')))
+          : items.map(it => h('div', { className: 'gsp-stash-item', key: it.ref },
+            h('span', { className: 'gsp-stash-ref' }, it.ref),
+            h('span', { className: 'gsp-stash-subj' }, it.subject || fmt(t, 'stash.title')),
+            h('span', { className: 'gsp-stash-meta' },
               fmt(t, 'stash.files', { n: it.files || 0 }) + ' +' + (it.adds || 0) + ' -' + (it.dels || 0) + ' · ' + shortDate(it.date)),
-            h('button', { className: 'gg-btn gg-small', onClick: () => preview(it.ref) }, fmt(t, 'stash.preview')),
-            h('button', { className: 'gg-btn gg-small', disabled: busy === 'stashPop', onClick: () => run('stashPop', { ref: it.ref }) }, fmt(t, 'stash.pop')),
-            h('button', { className: 'gg-btn gg-small', onClick: () => run('stashApply', { ref: it.ref }) }, fmt(t, 'stash.apply')),
-            h('button', { className: 'gg-btn gg-small gg-act gg-risk', onClick: () => run('stashDrop', { ref: it.ref }) }, fmt(t, 'stash.drop')))))
+            h('button', { className: 'gsp-btn gsp-small', onClick: () => preview(it.ref) }, fmt(t, 'stash.preview')),
+            h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => run('stashPop', { ref: it.ref }) }, fmt(t, 'stash.pop')),
+            h('button', { className: 'gsp-btn gsp-small', onClick: () => run('stashApply', { ref: it.ref }) }, fmt(t, 'stash.apply')),
+            h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => run('stashDrop', { ref: it.ref }) }, fmt(t, 'stash.drop')))))
     }
 
     /** 恢复点面板：列出安全回退点，可看内容、一键找回。*/
@@ -3795,9 +3795,9 @@ window.__ModuleLoader__.load({
         setList((out && out.list) || [])
       }, [api2])
       useEffect(() => { load() }, [load])
-      if (!list) return h('div', { className: 'gg-body' }, h('div', { className: 'gg-loading' }, fmt(t, 'common.loading')))
+      if (!list) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
       if (list.length === 0) {
-        return h('div', { className: 'gg-empty' },
+        return h('div', { className: 'gsp-empty' },
           h('h4', null, tl(t, gitMode, 'recovery.title')),
           h('p', null, fmt(t, 'recovery.empty')))
       }
@@ -3813,33 +3813,33 @@ window.__ModuleLoader__.load({
         const out = await api2('recoveryDetail', { id })
         setDetail({ id, loading: false, detail: (out && out.detail) || null })
       }
-      return h('div', { className: 'gg-body gg-hist' },
-        h('h4', { className: 'gg-sec-h' }, tl(t, gitMode, 'recovery.title')),
-        list.slice().reverse().map(r => h('div', { className: 'gg-hist-item', key: r.id },
-          h('div', { className: 'gg-hist-row' },
-            h('span', { className: 'gg-hist-hash' }, '⎇'),
-            h('span', { className: 'gg-hist-subj' }, r.label || tl(t, gitMode, 'recovery.title')),
-            h('span', { className: 'gg-pill gg-src' + (r.source === 'agent' ? ' gg-src-agent' : '') },
+      return h('div', { className: 'gsp-body gsp-hist' },
+        h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'recovery.title')),
+        list.slice().reverse().map(r => h('div', { className: 'gsp-hist-item', key: r.id },
+          h('div', { className: 'gsp-hist-row' },
+            h('span', { className: 'gsp-hist-hash' }, '⎇'),
+            h('span', { className: 'gsp-hist-subj' }, r.label || tl(t, gitMode, 'recovery.title')),
+            h('span', { className: 'gsp-pill gsp-src' + (r.source === 'agent' ? ' gsp-src-agent' : '') },
               fmt(t, 'recovery.source.' + (r.source === 'agent' ? 'agent' : r.source === 'auto' ? 'auto' : 'manual'))),
-            h('span', { className: 'gg-hist-meta' },
+            h('span', { className: 'gsp-hist-meta' },
               (r.kind === 'stash' ? fmt(t, 'recovery.legacy') + ' · ' : '') +
               fmt(t, 'recovery.at', { time: shortDate(new Date(r.createdAt).toISOString()) }))),
-          h('div', { className: 'gg-hist-detail' },
+          h('div', { className: 'gsp-hist-detail' },
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              h('button', { className: 'gg-btn gg-go', disabled: busyId === r.id, onClick: () => restore(r.id) },
+              h('button', { className: 'gsp-btn gsp-go', disabled: busyId === r.id, onClick: () => restore(r.id) },
                 busyId === r.id ? fmt(t, 'recovery.restoring') : fmt(t, 'recovery.restore')),
-              h('button', { className: 'gg-btn gg-small', onClick: () => showDetail(r.id) }, fmt(t, 'recovery.detail'))),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => showDetail(r.id) }, fmt(t, 'recovery.detail'))),
             detail && detail.id === r.id
               ? (detail.loading
-                ? h('div', { className: 'gg-note' }, fmt(t, 'recovery.detailLoading'))
+                ? h('div', { className: 'gsp-note' }, fmt(t, 'recovery.detailLoading'))
                 : (detail.detail && detail.detail.files
                   ? h('div', { style: { marginTop: 6 } },
-                    h('div', { className: 'gg-note' }, fmt(t, 'recovery.files', { n: detail.detail.summary ? detail.detail.summary.files : detail.detail.files.length }) + ' +' + ((detail.detail.summary && detail.detail.summary.adds) || 0) + ' -' + ((detail.detail.summary && detail.detail.summary.dels) || 0)),
-                    detail.detail.files.map(f => h('div', { className: 'gg-hist-file', key: f.path },
-                      h('span', { className: 'gg-stat gg-add' }, '+' + (f.adds || 0)),
-                      h('span', { className: 'gg-stat gg-del' }, '-' + (f.dels || 0)),
-                      h('span', { className: 'gg-dots2' }, f.path))))
-                  : h('div', { className: 'gg-note' }, (detail.detail && detail.detail.plain) || fmt(t, 'recovery.empty'))))
+                    h('div', { className: 'gsp-note' }, fmt(t, 'recovery.files', { n: detail.detail.summary ? detail.detail.summary.files : detail.detail.files.length }) + ' +' + ((detail.detail.summary && detail.detail.summary.adds) || 0) + ' -' + ((detail.detail.summary && detail.detail.summary.dels) || 0)),
+                    detail.detail.files.map(f => h('div', { className: 'gsp-hist-file', key: f.path },
+                      h('span', { className: 'gsp-stat gsp-add' }, '+' + (f.adds || 0)),
+                      h('span', { className: 'gsp-stat gsp-del' }, '-' + (f.dels || 0)),
+                      h('span', { className: 'gsp-dots2' }, f.path))))
+                  : h('div', { className: 'gsp-note' }, (detail.detail && detail.detail.plain) || fmt(t, 'recovery.empty'))))
               : null))))
     }
 
@@ -3872,15 +3872,15 @@ window.__ModuleLoader__.load({
 
       useEffect(() => { load('') }, [])
 
-      const currentLine = b ? h('div', { className: 'gg-dir-cur', title: b.selected || b.root },
-        h('span', { className: 'gg-dir-cur-label' }, fmt(t, 'dir.managing') + '：'),
-        h('span', { className: 'gg-dir-cur-value' }, b.selected || b.root)) : null
+      const currentLine = b ? h('div', { className: 'gsp-dir-cur', title: b.selected || b.root },
+        h('span', { className: 'gsp-dir-cur-label' }, fmt(t, 'dir.managing') + '：'),
+        h('span', { className: 'gsp-dir-cur-value' }, b.selected || b.root)) : null
 
       const crumbs = (b && b.rel && b.rel.length)
-        ? h('span', { className: 'gg-dir-crumb' },
+        ? h('span', { className: 'gsp-dir-crumb' },
           h('span', null, fmt(t, 'dir.root')),
           b.rel.map((seg, i) => h('span', { key: 'c' + i }, ' / ' + seg)))
-        : h('span', { className: 'gg-dir-crumb' }, fmt(t, 'dir.root'))
+        : h('span', { className: 'gsp-dir-crumb' }, fmt(t, 'dir.root'))
 
       const action = async (kind, dir) => {
         const target = dir || (sel && sel.dir) || (b && b.dir)
@@ -3902,11 +3902,11 @@ window.__ModuleLoader__.load({
         const picked = !!(sel && sel.dir === d.path)
         return h('div', {
           key: d.path,
-          className: 'gg-dir-row' + (d.isRepo ? ' gg-is-repo' : '') + (picked ? ' gg-sel' : ''),
+          className: 'gsp-dir-row' + (d.isRepo ? ' gsp-is-repo' : '') + (picked ? ' gsp-sel' : ''),
           title: d.path,
         },
         h('button', {
-          className: 'gg-dir-main',
+          className: 'gsp-dir-main',
           type: 'button',
           disabled: busy,
           // 已经是仓库 → 立刻切过去；普通目录 → 选中它，底部按钮在该目录开启版本保护
@@ -3921,11 +3921,11 @@ window.__ModuleLoader__.load({
             }
           },
         },
-        h('span', { className: 'gg-dir-icon' }),
-        h('span', { className: 'gg-dir-name' }, d.name),
-        d.isRepo ? h('span', { className: 'gg-pill gg-repo' }, fmt(t, 'dir.repo')) : null),
+        h('span', { className: 'gsp-dir-icon' }),
+        h('span', { className: 'gsp-dir-name' }, d.name),
+        d.isRepo ? h('span', { className: 'gsp-pill gsp-repo' }, fmt(t, 'dir.repo')) : null),
         h('button', {
-          className: 'gg-dir-enter',
+          className: 'gsp-dir-enter',
           type: 'button',
           title: fmt(t, 'dir.enter'),
           disabled: busy,
@@ -3936,43 +3936,43 @@ window.__ModuleLoader__.load({
       const baseName = p => String(p || '').split(/[\\/]/).filter(Boolean).pop() || ''
       const target = sel || (b ? { dir: b.dir, isRepo: b.isRepo } : null)
       const canGoRoot = !!(b && b.root && b.dir && b.dir !== b.root)
-      const footer = !b ? null : h('div', { className: 'gg-dir-actions' },
+      const footer = !b ? null : h('div', { className: 'gsp-dir-actions' },
         canGoRoot ? h('button', {
-          className: 'gg-btn gg-ghost gg-small',
+          className: 'gsp-btn gsp-ghost gsp-small',
           disabled: busy,
           onClick: () => action('select', b.root),
         }, fmt(t, 'dir.rootBack')) : null,
         sel ? h('button', {
-          className: 'gg-btn gg-ghost gg-small',
+          className: 'gsp-btn gsp-ghost gsp-small',
           disabled: busy,
           onClick: () => setSel(null),
         }, fmt(t, 'dir.clearSel')) : null,
         h('button', {
-          className: 'gg-btn gg-go',
+          className: 'gsp-btn gsp-go',
           disabled: busy || !target,
           onClick: () => action(target && target.isRepo ? 'select' : 'init', target && target.dir),
         }, target && target.isRepo ? fmt(t, 'dir.use') : fmt(t, 'dir.initHereName', { name: baseName(target.dir) })))
 
-      return h('div', { className: 'gg-dirpick' + (compact ? ' gg-dirpick-compact' : '') },
-        h('div', { className: 'gg-dir-head' },
+      return h('div', { className: 'gsp-dirpick' + (compact ? ' gsp-dirpick-compact' : '') },
+        h('div', { className: 'gsp-dir-head' },
           h('strong', null, fmt(t, 'dir.title')),
           h('span', { style: { flex: 1 } }),
           b && b.parent
-            ? h('button', { className: 'gg-btn gg-mini', onClick: () => load(b.parent) }, '↑ ' + fmt(t, 'dir.up'))
+            ? h('button', { className: 'gsp-btn gsp-mini', onClick: () => load(b.parent) }, '↑ ' + fmt(t, 'dir.up'))
             : null),
         currentLine,
-        h('p', { className: 'gg-dir-hint' }, b && b.isRepo ? fmt(t, 'dir.current') + '：' + (b.rel.length ? b.rel.join('/') : fmt(t, 'dir.root')) : fmt(t, 'dir.hint')),
+        h('p', { className: 'gsp-dir-hint' }, b && b.isRepo ? fmt(t, 'dir.current') + '：' + (b.rel.length ? b.rel.join('/') : fmt(t, 'dir.root')) : fmt(t, 'dir.hint')),
         crumbs,
-        err ? h('div', { className: 'gg-err' }, err) : null,
-        b && !b.isRepo ? h('div', { className: 'gg-dir-note' }, fmt(t, 'dir.notRepo')) : null,
-        b && b.repos && b.repos.length ? h('div', { className: 'gg-dir-note gg-dir-found' }, fmt(t, 'dir.found', { n: b.repos.length })) : null,
-        h('div', { className: 'gg-dir-list' }, busy && !b ? h('div', { className: 'gg-loading' }, fmt(t, 'dir.loading')) : (rows && rows.length ? rows : h('div', { className: 'gg-dir-note' }, fmt(t, 'dir.empty')))),
-        h('div', { className: 'gg-dir-foot' }, footer))
+        err ? h('div', { className: 'gsp-err' }, err) : null,
+        b && !b.isRepo ? h('div', { className: 'gsp-dir-note' }, fmt(t, 'dir.notRepo')) : null,
+        b && b.repos && b.repos.length ? h('div', { className: 'gsp-dir-note gsp-dir-found' }, fmt(t, 'dir.found', { n: b.repos.length })) : null,
+        h('div', { className: 'gsp-dir-list' }, busy && !b ? h('div', { className: 'gsp-loading' }, fmt(t, 'dir.loading')) : (rows && rows.length ? rows : h('div', { className: 'gsp-dir-note' }, fmt(t, 'dir.empty')))),
+        h('div', { className: 'gsp-dir-foot' }, footer))
 
     }
 
     function NotRepoGuide({ t, api2, refresh, apply }) {
-      return h('div', { className: 'gg-empty gg-init' },
+      return h('div', { className: 'gsp-empty gsp-init' },
         h('h4', null, fmt(t, 'common.notRepoTitle')),
         h('p', null, fmt(t, 'common.notRepoBody')),
         h(RepoPicker, {
@@ -4004,58 +4004,58 @@ window.__ModuleLoader__.load({
       const when = recoveryClock(recovery && recovery.createdAt)
       if (!recovery) return null
       if (open) {
-        return h('div', { className: 'gg-guard-confirm' },
-          h('div', { className: 'gg-guard-title' }, fmt(t, 'home.guard.confirmTitle')),
-          h('div', { className: 'gg-guard-x' }, fmt(t, 'home.guard.confirmBody', { label }) + (when ? ' · ' + when : '')),
-          h('div', { className: 'gg-guard-safe' }, fmt(t, 'home.guard.safe')),
-          h('div', { className: 'gg-guard-actions' },
+        return h('div', { className: 'gsp-guard-confirm' },
+          h('div', { className: 'gsp-guard-title' }, fmt(t, 'home.guard.confirmTitle')),
+          h('div', { className: 'gsp-guard-x' }, fmt(t, 'home.guard.confirmBody', { label }) + (when ? ' · ' + when : '')),
+          h('div', { className: 'gsp-guard-safe' }, fmt(t, 'home.guard.safe')),
+          h('div', { className: 'gsp-guard-actions' },
             h('button', {
-              className: 'gg-btn gg-small gg-tone-warn',
+              className: 'gsp-btn gsp-small gsp-tone-warn',
               onClick: () => { setOpen(false); onRestore && onRestore(recovery) },
             }, fmt(t, 'home.guard.confirm')),
-            h('button', { className: 'gg-btn gg-small', onClick: () => setOpen(false) }, fmt(t, 'home.guard.cancel'))))
+            h('button', { className: 'gsp-btn gsp-small', onClick: () => setOpen(false) }, fmt(t, 'home.guard.cancel'))))
       }
-      return h('div', { className: 'gg-guard' },
-        h('span', { className: 'gg-guard-x' }, fmt(t, 'home.guard.title', { time: when })),
+      return h('div', { className: 'gsp-guard' },
+        h('span', { className: 'gsp-guard-x' }, fmt(t, 'home.guard.title', { time: when })),
         onSummarize
           ? h('button', {
-            className: 'gg-btn gg-small gg-tone-ai gg-guard-sum', type: 'button',
+            className: 'gsp-btn gsp-small gsp-tone-ai gsp-guard-sum', type: 'button',
             onClick: () => onSummarize(),
           }, fmt(t, 'home.guard.summarize'))
           : null,
         h('button', {
-          className: 'gg-btn gg-small gg-tone-save', type: 'button',
+          className: 'gsp-btn gsp-small gsp-tone-save', type: 'button',
           onClick: () => setOpen(true),
         }, fmt(t, 'home.guard.restore')))
     }
 
     // ── 阶段 1：存档前安检卡 ───────────────────────────────────────────────────
-    // 只负责展示与回调；扫描、拦截和续跑逻辑都在 GitGuardPanel。
+    // 只负责展示与回调；扫描、拦截和续跑逻辑都在 GitSavePointPanel。
     function SafetyCard({ t, gitMode, safety, busy, error, onIgnore, onForce, onCancel }) {
       const warnings = (safety && Array.isArray(safety.warnings)) ? safety.warnings : []
       if (!warnings.length) return null
       const categoryOf = w => w.category === 'secret' ? 'safety.secret' : w.category === 'large' ? 'safety.large' : 'safety.junk'
-      return h('div', { className: 'gg-safety', role: 'alert' },
-        h('div', { className: 'gg-rescue-title' }, fmt(t, 'safety.title', { n: warnings.length })),
-        h('div', { className: 'gg-rescue-body' }, fmt(t, 'safety.sub')),
-        h('div', { className: 'gg-safety-list' }, warnings.map((w, i) => h('div', { className: 'gg-safety-row', key: String(w.path || '') + i },
-          h('span', { className: 'gg-safety-tag' }, fmt(t, categoryOf(w))),
-          h('span', { className: 'gg-safety-path', title: String(w.path || '') }, String(w.path || '')),
+      return h('div', { className: 'gsp-safety', role: 'alert' },
+        h('div', { className: 'gsp-rescue-title' }, fmt(t, 'safety.title', { n: warnings.length })),
+        h('div', { className: 'gsp-rescue-body' }, fmt(t, 'safety.sub')),
+        h('div', { className: 'gsp-safety-list' }, warnings.map((w, i) => h('div', { className: 'gsp-safety-row', key: String(w.path || '') + i },
+          h('span', { className: 'gsp-safety-tag' }, fmt(t, categoryOf(w))),
+          h('span', { className: 'gsp-safety-path', title: String(w.path || '') }, String(w.path || '')),
           w.category === 'large' && Number(w.sizeBytes) > 0
-            ? h('span', { className: 'gg-safety-reason' }, fmt(t, 'safety.size', { n: (Number(w.sizeBytes) / (1024 * 1024)).toFixed(1) }))
+            ? h('span', { className: 'gsp-safety-reason' }, fmt(t, 'safety.size', { n: (Number(w.sizeBytes) / (1024 * 1024)).toFixed(1) }))
             : null))),
-        error ? h('div', { className: 'gg-safety-err' }, error) : null,
-        h('div', { className: 'gg-safety-actions' },
-          h('button', { type: 'button', className: 'gg-btn gg-small gg-tone-warn', disabled: !!busy, onClick: onIgnore },
+        error ? h('div', { className: 'gsp-safety-err' }, error) : null,
+        h('div', { className: 'gsp-safety-actions' },
+          h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn', disabled: !!busy, onClick: onIgnore },
             busy ? fmt(t, 'safety.ignoring') : tl(t, gitMode, 'safety.ignore')),
-          h('button', { type: 'button', className: 'gg-btn gg-small', disabled: !!busy, onClick: onForce },
+          h('button', { type: 'button', className: 'gsp-btn gsp-small', disabled: !!busy, onClick: onForce },
             tl(t, gitMode, 'safety.force')),
-          h('button', { type: 'button', className: 'gg-btn gg-small gg-btn-view', disabled: !!busy, onClick: onCancel },
+          h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', disabled: !!busy, onClick: onCancel },
             fmt(t, 'safety.cancel'))))
     }
 
     const RESCUE_MODE = {
-      detached: { cls: ' gg-detached', title: 'home.rescue.detached.title', body: 'home.rescue.detached.body' },
+      detached: { cls: ' gsp-detached', title: 'home.rescue.detached.title', body: 'home.rescue.detached.body' },
       merging: { cls: '', title: 'home.rescue.merging.title', body: 'home.rescue.merging.body' },
       rebasing: { cls: '', title: 'home.rescue.rebasing.title', body: 'home.rescue.rebasing.body' },
       'cherry-picking': { cls: '', title: 'home.rescue.cherry.title', body: 'home.rescue.cherry.body' },
@@ -4066,18 +4066,18 @@ window.__ModuleLoader__.load({
       const meta = RESCUE_MODE[mode]
       if (!meta) return null
       const midway = mode !== 'detached'
-      return h('div', { className: 'gg-rescue' + meta.cls, role: 'alert' },
-        h('div', { className: 'gg-rescue-title' }, fmt(t, meta.title)),
-        h('div', { className: 'gg-rescue-body' }, fmt(t, meta.body)),
-        h('div', { className: 'gg-rescue-actions' },
+      return h('div', { className: 'gsp-rescue' + meta.cls, role: 'alert' },
+        h('div', { className: 'gsp-rescue-title' }, fmt(t, meta.title)),
+        h('div', { className: 'gsp-rescue-body' }, fmt(t, meta.body)),
+        h('div', { className: 'gsp-rescue-actions' },
           mode === 'detached'
-            ? h('button', { type: 'button', className: 'gg-btn gg-small gg-tone-save', onClick: onBranch },
+            ? h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-save', onClick: onBranch },
               tl(t, gitMode, 'home.rescue.branch'))
-            : h('button', { type: 'button', className: 'gg-btn gg-small gg-tone-save', onClick: onContinue },
+            : h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-save', onClick: onContinue },
               tl(t, gitMode, 'home.rescue.continue')),
-          midway ? h('button', { type: 'button', className: 'gg-btn gg-small gg-tone-warn', onClick: onAbort },
+          midway ? h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn', onClick: onAbort },
             tl(t, gitMode, 'home.rescue.abort')) : null,
-          h('button', { type: 'button', className: 'gg-btn gg-small gg-btn-view', onClick: onDiagnose },
+          h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', onClick: onDiagnose },
             fmt(t, 'home.rescue.diagnose'))))
     }
 
@@ -4110,24 +4110,24 @@ window.__ModuleLoader__.load({
         setText('')
         onAsk(question, view)
       }
-      return h('div', { className: 'gg-aibar' },
-        h('div', { className: 'gg-aibar-top' },
-          h('span', { className: 'gg-aibar-badge' }, fmt(t, 'aibar.title')),
-          h('span', { className: 'gg-aibar-ctx', title: parts.join(' · ') }, parts.join(' · ') || '—')),
-        h('div', { className: 'gg-aibar-chips' }, chips.map(key => h('button', {
-          key, type: 'button', className: 'gg-ai-chip', disabled: !canAsk,
+      return h('div', { className: 'gsp-aibar' },
+        h('div', { className: 'gsp-aibar-top' },
+          h('span', { className: 'gsp-aibar-badge' }, fmt(t, 'aibar.title')),
+          h('span', { className: 'gsp-aibar-ctx', title: parts.join(' · ') }, parts.join(' · ') || '—')),
+        h('div', { className: 'gsp-aibar-chips' }, chips.map(key => h('button', {
+          key, type: 'button', className: 'gsp-ai-chip', disabled: !canAsk,
           onClick: () => send(fmt(t, key)),
         }, fmt(t, key)))),
-        h('div', { className: 'gg-aibar-input' },
+        h('div', { className: 'gsp-aibar-input' },
           h('input', {
-            className: 'gg-input', value: text, disabled: !canAsk,
+            className: 'gsp-input', value: text, disabled: !canAsk,
             placeholder: fmt(t, 'aibar.ph'),
             onChange: e => setText(e.target.value),
             onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); send() } },
             'aria-label': fmt(t, 'aibar.title'),
           }),
           h('button', {
-            type: 'button', className: 'gg-btn gg-small gg-tone-ai',
+            type: 'button', className: 'gsp-btn gsp-small gsp-tone-ai',
             disabled: !canAsk || !text.trim(), onClick: () => send(),
           }, fmt(t, 'aibar.send'))))
     }
@@ -4165,27 +4165,27 @@ window.__ModuleLoader__.load({
           setNote(fmt(t, 'aibar.failed'))
         }
       }
-      return h('div', { className: 'gg-refine' },
-        h('div', { className: 'gg-refine-row' }, (chips || []).map(chip => h('button', {
-          key: chip.key, type: 'button', className: 'gg-ai-chip',
+      return h('div', { className: 'gsp-refine' },
+        h('div', { className: 'gsp-refine-row' }, (chips || []).map(chip => h('button', {
+          key: chip.key, type: 'button', className: 'gsp-ai-chip',
           disabled: busy || (!chip.explain && !canRefine),
           onClick: () => (chip.explain ? (onExplain && onExplain(p)) : send(fmt(t, chip.key))),
         }, fmt(t, chip.key)))),
-        h('div', { className: 'gg-aibar-input' },
+        h('div', { className: 'gsp-aibar-input' },
           h('input', {
-            className: 'gg-input', value: text, disabled: busy || !canRefine,
+            className: 'gsp-input', value: text, disabled: busy || !canRefine,
             placeholder: fmt(t, 'proposal.refine.ph'),
             onChange: e => setText(e.target.value),
             onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); send() } },
             'aria-label': fmt(t, 'proposal.refine.ph'),
           }),
           h('button', {
-            type: 'button', className: 'gg-btn gg-small gg-tone-ai',
+            type: 'button', className: 'gsp-btn gsp-small gsp-tone-ai',
             disabled: busy || !canRefine || !text.trim(), onClick: () => send(),
           }, fmt(t, 'proposal.refine.send'))),
         busy
-          ? h('div', { className: 'gg-note' }, fmt(t, 'proposal.refine.waiting'))
-          : note ? h('div', { className: 'gg-note' }, note) : null)
+          ? h('div', { className: 'gsp-note' }, fmt(t, 'proposal.refine.waiting'))
+          : note ? h('div', { className: 'gsp-note' }, note) : null)
     }
 
     Object.assign(DICTS.zh, {
@@ -4378,7 +4378,7 @@ window.__ModuleLoader__.load({
       'remote.guideFormat': '格式示例：https://github.com/用户名/仓库名.git',
       'remote.tutor': '✨ 让 AI 教我获取并绑定',
       'remote.tutorBusy': '正在准备教程…',
-      'remote.tutorPrompt': '我想把这个仓库发布到云端，但我是 Git 新手。当前仓库路径：{cwd}；当前分支：{branch}。请用最简单的小白语言分步骤教我：1) 如何在 GitHub/Gitee 新建一个空仓库并复制 HTTPS 地址；2) 如何在 Git Guard 里填写并绑定远程；3) 首次推送时如果要求输入账号、密码或 Token，应该怎么处理。每一步都给出具体点击位置和命令。',
+      'remote.tutorPrompt': '我想把这个仓库发布到云端，但我是 Git 新手。当前仓库路径：{cwd}；当前分支：{branch}。请用最简单的小白语言分步骤教我：1) 如何在 GitHub/Gitee 新建一个空仓库并复制 HTTPS 地址；2) 如何在 Git Save Point 里填写并绑定远程；3) 首次推送时如果要求输入账号、密码或 Token，应该怎么处理。每一步都给出具体点击位置和命令。',
       'remote.tutorSent': '已把教程请求发给当前 AI 会话，请稍候查看回复。',
       'remote.tutorCopied': '教程请求已复制到剪贴板，粘贴给 AI 即可。',
       'remote.tutorSelect': '请手动全选下面的教程请求，复制后发给 AI。',
@@ -4401,7 +4401,7 @@ window.__ModuleLoader__.load({
       'remote.guideFormat': 'Example: https://github.com/username/repo.git',
       'remote.tutor': '✨ Let AI teach me',
       'remote.tutorBusy': 'Preparing the tutorial…',
-      'remote.tutorPrompt': 'I want to publish this repository to the cloud, but I am new to Git. Repository path: {cwd}; current branch: {branch}. Please teach me step by step in the simplest beginner language: 1) how to create an empty repository on GitHub/Gitee and copy its HTTPS URL; 2) how to fill it in and link the remote in Git Guard; 3) what to do when the first push asks for a username, password or token. Give exact clicks and commands for every step.',
+      'remote.tutorPrompt': 'I want to publish this repository to the cloud, but I am new to Git. Repository path: {cwd}; current branch: {branch}. Please teach me step by step in the simplest beginner language: 1) how to create an empty repository on GitHub/Gitee and copy its HTTPS URL; 2) how to fill it in and link the remote in Git Save Point; 3) what to do when the first push asks for a username, password or token. Give exact clicks and commands for every step.',
       'remote.tutorSent': 'The tutorial request was sent to the current AI session. Check the reply shortly.',
       'remote.tutorCopied': 'The tutorial request was copied to your clipboard — paste it to the AI.',
       'remote.tutorSelect': 'Select and copy the tutorial request below, then send it to the AI.',
@@ -4592,7 +4592,7 @@ window.__ModuleLoader__.load({
             : behind
               ? fmt(t, 'sync.plain.behind', { b: behind })
               : fmt(t, 'sync.plain.clean')
-      return h('div', { className: 'gg-hub' },
+      return h('div', { className: 'gsp-hub' },
         rescueMode ? h(RescueBar, {
           t, gitMode, mode: rescueMode,
           onBranch: rescueBranch,
@@ -4600,48 +4600,48 @@ window.__ModuleLoader__.load({
           onAbort: () => onStart('abortMidway', { mode: rescueMode }),
           onDiagnose: diagnoseRescue,
         }) : null,
-        h('div', { className: 'gg-hero' },
-          h('div', { className: 'gg-hub-status' },
-            h('strong', { className: conflicts ? 'gg-warn' : dirty ? '' : 'gg-hero-clean' }, status),
-            snap.branch ? h('span', { className: 'gg-hub-branch', title: snap.branch }, '⑂ ' + snap.branch) : null),
-          dirty && (stats.adds || stats.dels) ? h('div', { className: 'gg-hub-diff' },
-            h('span', { className: 'gg-hero-add' }, '+' + (stats.adds || 0)),
-            h('span', { className: 'gg-hero-del' }, '−' + (stats.dels || 0))) : null,
-          latest && latest.subject ? h('div', { className: 'gg-hub-latest' },
+        h('div', { className: 'gsp-hero' },
+          h('div', { className: 'gsp-hub-status' },
+            h('strong', { className: conflicts ? 'gsp-warn' : dirty ? '' : 'gsp-hero-clean' }, status),
+            snap.branch ? h('span', { className: 'gsp-hub-branch', title: snap.branch }, '⑂ ' + snap.branch) : null),
+          dirty && (stats.adds || stats.dels) ? h('div', { className: 'gsp-hub-diff' },
+            h('span', { className: 'gsp-hero-add' }, '+' + (stats.adds || 0)),
+            h('span', { className: 'gsp-hero-del' }, '−' + (stats.dels || 0))) : null,
+          latest && latest.subject ? h('div', { className: 'gsp-hub-latest' },
             h('span', null, fmt(t, 'hub.latest')),
-            h('span', { className: 'gg-hub-subject', title: latest.subject }, latest.subject),
+            h('span', { className: 'gsp-hub-subject', title: latest.subject }, latest.subject),
             latest.date ? h('time', { dateTime: latest.date, title: latest.date }, shortDate(latest.date)) : null) : null),
-        h('div', { className: 'gg-hub-next gg-tone-ai' },
-          h('button', { className: aiAction && !act && !feedback ? 'gg-hub-primary' : 'gg-btn',
+        h('div', { className: 'gsp-hub-next gsp-tone-ai' },
+          h('button', { className: aiAction && !act && !feedback ? 'gsp-hub-primary' : 'gsp-btn',
             type: 'button', disabled: !aiAction, onClick: aiAction,
             'aria-busy': !proposal && (phase === 'sending' || phase === 'waiting') },
           fmt(t, 'home.save.ai'), aiSuffix ? ' · ' + aiSuffix : null),
-          h('div', { className: 'gg-hub-hint', role: 'status' }, aiDetail),
+          h('div', { className: 'gsp-hub-hint', role: 'status' }, aiDetail),
           onSaveStyle ? h(CommitStyleQuickBar, {
             t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
           }) : null),
-        feedback || h('div', { className: 'gg-hub-next gg-tone-' + tone },
-          act ? h('button', { className: 'gg-hub-primary', type: 'button', onClick: act,
+        feedback || h('div', { className: 'gsp-hub-next gsp-tone-' + tone },
+          act ? h('button', { className: 'gsp-hub-primary', type: 'button', onClick: act,
             disabled: (quickPrimary && saving) || (act === sync && preparing === 'sync'),
           }, act === sync && preparing === 'sync' ? fmt(t, 'busy.plan') : title) : null,
-          act === sync ? h('div', { className: 'gg-hub-hint' }, syncPlain) : null,
-          dirty && !conflicts ? h('div', { className: 'gg-hub-manual' },
-            h('div', { className: 'gg-hub-scope' }, scope),
-            !quickPrimary ? h('button', { className: 'gg-btn gg-small', title: scope, disabled: saving, 'aria-busy': !!saving, onClick: onQuickSave }, quick) : null,
-            h('button', { className: 'gg-btn gg-small gg-btn-view', disabled: saving || preparing === 'save', onClick: () => onStart('save', {}) },
+          act === sync ? h('div', { className: 'gsp-hub-hint' }, syncPlain) : null,
+          dirty && !conflicts ? h('div', { className: 'gsp-hub-manual' },
+            h('div', { className: 'gsp-hub-scope' }, scope),
+            !quickPrimary ? h('button', { className: 'gsp-btn gsp-small', title: scope, disabled: saving, 'aria-busy': !!saving, onClick: onQuickSave }, quick) : null,
+            h('button', { className: 'gsp-btn gsp-small gsp-btn-view', disabled: saving || preparing === 'save', onClick: () => onStart('save', {}) },
               preparing === 'save' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'hub.custom'))) : null),
         dirty && latestAgentRecovery ? h(AgentGuard, {
           t, recovery: latestAgentRecovery, onRestore: onRestoreRecovery,
           onSummarize: onAiTask ? () => onAiTask('summarizeAgentTurn', {}) : null,
         }) : null,
-        h('nav', { className: 'gg-hub-nav', 'aria-label': fmt(t, 'hub.nav') },
-          nav.map(([key, icon, badge, onClick]) => h('button', { className: 'gg-hub-link gg-tile-view', type: 'button', key, onClick,
+        h('nav', { className: 'gsp-hub-nav', 'aria-label': fmt(t, 'hub.nav') },
+          nav.map(([key, icon, badge, onClick]) => h('button', { className: 'gsp-hub-link gsp-tile-view', type: 'button', key, onClick,
             disabled: key === 'sync' && preparing === 'sync' },
-            h('span', { className: 'gg-hub-icon', 'aria-hidden': true }, icon),
-            h('span', { className: 'gg-hub-label' }, key === 'sync' && preparing === 'sync' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'home.' + key)),
-            badge !== '' ? h('span', { className: 'gg-hub-count' }, badge) : null,
-            h('span', { className: 'gg-tile-go', 'aria-hidden': true }, '›')))),
-        h('button', { className: 'gg-hub-command', onClick: go('nl') },
+            h('span', { className: 'gsp-hub-icon', 'aria-hidden': true }, icon),
+            h('span', { className: 'gsp-hub-label' }, key === 'sync' && preparing === 'sync' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'home.' + key)),
+            badge !== '' ? h('span', { className: 'gsp-hub-count' }, badge) : null,
+            h('span', { className: 'gsp-tile-go', 'aria-hidden': true }, '›')))),
+        h('button', { className: 'gsp-hub-command', onClick: go('nl') },
           h('span', { 'aria-hidden': true }, '›_'), fmt(t, 'hub.nl')),
         h(ContextualAiBar, {
           t, gitMode, view: 'home', branch: snap.branch,
@@ -4686,20 +4686,20 @@ window.__ModuleLoader__.load({
         const out = await onAppendGitignore([path])
         if (out && out.ok !== false) setIgnored(v => ({ ...v, [path]: true }))
       }
-      return h('div', { className: 'gg-tray-card' },
-        h('div', { className: 'gg-prop-head' },
+      return h('div', { className: 'gsp-tray-card' },
+        h('div', { className: 'gsp-prop-head' },
           h('div', { style: { minWidth: 0 } },
-            h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.title')),
-            h('div', { className: 'gg-prop-sub' }, groups.length > 1 ? fmt(t, 'proposal.commits.split', { n: groups.length }) : fmt(t, 'proposal.commits.single'))),
+            h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.commits.title')),
+            h('div', { className: 'gsp-prop-sub' }, groups.length > 1 ? fmt(t, 'proposal.commits.split', { n: groups.length }) : fmt(t, 'proposal.commits.single'))),
           h('span', { style: { flex: 1 } }),
-          h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+          h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
 
-        p.summary ? h('div', { className: 'gg-prop-sub' }, p.summary) : null,
+        p.summary ? h('div', { className: 'gsp-prop-sub' }, p.summary) : null,
         onSaveStyle ? h(CommitStyleQuickBar, {
           t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
           extra: onRefine ? h('button', {
             type: 'button',
-            className: 'gg-style-pill gg-tone-ai',
+            className: 'gsp-style-pill gsp-tone-ai',
             disabled: busy,
             onClick: () => {
               setNote(fmt(t, 'style.reapplySent', { name: styleBadgeLabel(t, commitStyle, commitStyleCustom) }))
@@ -4712,43 +4712,43 @@ window.__ModuleLoader__.load({
             },
           }, fmt(t, 'style.reapply')) : null,
         }) : null,
-        h('div', { className: 'gg-prop-groups' }, groups.map((g, i) => h('div', { className: 'gg-prop-group', key: g.id || i },
-          h('label', { className: 'gg-prop-check' },
+        h('div', { className: 'gsp-prop-groups' }, groups.map((g, i) => h('div', { className: 'gsp-prop-group', key: g.id || i },
+          h('label', { className: 'gsp-prop-check' },
             h('input', {
               type: 'checkbox', checked: !!picked[i],
               onChange: e => setPicked(v => v.map((x, j) => j === i ? !!e.target.checked : x)),
             }),
-            h('span', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.group', { n: i + 1 })),
-            h('span', { className: 'gg-prop-sub' }, fmt(t, 'proposal.commits.files', { n: (g.paths || []).length }))),
-          h('div', { className: 'gg-prop-body' },
-            h('div', { className: 'gg-prop-row' },
+            h('span', { className: 'gsp-prop-title' }, fmt(t, 'proposal.commits.group', { n: i + 1 })),
+            h('span', { className: 'gsp-prop-sub' }, fmt(t, 'proposal.commits.files', { n: (g.paths || []).length }))),
+          h('div', { className: 'gsp-prop-body' },
+            h('div', { className: 'gsp-prop-row' },
               h('input', {
-                className: 'gg-input gg-prop-msg', value: msgs[i] || '',
+                className: 'gsp-input gsp-prop-msg', value: msgs[i] || '',
                 placeholder: fmt(t, 'proposal.commits.messagePh'),
                 onChange: e => setMsgs(v => v.map((x, j) => j === i ? e.target.value : x)),
               }),
               h('button', {
-                className: 'gg-btn gg-small gg-tone-ai', disabled: busy,
+                className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
                 onClick: () => submit([i]),
               }, fmt(t, 'proposal.commits.one'))),
-            g.reason ? h('div', { className: 'gg-prop-reason' }, g.reason) : null,
-            h('div', { className: 'gg-prop-files' },
-              (expanded[i] ? (g.paths || []) : (g.paths || []).slice(0, 8)).map(path => h('span', { className: 'gg-prop-file', key: path, title: path }, path))),
+            g.reason ? h('div', { className: 'gsp-prop-reason' }, g.reason) : null,
+            h('div', { className: 'gsp-prop-files' },
+              (expanded[i] ? (g.paths || []) : (g.paths || []).slice(0, 8)).map(path => h('span', { className: 'gsp-prop-file', key: path, title: path }, path))),
             (g.paths || []).length > 8
-              ? h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => setExpanded(v => ({ ...v, [i]: !v[i] })) },
+              ? h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => setExpanded(v => ({ ...v, [i]: !v[i] })) },
                 fmt(t, expanded[i] ? 'proposal.collapse' : 'proposal.expand', { n: (g.paths || []).length }))
               : null)))),
 
         (p.exclude || []).length > 0
-          ? h('div', { className: 'gg-prop-exclude' },
-            h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.commits.exclude')),
-            h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.commits.excludeHint')),
-            (p.exclude || []).map(x => h('div', { className: 'gg-prop-exclude-row', key: x.path },
-              h('span', { className: 'gg-prop-file' }, x.path),
-              x.reason ? h('span', { className: 'gg-prop-reason' }, x.reason) : null,
+          ? h('div', { className: 'gsp-prop-exclude' },
+            h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.commits.exclude')),
+            h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.commits.excludeHint')),
+            (p.exclude || []).map(x => h('div', { className: 'gsp-prop-exclude-row', key: x.path },
+              h('span', { className: 'gsp-prop-file' }, x.path),
+              x.reason ? h('span', { className: 'gsp-prop-reason' }, x.reason) : null,
               x.gitignore
                 ? h('button', {
-                  className: 'gg-btn gg-small gg-tone-warn', disabled: !!ignored[x.path],
+                  className: 'gsp-btn gsp-small gsp-tone-warn', disabled: !!ignored[x.path],
                   onClick: () => ignoreOne(x.path),
                 }, ignored[x.path] ? fmt(t, 'proposal.commits.gitignoreDone') : fmt(t, 'proposal.commits.gitignore'))
                 : null)))
@@ -4759,11 +4759,11 @@ window.__ModuleLoader__.load({
           chips: COMMIT_REFINE_CHIPS, onRefine, onExplain,
         }),
 
-        note ? h('div', { className: 'gg-note' }, note) : null,
-        h('div', { className: 'gg-prop-actions' },
+        note ? h('div', { className: 'gsp-note' }, note) : null,
+        h('div', { className: 'gsp-prop-actions' },
           h('span', { style: { flex: 1 } }),
           h('button', {
-            className: 'gg-btn gg-tone-save', disabled: busy || count === 0,
+            className: 'gsp-btn gsp-tone-save', disabled: busy || count === 0,
             onClick: () => submit(groups.map((g, i) => i).filter(i => picked[i])),
           }, busy ? fmt(t, 'busy.save') : fmt(t, 'proposal.commits.apply', { n: count }))))
     }
@@ -4775,12 +4775,12 @@ window.__ModuleLoader__.load({
     }) {
       const list = Array.isArray(proposals) ? proposals : []
       if (list.length === 0) return null
-      return h('div', { className: 'gg-tray' },
-        h('div', { className: 'gg-tray-head' },
-          h('span', { className: 'gg-tray-title' }, fmt(t, 'proposal.title')),
-          h('span', { className: 'gg-tray-count' }, fmt(t, 'proposal.count', { n: list.length })),
-          h('span', { className: 'gg-tray-sp' })),
-        h('div', { className: 'gg-tray-list' }, list.map(p => {
+      return h('div', { className: 'gsp-tray' },
+        h('div', { className: 'gsp-tray-head' },
+          h('span', { className: 'gsp-tray-title' }, fmt(t, 'proposal.title')),
+          h('span', { className: 'gsp-tray-count' }, fmt(t, 'proposal.count', { n: list.length })),
+          h('span', { className: 'gsp-tray-sp' })),
+        h('div', { className: 'gsp-tray-list' }, list.map(p => {
           if (p.kind === 'commits') {
             return h(CommitProposalCard, {
               key: p.id, p, t, gitMode,
@@ -4791,56 +4791,56 @@ window.__ModuleLoader__.load({
           }
           if (p.kind === 'conflict') {
             const decisions = Array.isArray(p.decisions) ? p.decisions : []
-            return h('div', { className: 'gg-tray-card', key: p.id },
-              h('div', { className: 'gg-prop-head' },
+            return h('div', { className: 'gsp-tray-card', key: p.id },
+              h('div', { className: 'gsp-prop-head' },
                 h('div', { style: { minWidth: 0 } },
-                  h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.conflict.title')),
-                  h('div', { className: 'gg-prop-sub' }, p.summary || fmt(t, 'proposal.conflict.count', { n: p.count || decisions.length }))),
+                  h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.conflict.title')),
+                  h('div', { className: 'gsp-prop-sub' }, p.summary || fmt(t, 'proposal.conflict.count', { n: p.count || decisions.length }))),
                 h('span', { style: { flex: 1 } }),
-                h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
-              h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.conflict.path', { path: p.path || '' })),
-              h('div', { className: 'gg-prop-files' }, decisions.map(d => h('span', { className: 'gg-prop-file', key: String(d.blockId) },
+                h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+              h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.conflict.path', { path: p.path || '' })),
+              h('div', { className: 'gsp-prop-files' }, decisions.map(d => h('span', { className: 'gsp-prop-file', key: String(d.blockId) },
                 '#' + (Number(d.blockId) + 1) + ' ' + tl(t, gitMode, 'diff.choice.' + d.choice)))),
               h(ProposalRefine, {
                 t, gitMode, p, proposalType: 'conflict',
                 chips: CONFLICT_REFINE_CHIPS, onRefine, onExplain: onExplainProposal,
               }),
-              h('div', { className: 'gg-prop-actions' },
-                h('button', { className: 'gg-btn gg-small gg-btn-view', onClick: () => onOpenDiff(p.path) }, tl(t, gitMode, 'proposal.conflict.view')),
+              h('div', { className: 'gsp-prop-actions' },
+                h('button', { className: 'gsp-btn gsp-small gsp-btn-view', onClick: () => onOpenDiff(p.path) }, tl(t, gitMode, 'proposal.conflict.view')),
                 h('button', {
-                  className: 'gg-btn gg-small gg-tone-save',
+                  className: 'gsp-btn gsp-small gsp-tone-save',
                   onClick: () => onApplyConflict({ id: p.id, path: p.path, decisions }),
                 }, tl(t, gitMode, 'proposal.conflict.apply')),
-                h('button', { className: 'gg-btn gg-small gg-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
+                h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
           }
           const scripts = (p.plan && p.plan.scripts) || []
-          return h('div', { className: 'gg-tray-card' + (p.danger ? ' gg-danger' : ''), key: p.id },
-            h('div', { className: 'gg-prop-head' },
+          return h('div', { className: 'gsp-tray-card' + (p.danger ? ' gsp-danger' : ''), key: p.id },
+            h('div', { className: 'gsp-prop-head' },
               h('div', { style: { minWidth: 0 } },
-                h('div', { className: 'gg-prop-title' }, fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
-                h('div', { className: 'gg-prop-sub' }, p.reason ? fmt(t, 'proposal.action.reason', { text: p.reason }) : '')),
+                h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
+                h('div', { className: 'gsp-prop-sub' }, p.reason ? fmt(t, 'proposal.action.reason', { text: p.reason }) : '')),
               h('span', { style: { flex: 1 } }),
-              h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+              h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
             scripts.length > 0
-              ? h('div', { className: 'gg-prop-body' },
-                h('div', { className: 'gg-prop-reason' }, fmt(t, 'proposal.action.cmd')),
-                h('div', { className: 'gg-ai-custom' }, scripts.map(s => '$ ' + s).join('\n')))
+              ? h('div', { className: 'gsp-prop-body' },
+                h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.action.cmd')),
+                h('div', { className: 'gsp-ai-custom' }, scripts.map(s => '$ ' + s).join('\n')))
               : null,
-            p.danger ? h('div', { className: 'gg-err' }, fmt(t, 'proposal.action.danger')) : null,
-            h('div', { className: 'gg-prop-actions' },
+            p.danger ? h('div', { className: 'gsp-err' }, fmt(t, 'proposal.action.danger')) : null,
+            h('div', { className: 'gsp-prop-actions' },
               h('button', {
-                className: 'gg-btn gg-small gg-tone-ai',
+                className: 'gsp-btn gsp-small gsp-tone-ai',
                 onClick: () => p.needInput ? onOpenAction(p) : onApplyAction(p),
               }, tl(t, gitMode, p.needInput ? 'proposal.action.needInput' : 'proposal.action.apply')),
-              h('button', { className: 'gg-btn gg-small gg-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.action.ignore'))))
+              h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.action.ignore'))))
         })))
     }
 
     function SubpageBar({ t, title, onBack, right }) {
-      return h('div', { className: 'gg-subbar' },
-        h('button', { className: 'gg-btn gg-ghost', onClick: onBack }, '← ' + fmt(t, 'home.back')),
-        h('span', { className: 'gg-subbar-title' }, title),
-        h('span', { className: 'gg-subbar-sp' }),
+      return h('div', { className: 'gsp-subbar' },
+        h('button', { className: 'gsp-btn gsp-ghost', onClick: onBack }, '← ' + fmt(t, 'home.back')),
+        h('span', { className: 'gsp-subbar-title' }, title),
+        h('span', { className: 'gsp-subbar-sp' }),
         right || null)
     }
 
@@ -4852,43 +4852,43 @@ window.__ModuleLoader__.load({
       const shown = showChangedOnly ? pruneChanged(root) : root
       const rows = shown && shown.children && shown.children.length > 0
         ? shown.children.map(c => renderTreeNode(c, 0, treeCtx))
-        : [h('div', { className: 'gg-empty', key: 'empty' },
+        : [h('div', { className: 'gsp-empty', key: 'empty' },
           h('p', null, fmt(t, summary.changed > 0 ? 'tree.empty' : 'home.files.none')))]
-      const toggle = h('div', { className: 'gg-toggleset' },
+      const toggle = h('div', { className: 'gsp-toggleset' },
         h('button', {
-          className: 'gg-viewbtn' + (showChangedOnly ? ' gg-on' : ''),
+          className: 'gsp-viewbtn' + (showChangedOnly ? ' gsp-on' : ''),
           onClick: () => onToggleChanged(true),
         }, tl(t, gitMode, 'tree.viewChanged')),
         h('button', {
-          className: 'gg-viewbtn' + (!showChangedOnly ? ' gg-on' : ''),
+          className: 'gsp-viewbtn' + (!showChangedOnly ? ' gsp-on' : ''),
           onClick: () => onToggleChanged(false),
         }, tl(t, gitMode, 'tree.viewAll')))
 
-      return h('div', { className: 'gg-subpage' },
+      return h('div', { className: 'gsp-subpage' },
         h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.files'), onBack: () => onView('home'), right: toggle }),
-        h('div', { className: 'gg-files-ctx' },
+        h('div', { className: 'gsp-files-ctx' },
           hasSel
-            ? h('div', { className: 'gg-batchbar' },
-              h('span', { className: 'gg-batchbar-n' }, fmt(t, 'home.files.ready', { n: selected.size, m: restCount })),
-              h('button', { className: 'gg-btn gg-tone-save', onClick: () => onStart('stage', {}) }, tl(t, gitMode, 'home.files.stage')),
-              h('button', { className: 'gg-btn gg-tone-neutral', onClick: () => onStart('unstage', {}) }, tl(t, gitMode, 'home.files.unstage')),
-              h('button', { className: 'gg-btn gg-tone-warn', onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
-              h('button', { className: 'gg-btn gg-tone-danger', onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
-              restCount > 0 && onStashUnselected ? h('button', { className: 'gg-btn gg-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null)
-            : h('div', { className: 'gg-files-hint' },
+            ? h('div', { className: 'gsp-batchbar' },
+              h('span', { className: 'gsp-batchbar-n' }, fmt(t, 'home.files.ready', { n: selected.size, m: restCount })),
+              h('button', { className: 'gsp-btn gsp-tone-save', onClick: () => onStart('stage', {}) }, tl(t, gitMode, 'home.files.stage')),
+              h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: () => onStart('unstage', {}) }, tl(t, gitMode, 'home.files.unstage')),
+              h('button', { className: 'gsp-btn gsp-tone-warn', onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
+              h('button', { className: 'gsp-btn gsp-tone-danger', onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
+              restCount > 0 && onStashUnselected ? h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null)
+            : h('div', { className: 'gsp-files-hint' },
               h('button', {
-                className: 'gg-btn gg-small gg-tone-save', disabled: saving || !summary.changed || !!summary.conflicts, 'aria-busy': !!saving,
+                className: 'gsp-btn gsp-small gsp-tone-save', disabled: saving || !summary.changed || !!summary.conflicts, 'aria-busy': !!saving,
                 onClick: onQuickSave || undefined,
                 title: saveScope(t, summary),
               }, saving ? fmt(t, 'busy.save') : tl(t, gitMode, 'hub.quick')),
               aiAvailable ? h('button', {
-                className: 'gg-btn gg-small gg-tone-ai', disabled: !summary.changed,
+                className: 'gsp-btn gsp-small gsp-tone-ai', disabled: !summary.changed,
                 onClick: () => onAgentTask('reviewChanges', {}),
               }, tl(t, gitMode, 'home.ai.review')) : null,
-              h('button', { className: 'gg-btn gg-small', onClick: () => onStart('stash', {}) }, tl(t, gitMode, 'home.files.smallStash')),
-              onStashUnselected ? h('button', { className: 'gg-btn gg-small', disabled: !summary.changed, onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null,
-              h('span', { className: 'gg-note', style: { padding: 0, border: 0 } }, fmt(t, 'home.files.ctx')))),
-        h('div', { className: 'gg-body' }, rows),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onStart('stash', {}) }, tl(t, gitMode, 'home.files.smallStash')),
+              onStashUnselected ? h('button', { className: 'gsp-btn gsp-small', disabled: !summary.changed, onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null,
+              h('span', { className: 'gsp-note', style: { padding: 0, border: 0 } }, fmt(t, 'home.files.ctx')))),
+        h('div', { className: 'gsp-body' }, rows),
         h(ContextualAiBar, {
           t, gitMode, view: 'files', branch: snap && snap.branch,
           selectedCount: selected ? selected.size : 0, onAsk: onAskContext,
@@ -4900,27 +4900,27 @@ window.__ModuleLoader__.load({
       const current = (snap && snap.branch) || (branches.filter(b => b.current)[0] || {}).name || ''
       const others = branches.filter(b => b.name !== current)
       const first = (others[0] || {}).name || ''
-      return h('div', { className: 'gg-subpage' },
+      return h('div', { className: 'gsp-subpage' },
         h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.branches'), onBack: () => onView('home') }),
-        h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-branch-card' },
-            h('span', { className: 'gg-tile-sub' }, fmt(t, 'home.branch.current')),
-            h('span', { className: 'gg-branch-name' }, current),
-            h('span', { className: 'gg-badge' }, '✓')),
-          h('div', { className: 'gg-sec-h' }, fmt(t, 'home.branch.others')),
+        h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-branch-card' },
+            h('span', { className: 'gsp-tile-sub' }, fmt(t, 'home.branch.current')),
+            h('span', { className: 'gsp-branch-name' }, current),
+            h('span', { className: 'gsp-badge' }, '✓')),
+          h('div', { className: 'gsp-sec-h' }, fmt(t, 'home.branch.others')),
           others.length
-            ? h('div', { className: 'gg-branch-list' }, others.map(b => h('button', {
-              key: b.name, className: 'gg-branch-row',
+            ? h('div', { className: 'gsp-branch-list' }, others.map(b => h('button', {
+              key: b.name, className: 'gsp-branch-row',
               onClick: () => onStart('switchBranch', { branchName: b.name }),
             },
-            h('span', { className: 'gg-branch-name' }, b.name),
-            h('span', { className: 'gg-branch-go' }, tl(t, gitMode, 'home.branch.switch')))))
-            : h('div', { className: 'gg-empty' }, fmt(t, 'home.branch.none')),
-          h('div', { className: 'gg-actions' },
-            h('button', { className: 'gg-btn gg-tone-save', onClick: () => onStart('branch', {}) }, tl(t, gitMode, 'home.branch.new')),
-            h('button', { className: 'gg-btn gg-tone-primary', onClick: () => onStart('merge', { branchName: first }) }, tl(t, gitMode, 'home.branch.merge')),
+            h('span', { className: 'gsp-branch-name' }, b.name),
+            h('span', { className: 'gsp-branch-go' }, tl(t, gitMode, 'home.branch.switch')))))
+            : h('div', { className: 'gsp-empty' }, fmt(t, 'home.branch.none')),
+          h('div', { className: 'gsp-actions' },
+            h('button', { className: 'gsp-btn gsp-tone-save', onClick: () => onStart('branch', {}) }, tl(t, gitMode, 'home.branch.new')),
+            h('button', { className: 'gsp-btn gsp-tone-primary', onClick: () => onStart('merge', { branchName: first }) }, tl(t, gitMode, 'home.branch.merge')),
             h('button', {
-              className: 'gg-btn gg-tone-danger', disabled: !others.length,
+              className: 'gsp-btn gsp-tone-danger', disabled: !others.length,
               onClick: () => onStart('branchDelete', { branchName: first }),
             }, tl(t, gitMode, 'home.branch.delete')))),
         h(ContextualAiBar, {
@@ -4954,7 +4954,7 @@ window.__ModuleLoader__.load({
         })
       }
 
-      const bar = h('div', { className: 'gg-nl' },
+      const bar = h('div', { className: 'gsp-nl' },
         h('input', {
           value: nl,
           placeholder: fmt(t, 'nl.placeholder'),
@@ -4962,51 +4962,51 @@ window.__ModuleLoader__.load({
           onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); runNl() } },
           'aria-label': fmt(t, 'home.page.nl'),
         }),
-        h('button', { className: 'gg-btn', disabled: nlBusy || !String(nl || '').trim(), onClick: () => runNl() },
+        h('button', { className: 'gsp-btn', disabled: nlBusy || !String(nl || '').trim(), onClick: () => runNl() },
           nlBusy ? '⋯' : fmt(t, 'nl.preview')))
 
       const chips = ['save', 'branch', 'sync', 'stash'].map(k => {
         const phrase = fmt(t, 'home.nl.quick.' + k)
         return h('button', {
-          key: k, className: 'gg-pill gg-quick',
+          key: k, className: 'gsp-pill gsp-quick',
           onClick: () => { setNl(phrase); runNl(phrase) },
         }, phrase)
       })
 
-      const card = nlPrev ? h('div', { className: 'gg-nl-prev' },
+      const card = nlPrev ? h('div', { className: 'gsp-nl-prev' },
         nlPrev.error
           ? [
-            h('div', { className: nlPrev.complex ? 'gg-note' : 'gg-err', key: 'e' }, nlPrev.error),
+            h('div', { className: nlPrev.complex ? 'gsp-note' : 'gsp-err', key: 'e' }, nlPrev.error),
             nlPrev.canAskAi && nlPrev.text ? h(DiagnoseButton, {
               key: 'ai', t, api2,
               label: fmt(t, 'nl.askAi'),
-              className: 'gg-btn gg-go',
+              className: 'gsp-btn gsp-go',
               payload: { kind: 'nl', text: nlPrev.text },
             }) : null,
             nlPrev.canAskAi && nlPrev.text && onAgentTask ? h('button', {
-              key: 'orchestrate', type: 'button', className: 'gg-btn gg-go gg-ai-cta',
+              key: 'orchestrate', type: 'button', className: 'gsp-btn gsp-go gsp-ai-cta',
               disabled: nlBusy,
               onClick: () => onAgentTask('nlOrchestrate', { query: nlPrev.text }),
             }, fmt(t, 'nl.orchestrate')) : null,
-            h('div', { className: 'gg-cbtns', key: 'x' },
-              h('button', { className: 'gg-btn', onClick: () => setNlPrev(null) }, fmt(t, 'nl.cancel'))),
+            h('div', { className: 'gsp-cbtns', key: 'x' },
+              h('button', { className: 'gsp-btn', onClick: () => setNlPrev(null) }, fmt(t, 'nl.cancel'))),
           ]
           : [
-            h('div', { className: 'gg-card-title', key: 't' },
+            h('div', { className: 'gsp-card-title', key: 't' },
               gitMode && nlPrev.plan && nlPrev.plan.titleGit ? nlPrev.plan.titleGit : ((nlPrev.plan && nlPrev.plan.title) || nlPrev.actionKey)),
             ((nlPrev.plan && nlPrev.plan.scripts) || []).map((sc, i) => h('code', { key: 's' + i }, '$ ' + sc)),
-            nlPrev.needInput ? h('div', { className: 'gg-note', key: 'ni' }, fmt(t, 'nl.needInput')) : null,
-            nlPrev.danger ? h('div', { className: 'gg-err', key: 'dg' }, nlPrev.danger.why) : null,
+            nlPrev.needInput ? h('div', { className: 'gsp-note', key: 'ni' }, fmt(t, 'nl.needInput')) : null,
+            nlPrev.danger ? h('div', { className: 'gsp-err', key: 'dg' }, nlPrev.danger.why) : null,
             ((nlPrev.plan && nlPrev.plan.scripts) || []).length > 1 && onAgentTask
               ? h('button', {
-                key: 'orchestrate', type: 'button', className: 'gg-btn gg-go gg-ai-cta',
+                key: 'orchestrate', type: 'button', className: 'gsp-btn gsp-go gsp-ai-cta',
                 disabled: nlBusy,
                 onClick: () => onAgentTask('nlOrchestrate', { query: nlPrev.text }),
               }, fmt(t, 'nl.orchestrate'))
               : null,
-            h('div', { className: 'gg-cbtns', key: 'b' },
+            h('div', { className: 'gsp-cbtns', key: 'b' },
               h('button', {
-                className: 'gg-btn gg-go',
+                className: 'gsp-btn gsp-go',
                 onClick: () => {
                   const payload = nlPrev
                   setNlPrev(null)
@@ -5014,58 +5014,58 @@ window.__ModuleLoader__.load({
                   onStart(payload.actionKey, (payload.plan && payload.plan.input) || {})
                 },
               }, fmt(t, 'nl.run')),
-              h('button', { className: 'gg-btn', onClick: () => { setNlPrev(null); setNl('') } }, fmt(t, 'nl.cancel'))),
+              h('button', { className: 'gsp-btn', onClick: () => { setNlPrev(null); setNl('') } }, fmt(t, 'nl.cancel'))),
           ]) : null
 
-      return h('div', { className: 'gg-subpage' },
+      return h('div', { className: 'gsp-subpage' },
         h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.nl'), onBack: () => onView('home') }),
-        h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-nl-title' }, tl(t, gitMode, 'home.ai')),
-          h('div', { className: 'gg-nl-sub' }, tl(t, gitMode, 'home.ai.sub')),
+        h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-nl-title' }, tl(t, gitMode, 'home.ai')),
+          h('div', { className: 'gsp-nl-sub' }, tl(t, gitMode, 'home.ai.sub')),
           bar,
-          h('div', { className: 'gg-nl-quick' }, chips),
+          h('div', { className: 'gsp-nl-quick' }, chips),
           card))
     }
 
     function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, commitStyle, commitStyleCustom, onSaveStyle, onOpenRepo, onStart, onView }) {
       const entry = (label, hint, onClick, tone) => h('button', {
-        className: 'gg-set-row' + (tone ? ' gg-tone-' + tone : ''),
+        className: 'gsp-set-row' + (tone ? ' gsp-tone-' + tone : ''),
         onClick,
       },
       h('span', null,
-        h('span', { className: 'gg-tile-main', style: { fontSize: 13 } }, label),
-        h('div', { className: 'gg-set-hint' }, hint)),
-      h('span', { className: 'gg-branch-go' }, '›'))
+        h('span', { className: 'gsp-tile-main', style: { fontSize: 13 } }, label),
+        h('div', { className: 'gsp-set-hint' }, hint)),
+      h('span', { className: 'gsp-branch-go' }, '›'))
 
-      return h('div', { className: 'gg-subpage' },
+      return h('div', { className: 'gsp-subpage' },
         h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.settings'), onBack: () => onView('home') }),
-        h('div', { className: 'gg-body' },
-          h('div', { className: 'gg-set-card' },
-            h('label', { className: 'gg-set-row', style: { cursor: 'pointer' } },
+        h('div', { className: 'gsp-body' },
+          h('div', { className: 'gsp-set-card' },
+            h('label', { className: 'gsp-set-row', style: { cursor: 'pointer' } },
               h('span', null,
-                h('span', { className: 'gg-tile-main', style: { fontSize: 13 } }, fmt(t, 'home.settings.autoTitle')),
-                h('div', { className: 'gg-set-hint' }, fmt(t, 'home.settings.autoHint'))),
+                h('span', { className: 'gsp-tile-main', style: { fontSize: 13 } }, fmt(t, 'home.settings.autoTitle')),
+                h('div', { className: 'gsp-set-hint' }, fmt(t, 'home.settings.autoHint'))),
               h('input', {
                 type: 'checkbox', checked: !!autoCp,
                 onChange: () => onToggleAutoCp(!autoCp),
               }))),
-          h('div', { className: 'gg-set-card' },
+          h('div', { className: 'gsp-set-card' },
             h('div', null,
-              h('span', { className: 'gg-tile-main', style: { fontSize: 13 } }, fmt(t, 'style.title')),
-              h('div', { className: 'gg-set-hint' }, fmt(t, 'style.hint'))),
+              h('span', { className: 'gsp-tile-main', style: { fontSize: 13 } }, fmt(t, 'style.title')),
+              h('div', { className: 'gsp-set-hint' }, fmt(t, 'style.hint'))),
             h(CommitStylePicker, {
               t, style: commitStyle, custom: commitStyleCustom, onSave: onSaveStyle,
             })),
-          h('div', { className: 'gg-set-card' },
+          h('div', { className: 'gsp-set-card' },
             entry(fmt(t, 'home.settings.identity'), fmt(t, 'home.settings.identityHint'), () => onStart('setIdentity', {})),
             entry(fmt(t, 'home.settings.remote'), fmt(t, 'home.settings.remoteHint'), () => onStart('setRemote', {})),
             entry(fmt(t, 'home.settings.repo'), fmt(t, 'home.settings.repoHint'), () => onOpenRepo()))))
     }
 
-    function GitGuardPanel(props) {
+    function GitSavePointPanel(props) {
       const t = (props && props.t) || fallbackT
-      const sessionId = props && props.ggSessionId
-      const st = useGGStore(sessionId)
+      const sessionId = props && props.gspSessionId
+      const st = useSavePointStore(sessionId)
       const api2 = useMemo(() => makeApi(sessionId), [sessionId])
       const [gitMode, setGitMode] = useState(false)
       const [showChangedOnly, setShowChangedOnly] = useState(true)
@@ -5512,7 +5512,7 @@ window.__ModuleLoader__.load({
       const diagnoseRescue = useCallback(async (mode) => {
         const out = await api2('diagnose', {
           kind: 'error',
-          raw: 'Git Guard 急救条：仓库当前 headState=' + String(mode || '') + '。',
+          raw: 'Git Save Point 急救条：仓库当前 headState=' + String(mode || '') + '。',
           plain: mode === 'detached' ? '当前 HEAD 游离，不在任何分支上。' : '合并/变基/拣选停在半路，尚未完成。',
           action: mode === 'detached' ? '新建分支接管当前进度' : '继续或带备份取消未完成的操作',
         })
@@ -5571,19 +5571,19 @@ window.__ModuleLoader__.load({
       const preparing = pending.find(op => op.action === 'prepareAction')?.actionKey
       const notice = st.notice?.root === rootKey ? st.notice : null
       const progress = active || notice ? h('div', {
-        className: 'gg-progress' + (!active && notice?.failed ? ' gg-bad' : ''), role: 'status',
-      }, active ? h('span', { className: 'gg-spinner', 'aria-hidden': true }) : null,
+        className: 'gsp-progress' + (!active && notice?.failed ? ' gsp-bad' : ''), role: 'status',
+      }, active ? h('span', { className: 'gsp-spinner', 'aria-hidden': true }) : null,
       h('span', null, active ? fmt(t, 'busy.wait', { operation: fmt(t, active.label) })
         : notice.preview ? fmt(t, 'busy.previewFailed') : notice.uncertain ? fmt(t, 'busy.network')
         : notice.failed ? [fmt(t, 'result.failed'), notice.text].filter(Boolean).join(' · ') : fmt(t, notice.key)),
-      !active && notice?.preview ? h('button', { type: 'button', className: 'gg-btn gg-small',
+      !active && notice?.preview ? h('button', { type: 'button', className: 'gsp-btn gsp-small',
         onClick: () => startAction(notice.preview.actionKey, notice.preview.input) }, fmt(t, 'busy.retryPreview')) : null,
-      !active && notice?.uncertain && !notice.preview ? h('button', { type: 'button', className: 'gg-btn gg-small',
+      !active && notice?.uncertain && !notice.preview ? h('button', { type: 'button', className: 'gsp-btn gsp-small',
         onClick: async () => {
           const out = await refresh()
           if (out?.ok) setResult(prev => missingReceipt(prev) ? null : prev)
         } }, fmt(t, 'busy.check')) : null,
-      !active ? h('button', { type: 'button', className: 'gg-btn gg-small', 'aria-label': fmt(t, 'busy.close'),
+      !active ? h('button', { type: 'button', className: 'gsp-btn gsp-small', 'aria-label': fmt(t, 'busy.close'),
         onClick: () => { st.notice = null; notify(st) } }, '×') : null) : null
       const toggleAutoCp = async (next) => {
         const out = await api2('config', { autoCheckpointBeforeAgent: next === undefined ? !autoCp : !!next })
@@ -5597,32 +5597,32 @@ window.__ModuleLoader__.load({
         return out
       }, [api2, st])
 
-      const head = h('div', { className: 'gg-head' },
+      const head = h('div', { className: 'gsp-head' },
         h(Shield, { snap, t }),
-        h('span', { className: 'gg-head-title' }, fmt(t, 'tab.title')),
+        h('span', { className: 'gsp-head-title' }, fmt(t, 'tab.title')),
         h('span', { style: { flex: 1 } }),
         snap && snap.repo
           ? h('button', {
-            className: 'gg-cwd',
+            className: 'gsp-cwd',
             title: (snap.root || '') + '  ·  ' + fmt(t, 'dir.changeRepo'),
             onClick: () => setShowDir(v => !v),
-          }, repoShortPath(snap.root).split('/').pop() || fmt(t, 'dir.changeRepo'), h('span', { className: 'gg-cwd-caret' }, '\u25be'))
+          }, repoShortPath(snap.root).split('/').pop() || fmt(t, 'dir.changeRepo'), h('span', { className: 'gsp-cwd-caret' }, '\u25be'))
           : null,
         snap?.repo ? h('button', {
-          className: 'gg-btn gg-ghost', title: fmt(t, 'home.settings'),
+          className: 'gsp-btn gsp-ghost', title: fmt(t, 'home.settings'),
           'aria-label': fmt(t, 'home.settings'), onClick: () => setView('settings'),
         }, '⚙') : null)
 
       if (!snap) {
-        return h('div', { className: 'gg-root' }, h(GGStyles), head,
-          h('div', { className: 'gg-loading' }, fmt(t, 'common.loading')))
+        return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
+          h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
       }
       if (!snap.repo) {
-        return h('div', { className: 'gg-root' }, h(GGStyles), head, progress, h(NotRepoGuide, { t, api2, refresh, apply: out => applySnapshot(sessionId, out && out.snapshot, out && out.version, out && out.config) }))
+        return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress, h(NotRepoGuide, { t, api2, refresh, apply: out => applySnapshot(sessionId, out && out.snapshot, out && out.version, out && out.config) }))
       }
 
       const dirPanel = showDir
-        ? h('div', { className: 'gg-dirwrap' }, h(RepoPicker, {
+        ? h('div', { className: 'gsp-dirwrap' }, h(RepoPicker, {
           t,
           api2,
           compact: true,
@@ -5632,7 +5632,7 @@ window.__ModuleLoader__.load({
               setResult({
                 ok: true,
                 result: { ok: true, repo: out.cwd },
-                logs: [{ cmd: 'git-guard repo', code: 0, stdout: fmt(t, 'dir.managing') + '：' + out.cwd }],
+                logs: [{ cmd: 'git-save-point repo', code: 0, stdout: fmt(t, 'dir.managing') + '：' + out.cwd }],
               })
             }
             setShowDir(false)
@@ -5653,16 +5653,16 @@ window.__ModuleLoader__.load({
 
       const agentNoteBar = agentNote && (!agentNote.root || (agentNote.root === rootKey && agentNote.sessionId === sessionId)) &&
         !proposals.some(p => p.requestId && p.requestId === agentNote.requestId)
-        ? h('div', { role: 'status', className: 'gg-agent-note' + (agentNote.ok ? ' gg-ok' : '') + (agentNote.prompt ? ' gg-pre' : '') },
-          h('div', { className: 'gg-agent-note-head' },
+        ? h('div', { role: 'status', className: 'gsp-agent-note' + (agentNote.ok ? ' gsp-ok' : '') + (agentNote.prompt ? ' gsp-pre' : '') },
+          h('div', { className: 'gsp-agent-note-head' },
             h('span', null, agentNote.text),
-            h('button', { type: 'button', className: 'gg-btn gg-ghost gg-small', 'aria-label': fmt(t, 'proposal.close'),
+            h('button', { type: 'button', className: 'gsp-btn gsp-ghost gsp-small', 'aria-label': fmt(t, 'proposal.close'),
               onClick: () => setAgentNote(null) }, '×')),
           agentNote.prompt
-            ? h('div', { className: 'gg-agent-prompt-wrap' },
-              h('pre', { className: 'gg-agent-prompt' }, agentNote.prompt),
+            ? h('div', { className: 'gsp-agent-prompt-wrap' },
+              h('pre', { className: 'gsp-agent-prompt' }, agentNote.prompt),
               h('button', {
-                type: 'button', className: 'gg-btn gg-small gg-tone-ai',
+                type: 'button', className: 'gsp-btn gsp-small gsp-tone-ai',
                 onClick: () => copyPrompt(agentNote.prompt),
               }, fmt(t, 'agent.copy')))
             : null)
@@ -5713,11 +5713,11 @@ window.__ModuleLoader__.load({
           onAskContext: askContext,
         })
       } else if (view === 'proposals') {
-        body = h('div', { className: 'gg-subpage gg-review-page' },
+        body = h('div', { className: 'gsp-subpage gsp-review-page' },
           h(SubpageBar, { t, title: fmt(t, 'proposal.commits.title'), onBack: () => setView('home') }),
-          proposals.some(p => p.id === reviewId) ? tray : h('p', { className: 'gg-note' }, fmt(t, 'agent.proposalClosed')))
+          proposals.some(p => p.id === reviewId) ? tray : h('p', { className: 'gsp-note' }, fmt(t, 'agent.proposalClosed')))
       } else if (view === 'history') {
-        body = h('div', { className: 'gg-subpage' },
+        body = h('div', { className: 'gsp-subpage' },
           h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.history'), onBack: () => setView('home') }),
           h('div', { style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } },
             h(CommitGraph, {
@@ -5731,28 +5731,28 @@ window.__ModuleLoader__.load({
       } else if (view === 'nl') {
         body = h(NlPanel, { t, gitMode, api2, onStart: startAction, onView: setView, onAgentTask: aiTask })
       } else if (view === 'stash') {
-        body = h('div', { className: 'gg-subpage' },
+        body = h('div', { className: 'gsp-subpage' },
           h(SubpageBar, {
             t, title: tl(t, gitMode, 'home.page.stash'), onBack: () => setView('home'),
-            right: h('button', { className: 'gg-btn gg-small gg-tone-save', onClick: () => startAction('stash', {}) }, '+ ' + fmt(t, 'home.stash.add')),
+            right: h('button', { className: 'gsp-btn gsp-small gsp-tone-save', onClick: () => startAction('stash', {}) }, '+ ' + fmt(t, 'home.stash.add')),
           }),
           h(StashPanel, { api2, t, gitMode, onStart: startAction, onMutated }))
       } else if (view === 'recovery') {
-        body = h('div', { className: 'gg-subpage' },
+        body = h('div', { className: 'gsp-subpage' },
           h(SubpageBar, {
             t, title: tl(t, gitMode, 'home.page.recovery'), onBack: () => setView('home'),
-            right: h('button', { className: 'gg-btn gg-small gg-tone-save', onClick: () => executeAction('checkpoint', {}) }, '+ ' + fmt(t, 'home.recovery.add')),
+            right: h('button', { className: 'gsp-btn gsp-small gsp-tone-save', onClick: () => executeAction('checkpoint', {}) }, '+ ' + fmt(t, 'home.recovery.add')),
           }),
           h(RecoveryPanel, { api2, t, gitMode, onMutated }))
       } else if (view === 'settings') {
-        body = h('div', { className: 'gg-subpage' }, h(SettingsPanel, {
+        body = h('div', { className: 'gsp-subpage' }, h(SettingsPanel, {
           t, gitMode, autoCp, onToggleAutoCp: toggleAutoCp,
           commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
           onOpenRepo: () => { setShowDir(true); setView('home') },
           onStart: startAction, onView: setView,
-        }), h('div', { className: 'gg-head' },
+        }), h('div', { className: 'gsp-head' },
           h(ModeSwitch, { mode: gitMode ? 'git' : 'plain', onMode: m => setGitMode(m === 'git'), t }),
-          h('button', { className: 'gg-btn', disabled: pending.some(op => op.action === 'refresh'), onClick: refresh }, fmt(t, 'common.refresh'))))
+          h('button', { className: 'gsp-btn', disabled: pending.some(op => op.action === 'refresh'), onClick: refresh }, fmt(t, 'common.refresh'))))
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
           diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
@@ -5775,14 +5775,14 @@ window.__ModuleLoader__.load({
         })
       }
 
-      const echoBar = echo && !gitMode ? h('div', { className: 'gg-echo' },
+      const echoBar = echo && !gitMode ? h('div', { className: 'gsp-echo' },
         h('span', null, fmt(t, 'graph.echo')),
         h('code', { title: echo }, echo),
         h('span', { style: { flex: 1 } }),
-        h('button', { className: 'gg-echo-x', onClick: () => setEcho(null) }, fmt(t, 'graph.echoClose'))) : null
+        h('button', { className: 'gsp-echo-x', onClick: () => setEcho(null) }, fmt(t, 'graph.echoClose'))) : null
 
-      return h('div', { className: 'gg-root' },
-        h(GGStyles), head, dirPanel,
+      return h('div', { className: 'gsp-root' },
+        h(GSPStyles), head, dirPanel,
         h(SafetyCard, {
           t, gitMode, safety, busy: safetyBusy, error: safetyError,
           onIgnore: ignoreAndSave, onForce: forceSave,
@@ -5792,7 +5792,7 @@ window.__ModuleLoader__.load({
         view === 'home' ? null : card, view === 'home' ? null : resultCard, echoBar, body)
     }
 
-    function GitGuardTitle(props) {
+    function GitSavePointTitle(props) {
       const t = (props && props.t) || fallbackT
       return h('span', null, fmt(t, 'tab.title'))
     }
@@ -5801,8 +5801,8 @@ window.__ModuleLoader__.load({
     function PendingBanner(props, ctxRef) {
       // banner 挂在 composer.dock（session 范围）；props 由 inject 工厂供给
       const t = (props && props.t) || fallbackT
-      const sessionId = props && props.ggSessionId
-      const st = useGGStore(sessionId)
+      const sessionId = props && props.gspSessionId
+      const st = useSavePointStore(sessionId)
       const [width, setWidth] = useState(0)
       const boxRef = useRef(null)
       useEffect(() => {
@@ -5849,20 +5849,20 @@ window.__ModuleLoader__.load({
         ? fmt(t, 'banner.proposalsShort', { n: proposalCount })
         : fmt(t, 'banner.pendingShort', { n: changed })
       return h('div', {
-        className: 'gg-banner', 'data-tier': L.tier, ref: boxRef, onClick: open, role: 'button', tabIndex: 0,
+        className: 'gsp-banner', 'data-tier': L.tier, ref: boxRef, onClick: open, role: 'button', tabIndex: 0,
         title: full,
       },
-        h(GGStyles),
+        h(GSPStyles),
         L.shield ? h(Shield, { snap, t }) : null,
-        h('span', { role: 'status', className: 'gg-banner-title' }, saving ? fmt(t, 'busy.save')
+        h('span', { role: 'status', className: 'gsp-banner-title' }, saving ? fmt(t, 'busy.save')
           : saved ? fmt(t, 'busy.saved') : saveFailed ? fmt(t, notice.uncertain ? 'busy.unknown' : 'busy.saveFailed') : L.short ? short : full),
-        h('span', { className: 'gg-banner-acts' },
+        h('span', { className: 'gsp-banner-acts' },
           changed > 0 && !proposalMode && !(saveFailed && notice.uncertain) ? h('button', {
-            className: 'gg-banner-btn', type: 'button', disabled: saving, 'aria-busy': saving,
+            className: 'gsp-banner-btn', type: 'button', disabled: saving, 'aria-busy': saving,
             onClick: quick, title: saveScope(t, snap.summary || {}), 'aria-label': saveScope(t, snap.summary || {}),
           }, L.quickLabel ? fmt(t, 'graph.quickSave') : '💾') : null,
           h('button', {
-            className: 'gg-banner-btn gg-primary', type: 'button',
+            className: 'gsp-banner-btn gsp-primary', type: 'button',
             onClick: open,
           }, fmt(t, 'banner.view'))))
     }
@@ -5878,44 +5878,44 @@ window.__ModuleLoader__.load({
         const T = ctx.locale.bind(NS)
         fallbackT = T // components use props.t when the host provides it
 
-        ctx.effect(() => ctx.locale.register(NS, DICTS), 'git-guard: locale')
+        ctx.effect(() => ctx.locale.register(NS, DICTS), 'git-save-point: locale')
 
         ctx.effect(() => ctx.sidebarRightTabs.register({
           id: TAB_ID,
           kind: TAB_KIND,
           title: () => fmt(T, 'tab.title'),
           guide: [{
-            id: 'git-guard',
+            id: 'git-save-point',
             order: 50,
             title: () => fmt(T, 'guide.title'),
             description: () => fmt(T, 'guide.description'),
           }],
           keepMounted: true,
-        }), 'git-guard: sidebar tab')
+        }), 'git-save-point: sidebar tab')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab',
           key: TAB_ID,
           locale: NS,
-          inject: (sessionId) => ({ ggSessionId: sessionId }),
-        }, GitGuardPanel)), 'git-guard: panel body')
+          inject: (sessionId) => ({ gspSessionId: sessionId }),
+        }, GitSavePointPanel)), 'git-save-point: panel body')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title',
           key: TAB_ID,
           locale: NS,
-        }, GitGuardTitle)), 'git-guard: panel title')
+        }, GitSavePointTitle)), 'git-save-point: panel title')
 
         ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
-          id: 'git-guard-banner',
+          id: 'git-save-point-banner',
           order: 40,
           label: () => fmt(T, 'tab.title'),
-          inject: (sessionId) => ({ ggSessionId: sessionId }),
+          inject: (sessionId) => ({ gspSessionId: sessionId }),
         }, function BannerP(props) {
           // thin wrapper: docked components receive inject() results as props
           return PendingBanner(props, ctxRef)
-        })), 'git-guard: composer banner')
+        })), 'git-save-point: composer banner')
       },
 
       // 仅供自动化测试（不影响宿主装载）：纯函数 + 字典 + 冲突行组件。
@@ -5923,10 +5923,10 @@ window.__ModuleLoader__.load({
         DICTS, fmt, tl, buildSubTree, pruneChanged, normalizeNewFileDiff,
         laneColor, lanePath, heatScale, unwrapGraphPayload, reachableCommits, collapseRuns, visibleLayout,
         CONFLICT_LINE_RE, isConflictLine, DiffLines,
-        GG_CSS, GG_GRAPH_CSS, GG_P3_CSS, GG_MAP_CSS, GG_HUB_CSS, GGStyles,
+        GSP_CSS, GSP_GRAPH_CSS, GSP_P3_CSS, GSP_MAP_CSS, GSP_HUB_CSS, GSPStyles,
         ROW_H, LANE_W, LANE_COLORS, bannerLayout,
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
-        HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitGuardPanel,
+        HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitSavePointPanel,
         COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,

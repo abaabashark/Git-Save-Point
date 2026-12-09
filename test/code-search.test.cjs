@@ -5,19 +5,19 @@ const assert = require('node:assert/strict')
 const H = require('./helpers.cjs')
 const { createGitExecutor } = require('../lib/git-exec.cjs')
 const { createRepository } = require('../lib/repository.cjs')
-const { createGitGuardService } = require('../lib/service.cjs')
+const { createGitSavePointService } = require('../lib/service.cjs')
 
 function open(root) {
   const executor = createGitExecutor({ spawn: H.nodeSpawn, cwd: root })
   const repository = createRepository({ executor })
-  return createGitGuardService({ executor, repository })
+  return createGitSavePointService({ executor, repository })
 }
 
 test('代码检索：git log -S 找出真正改动过关键词的存档', { skip: !H.hasGit() }, async t => {
   const root = H.makeRepo()
   t.after(() => H.cleanup(root))
-  H.gitSync(root, ['config', 'user.email', 'test@git-guard.dev'])
-  H.gitSync(root, ['config', 'user.name', 'GG Tester'])
+  H.gitSync(root, ['config', 'user.email', 'test@git-save-point.dev'])
+  H.gitSync(root, ['config', 'user.name', 'GSP Tester'])
 
   H.writeFile(root, 'src/config.js', "const API_URL = 'dev'\n")
   H.gitSync(root, ['add', '-A'])

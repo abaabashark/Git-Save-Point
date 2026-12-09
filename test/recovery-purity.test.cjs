@@ -34,7 +34,7 @@ test('makeRecovery：不碰工作区、不碰暂存区、不碰 refs/stash', { s
   assert.equal(out.ok, true, JSON.stringify(out))
   assert.ok(out.recovery, '应产出恢复点')
   assert.equal(out.recovery.kind, 'tree')
-  assert.match(out.recovery.ref, /^refs\/git-guard\/recoveries\//)
+  assert.match(out.recovery.ref, /^refs\/git-save-point\/recoveries\//)
 
   // 工作区文件、未跟踪文件、暂存区、refs/stash 全部原样
   assert.equal(fs.readFileSync(path.join(root, 'a.txt'), 'utf8'), aBefore)

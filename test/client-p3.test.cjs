@@ -82,17 +82,17 @@ test('阶段 3 的冲突/诊断/设置/指令栏文案中英齐全', () => {
 })
 
 test('阶段 3 的样式全部走主题变量，浅色/深色都跟着 DSH 变', () => {
-  const css = T.GG_P3_CSS
+  const css = T.GSP_P3_CSS
   assert.ok(css.length > 800, '样式长度：' + css.length)
-  for (const sel of ['.gg-nl', '.gg-nl-prev', '.gg-conflict-card', '.gg-cblock',
-    '.gg-cbtns', '.gg-pill.gg-src', '.gg-cfg', '.gg-diag']) {
+  for (const sel of ['.gsp-nl', '.gsp-nl-prev', '.gsp-conflict-card', '.gsp-cblock',
+    '.gsp-cbtns', '.gsp-pill.gsp-src', '.gsp-cfg', '.gsp-diag']) {
     assert.ok(css.includes(sel), '缺少选择器 ' + sel)
   }
   // 去掉 var(--x, #fallback) 之后不应再出现裸色值（否则深色主题下会瞎）
   const stripped = css.replace(/var\([^)]*\)/g, '')
   const raw = stripped.match(/#[0-9a-fA-F]{3,8}\b/g) || []
   assert.deepEqual(raw, [], '发现裸色值：' + raw.join(','))
-  assert.match(css, /var\(--gg-/)
+  assert.match(css, /var\(--gsp-/)
 })
 
 test('DiffView：被忽略的文件给出白话提示，而不是空白', () => {
@@ -154,7 +154,7 @@ test('旧宿主没有 waitChange 时，watchLoop 会退避而不是疯狂重试'
     return {
       ok: true,
       status: 200,
-      json: async () => ({ ok: false, error: { code: 'git-guard/bad-action', message: '未知操作：waitChange' } }),
+      json: async () => ({ ok: false, error: { code: 'git-save-point/bad-action', message: '未知操作：waitChange' } }),
     }
   }
   try {

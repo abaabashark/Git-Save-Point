@@ -80,17 +80,17 @@ test('版本树渲染成地铁图：一条 SVG 轨道 + 绝对定位的存档条
   const data = fixture()
   const tree = render(data)
   const rows = data.graph.rows
-  assert.equal(byClass(tree, 'gg-gtrack').length, 1, '应该有唯一的轨道容器')
-  const svgs = findAll(tree, n => n.type === 'svg' && n.props.className === 'gg-gsvg')
+  assert.equal(byClass(tree, 'gsp-gtrack').length, 1, '应该有唯一的轨道容器')
+  const svgs = findAll(tree, n => n.type === 'svg' && n.props.className === 'gsp-gsvg')
   assert.equal(svgs.length, 1, '轨道只用一个连续 SVG，而不是每行一段')
-  const slots = byClass(tree, 'gg-slot-abs')
+  const slots = byClass(tree, 'gsp-slot-abs')
   assert.equal(slots.length, rows.length, '每个节点对应一条存档条')
   rows.forEach((r, i) => {
     assert.equal(slots[i].props.style.top, r.y + 3)
     assert.equal(slots[i].props.style.height, T.ROW_H - 8)
     assert.ok(slots[i].props.style.left >= 12, '卡片要避开左侧轨道列')
   })
-  const wires = byClass(tree, 'gg-wires')
+  const wires = byClass(tree, 'gsp-wires')
   assert.equal(wires.length, 1)
   const paths = findAll(wires[0], n => n.type === 'path')
   assert.ok(paths.length >= rows.length - 1, '父链连线数量应覆盖每一行')
@@ -100,9 +100,9 @@ test('版本树渲染成地铁图：一条 SVG 轨道 + 绝对定位的存档条
 test('节点图形：HEAD 虚线圈、合并双环、WIP 虚线环都是纯 SVG', () => {
   const data = fixture()
   const tree = render(data)
-  const knobs = byClass(tree, 'gg-knobs')
+  const knobs = byClass(tree, 'gsp-knobs')
   assert.equal(knobs.length, 1)
-  const groups = findAll(knobs[0], n => n.type === 'g' && n.props.className !== 'gg-knobs')
+  const groups = findAll(knobs[0], n => n.type === 'g' && n.props.className !== 'gsp-knobs')
   assert.equal(groups.length, data.graph.rows.length)
   for (const g of groups) {
     const circles = findAll(g, n => n.type === 'circle')
@@ -122,17 +122,17 @@ test('节点图形：HEAD 虚线圈、合并双环、WIP 虚线环都是纯 SVG'
 test('存档条不再用字体图形：标签/远程/合并徽标改由 CSS 形状承担', () => {
   assert.ok(!/★/.test(clientSrc), '不应再用 ★ 表示 tag')
   assert.ok(!/☁/.test(clientSrc), '不应再用 ☁ 表示远程')
-  assert.match(T.GG_MAP_CSS, /\.gg-pill\.gg-tag::before/)
-  assert.match(T.GG_MAP_CSS, /\.gg-pill\.gg-remote::before/)
-  assert.match(T.GG_MAP_CSS, /\.gg-pill\.gg-merge::before/)
-  assert.match(T.GG_MAP_CSS, /\.gg-slot-abs\{position:absolute/)
-  assert.match(T.GG_MAP_CSS, /var\(--gg-/)
+  assert.match(T.GSP_MAP_CSS, /\.gsp-pill\.gsp-tag::before/)
+  assert.match(T.GSP_MAP_CSS, /\.gsp-pill\.gsp-remote::before/)
+  assert.match(T.GSP_MAP_CSS, /\.gsp-pill\.gsp-merge::before/)
+  assert.match(T.GSP_MAP_CSS, /\.gsp-slot-abs\{position:absolute/)
+  assert.match(T.GSP_MAP_CSS, /var\(--gsp-/)
 })
 
 test('存档条左侧竖线用轨道颜色，方便一眼看出属于哪条分支', () => {
   const data = fixture()
   const tree = render(data)
-  const cards = byClass(tree, 'gg-save')
+  const cards = byClass(tree, 'gsp-save')
   assert.ok(cards.length >= data.graph.rows.length, '每条存档都要渲染出卡片本身')
   for (const card of cards) {
     assert.match(card.props.style.borderLeftColor, /^#/)

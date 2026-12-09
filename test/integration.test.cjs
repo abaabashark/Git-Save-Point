@@ -134,16 +134,16 @@ test('read(): detached HEAD → detached:true', skip, async t => {
 
 test('read(): ahead/behind 相对本地 upstream', skip, async t => {
   const root = await makeRepo()
-  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-clone-'))
+  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsp-clone-'))
   t.after(() => { cleanup(root); cleanup(cloneDir) })
   writeFile(root, 'a.txt', 'x\n')
   gitSync(root, ['add', '.'])
   gitSync(root, ['commit', '-q', '-m', 'origin-1'])
-  gitSync(root, ['config', 'user.email', 'test@git-guard.dev'])
-  gitSync(root, ['config', 'user.name', 'GG Tester'])
+  gitSync(root, ['config', 'user.email', 'test@git-save-point.dev'])
+  gitSync(root, ['config', 'user.name', 'GSP Tester'])
   gitSync(root, ['clone', '-q', root, cloneDir])
-  gitSync(cloneDir, ['config', 'user.email', 'test@git-guard.dev'])
-  gitSync(cloneDir, ['config', 'user.name', 'GG Tester'])
+  gitSync(cloneDir, ['config', 'user.email', 'test@git-save-point.dev'])
+  gitSync(cloneDir, ['config', 'user.name', 'GSP Tester'])
 
   // clone 里再提交 → ahead 1
   writeFile(cloneDir, 'b.txt', 'y\n')

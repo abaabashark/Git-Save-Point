@@ -60,7 +60,7 @@ const buttons = tree => findAll(tree, n => n.type === 'button')
 const byText = (tree, text) => buttons(tree).filter(n => textOf(n).includes(text))
 
 const snap = {
-  repo: 'C:/work/repo', root: 'C:/Users/x/default-workspace/git-guard', branch: 'main',
+  repo: 'C:/work/repo', root: 'C:/Users/x/default-workspace/dsh-git-save-point', branch: 'main',
   branches: [{ name: 'main', current: true }, { name: 'feat/a' }, { name: 'fix/b' }],
   summary: { changed: 3, staged: 1, untracked: 1, conflicts: 0, files: 3 },
   stats: { adds: 10, dels: 2 },
@@ -83,28 +83,28 @@ function homeProps(extra) {
     },
   }
 }
-test('GG_HUB_CSS: single-column navigation and themed controls', () => {
-  const css = T.GG_HUB_CSS
+test('GSP_HUB_CSS: single-column navigation and themed controls', () => {
+  const css = T.GSP_HUB_CSS
   assert.equal(typeof css, 'string')
   assert.ok(css.length > 600)
-  for (const name of ['gg-hub-primary', 'gg-hub-nav', 'gg-hub-command', 'gg-hub-pending', 'gg-tile-go', 'gg-hub', 'gg-hero', 'gg-subbar']) {
+  for (const name of ['gsp-hub-primary', 'gsp-hub-nav', 'gsp-hub-command', 'gsp-hub-pending', 'gsp-tile-go', 'gsp-hub', 'gsp-hero', 'gsp-subbar']) {
     assert.match(css, new RegExp('\\.' + name + '\\b'), name)
   }
-  for (const name of ['gg-tone-save', 'gg-tone-ai', 'gg-tone-primary', 'gg-tone-branch', 'gg-tone-warn', 'gg-tone-danger', 'gg-tone-neutral']) {
+  for (const name of ['gsp-tone-save', 'gsp-tone-ai', 'gsp-tone-primary', 'gsp-tone-branch', 'gsp-tone-warn', 'gsp-tone-danger', 'gsp-tone-neutral']) {
     assert.match(css, new RegExp('\\.' + name + '\\b'), name)
   }
-  assert.match(css, /color-mix\(in srgb,\s*var\(--gg-/)
+  assert.match(css, /color-mix\(in srgb,\s*var\(--gsp-/)
   assert.doesNotMatch(css.replace(/var\([^)]*\)/g, ''), /#[0-9a-fA-F]{3,8}\b/)
   // 注入与导出
-  assert.ok(T.GGStyles().children[0].includes(css))
+  assert.ok(T.GSPStyles().children[0].includes(css))
 })
 
-test('GG_CSS: 紫色/青色语义变量带 DSH 回退', () => {
-  assert.match(T.GG_CSS, /--gg-purple:\s*var\(--dsw-alias-color-purple-primary\s*,\s*#8250df\)/)
-  assert.match(T.GG_CSS, /--gg-teal:\s*var\(--dsw-alias-color-cyan-primary\s*,\s*#0e7c86\)/)
+test('GSP_CSS: 紫色/青色语义变量带 DSH 回退', () => {
+  assert.match(T.GSP_CSS, /--gsp-purple:\s*var\(--dsw-alias-color-purple-primary\s*,\s*#8250df\)/)
+  assert.match(T.GSP_CSS, /--gsp-teal:\s*var\(--dsw-alias-color-cyan-primary\s*,\s*#0e7c86\)/)
 })
 
-const primary = tree => buttons(tree).filter(n => hasClass(n, 'gg-hub-primary'))
+const primary = tree => buttons(tree).filter(n => hasClass(n, 'gsp-hub-primary'))
 const clean = { ...snap, summary: { changed: 0, staged: 0, untracked: 0, conflicts: 0 } }
 
 test('HomeHub keeps six destinations stable and the command entry compact', () => {
@@ -114,7 +114,7 @@ test('HomeHub keeps six destinations stable and the command entry compact', () =
   const links = buttons(nav)
   assert.equal(links.length, 6)
   for (const link of links) {
-    assert.equal(findAll(link, n => hasClass(n, 'gg-tile-go')).length, 1)
+    assert.equal(findAll(link, n => hasClass(n, 'gsp-tile-go')).length, 1)
     link.props.onClick()
   }
   assert.deepEqual(calls, [
@@ -261,7 +261,7 @@ test('SubpageBar：返回、标题与右侧插槽', () => {
   assert.match(text, /主菜单/)
   assert.match(text, /改动文件/)
   assert.match(text, /右侧/)
-  assert.ok(hasClass(tree, 'gg-subbar'))
+  assert.ok(hasClass(tree, 'gsp-subbar'))
 })
 
 test('BranchesPanel：当前分支、切换与彩色动作', () => {
@@ -276,8 +276,8 @@ test('BranchesPanel：当前分支、切换与彩色动作', () => {
   assert.match(text, /feat\/a/)
   byText(tree, 'feat/a')[0].props.onClick()
   assert.deepEqual(calls.pop(), ['switchBranch', { branchName: 'feat/a' }])
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tone-save')))
-  assert.ok(buttons(tree).some(n => hasClass(n, 'gg-tone-danger')))
+  assert.ok(buttons(tree).some(n => hasClass(n, 'gsp-tone-save')))
+  assert.ok(buttons(tree).some(n => hasClass(n, 'gsp-tone-danger')))
   assert.doesNotMatch(text, /home\.[a-z]/i)
 })
 
@@ -285,7 +285,7 @@ test('NlPanel：输入框 + 四个快捷口语胶囊', () => {
   const tree = T.NlPanel({ t, gitMode: false, api2: () => Promise.resolve({ ok: true }), onStart: () => {}, onView: () => {} })
   const text = textOf(tree)
   for (const phrase of ['存个档', '新建分支', '同步远程', '先存草稿']) assert.match(text, new RegExp(phrase))
-  const chips = findAll(tree, n => /gg-quick/.test(cls(n)))
+  const chips = findAll(tree, n => /gsp-quick/.test(cls(n)))
   assert.equal(chips.length, 4)
   assert.doesNotMatch(text, /home\.nl/i)
 })
@@ -314,15 +314,15 @@ test('SettingsPanel：自动保护开关与三个快捷入口', () => {
   assert.deepEqual(calls.pop(), ['repo'])
 })
 
-test('GitGuardPanel 默认落在大厅', () => {
+test('GitSavePointPanel 默认落在大厅', () => {
   assert.match(clientSrc, /useState\('home'\)/)
   const st = T.storeFor('hub-default-home')
   st.snap = snap
-  const tree = T.GitGuardPanel({ t, ggSessionId: 'hub-default-home' })
+  const tree = T.GitSavePointPanel({ t, gspSessionId: 'hub-default-home' })
   const text = textOf(tree)
   assert.match(text, /工作区干净|处改动待存档|快速存档/)
-  assert.ok(findAll(tree, n => hasClass(n, 'gg-hero')).length >= 1)
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-nav')).length, 0)
+  assert.ok(findAll(tree, n => hasClass(n, 'gsp-hero')).length >= 1)
+  assert.equal(findAll(tree, n => hasClass(n, 'gsp-nav')).length, 0)
 })
 
 test('HomeHub：AI 改码护栏的二次确认与恢复点', () => {
@@ -333,7 +333,7 @@ test('HomeHub：AI 改码护栏的二次确认与恢复点', () => {
   const tree = T.HomeHub(props)
   const text = textOf(tree)
   assert.match(text, /AI 改码前已自动备份/)
-  assert.ok(findAll(tree, n => hasClass(n, 'gg-guard')).length === 1)
+  assert.ok(findAll(tree, n => hasClass(n, 'gsp-guard')).length === 1)
   byText(tree, '退回 AI 改码前')[0].props.onClick()
   // 静态 hooks 不重渲染：确认条由 AgentGuard 的受控默认态单独覆盖。
   const confirm = T.AgentGuard({
@@ -378,7 +378,7 @@ test('AgentProposalTray：三类提议、拆分说明、exclude 与执行回调'
     onAppendGitignore: patterns => { calls.push(['gitignore', patterns]); return Promise.resolve({ ok: true }) },
   })
   const text = textOf(tree)
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-tray-card')).length, 3)
+  assert.equal(findAll(tree, n => hasClass(n, 'gsp-tray-card')).length, 3)
   assert.match(text, /建议拆成 2 笔提交/)
   assert.match(text, /第 1 笔/)
   assert.match(text, /第 2 笔/)
@@ -443,13 +443,13 @@ function statefulPanel(id) {
   }).__test
   const render = () => {
     cursor = 0
-    return panel.GitGuardPanel({ t, ggSessionId: id })
+    return panel.GitSavePointPanel({ t, gspSessionId: id })
   }
   const st = panel.storeFor(id)
   return { render, st }
 }
 
-test('GitGuardPanel：首次同步填写地址后，远端收到本地提交', async ctx => {
+test('GitSavePointPanel：首次同步填写地址后，远端收到本地提交', async ctx => {
   const H = require('./helpers.cjs')
   const root = H.makeRepo()
   const remote = H.makePlainDir()
@@ -475,7 +475,7 @@ test('GitGuardPanel：首次同步填写地址后，远端收到本地提交', a
   await byText(render(), '同步远程')[0].props.onClick()
   const url = findAll(render(), n => n.type === 'input' && n.props.placeholder?.startsWith('https://github.com'))[0]
   url.props.onChange({ target: { value: remote } })
-  const confirm = buttons(render()).find(n => hasClass(n, 'gg-go'))
+  const confirm = buttons(render()).find(n => hasClass(n, 'gsp-go'))
   assert.equal(confirm.props.disabled, false)
   await confirm.props.onClick()
   const head = H.gitSync(root, ['rev-parse', 'HEAD']).trim()
@@ -483,7 +483,7 @@ test('GitGuardPanel：首次同步填写地址后，远端收到本地提交', a
   assert.equal(H.gitSync(root, ['rev-parse', '--abbrev-ref', '@{u}']).trim(), 'origin/first-publish')
 })
 
-test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
+test('GitSavePointPanel：主菜单通过查看入口打开存档方案', () => {
   const { render, st } = statefulPanel('hub-tray-panel')
   st.snap = snap
   st.proposals = [{
@@ -491,27 +491,27 @@ test('GitGuardPanel：主菜单通过查看入口打开存档方案', () => {
     groups: [{ message: 'feat: x', paths: ['a.js'] }], exclude: [],
   }]
   const tree = render()
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-tray')).length, 0)
+  assert.equal(findAll(tree, n => hasClass(n, 'gsp-tray')).length, 0)
   byText(tree, '查看存档方案')[0].props.onClick()
   const review = render()
-  assert.equal(findAll(review, n => hasClass(n, 'gg-tray')).length, 1)
+  assert.equal(findAll(review, n => hasClass(n, 'gsp-tray')).length, 1)
   assert.match(textOf(review), /建议 1 笔/)
 })
 
-test('GitGuardPanel keeps a pending conflict review accessible on the home page', () => {
+test('GitSavePointPanel keeps a pending conflict review accessible on the home page', () => {
   const id = 'hub-conflict-tray'
   const st = T.storeFor(id)
   st.snap = snap
   st.proposals = [{ id: 'p1', kind: 'conflict', path: 'config.js', decisions: [] }]
-  const tree = T.GitGuardPanel({ t, ggSessionId: id })
-  assert.equal(findAll(tree, n => hasClass(n, 'gg-tray')).length, 1)
+  const tree = T.GitSavePointPanel({ t, gspSessionId: id })
+  assert.equal(findAll(tree, n => hasClass(n, 'gsp-tray')).length, 1)
   assert.match(textOf(tree), /config\.js/)
 })
 
 test('慢速存档在首页和输入框两处立即反馈，连续点击只提交一次', async ctx => {
   const client = loadClient().__test
-  const props = { t, ggSessionId: 'slow-save' }
-  const st = client.storeFor(props.ggSessionId)
+  const props = { t, gspSessionId: 'slow-save' }
+  const st = client.storeFor(props.gspSessionId)
   st.snap = snap
   let finish
   let executions = 0
@@ -529,7 +529,7 @@ test('慢速存档在首页和输入框两处立即反馈，连续点击只提�
       ok: true, json: async () => ({ ok: true, result: { ok: true }, snapshot: clean }),
     }) })
   })
-  const panel = () => client.GitGuardPanel(props)
+  const panel = () => client.GitSavePointPanel(props)
   const banner = () => client.PendingBanner(props, { current: null })
   const quick = byText(panel(), '快速存档')[0]
   const dock = byText(banner(), '快速存档')[0]
@@ -550,15 +550,15 @@ test('慢速存档在首页和输入框两处立即反馈，连续点击只提�
 
 test('计划预览从第一次点击起显示忙碌；断线后释放按钮并允许重新发送', async ctx => {
   const client = loadClient().__test
-  const props = { t, ggSessionId: 'slow-preview' }
-  client.storeFor(props.ggSessionId).snap = snap
+  const props = { t, gspSessionId: 'slow-preview' }
+  client.storeFor(props.gspSessionId).snap = snap
   let finish
   let calls = 0
   ctx.mock.method(globalThis, 'fetch', () => {
     calls++
     return new Promise((resolve, reject) => { finish = () => reject(new Error('offline')) })
   })
-  const render = () => client.GitGuardPanel(props)
+  const render = () => client.GitSavePointPanel(props)
   const sync = byText(render(), '同步远程')[0]
   const first = sync.props.onClick()
   const repeat = sync.props.onClick()
@@ -581,7 +581,7 @@ test('HomeHub 与 FilesPanel 挂载随手问 AI 栏，芯片带上当前页面�
   const asked = []
   const props = homeProps().props
   const home = T.HomeHub({ ...props, snap, onAskContext: (q, view) => asked.push([q, view]) })
-  assert.ok(findAll(home, n => hasClass(n, 'gg-aibar')).length >= 1)
+  assert.ok(findAll(home, n => hasClass(n, 'gsp-aibar')).length >= 1)
   assert.match(textOf(home), /问 AI/)
   assert.match(textOf(home), /⑂ main/)
   const chip = byText(home, '这轮改动会影响哪些功能？')[0]
@@ -619,8 +619,8 @@ test('AgentGuard 绿条带紧凑的“总结刚才改了啥”，触发本轮战
 
 test('存档回执丢失时提示核对，刷新结果不会再次提交', async ctx => {
   const client = loadClient().__test
-  const props = { t, ggSessionId: 'lost-save-receipt' }
-  client.storeFor(props.ggSessionId).snap = snap
+  const props = { t, gspSessionId: 'lost-save-receipt' }
+  client.storeFor(props.gspSessionId).snap = snap
   let executions = 0
   ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
     if (JSON.parse(init.body).action === 'execute') {
@@ -629,7 +629,7 @@ test('存档回执丢失时提示核对，刷新结果不会再次提交', async
     }
     return { ok: true, json: async () => ({ ok: true, snapshot: clean }) }
   })
-  const panel = () => client.GitGuardPanel(props)
+  const panel = () => client.GitSavePointPanel(props)
   const banner = () => client.PendingBanner(props, { current: null })
   await byText(banner(), '快速存档')[0].props.onClick()
   assert.match(textOf(banner()), /执行结果待确认/)

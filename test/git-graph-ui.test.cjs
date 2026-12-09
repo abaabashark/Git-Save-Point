@@ -202,7 +202,7 @@ test('守卫盾牌：四种状态的颜色与白话提示各不相同', () => {
 
   const el = T.Shield({ snap: { summary: { changed: 0 } }, t })
   assert.equal(el.type, 'svg')
-  assert.equal(el.props.className, 'gg-shield')
+  assert.equal(el.props.className, 'gsp-shield')
 })
 
 test('存档卡片：编号/分支/里程碑/你在这里/WIP 都有视觉区分', () => {
@@ -217,8 +217,8 @@ test('存档卡片：编号/分支/里程碑/你在这里/WIP 都有视觉区分
     onOpen: () => {}, onGoFiles: () => {}, onCompare: () => {},
   })
   const cls = card.props.className
-  assert.match(cls, /gg-save/, '基础样式')
-  assert.match(cls, /gg-head/, '当前 HEAD 要有高亮环')
+  assert.match(cls, /gsp-save/, '基础样式')
+  assert.match(cls, /gsp-head/, '当前 HEAD 要有高亮环')
   const body = flat(card)
   assert.match(body, /#3/, '最新一颗应编号为 #3（总数 3）')
   assert.match(body, /你在这里/)
@@ -234,7 +234,7 @@ test('存档卡片：编号/分支/里程碑/你在这里/WIP 都有视觉区分
     ;(n.children || []).forEach(walk)
   }
   walk(card)
-  assert.ok(pillCls.some(c => /\bgg-tag\b/.test(c)), '标签徽标要带 gg-tag 类，CSS 才能画菱形')
+  assert.ok(pillCls.some(c => /\bgsp-tag\b/.test(c)), '标签徽标要带 gsp-tag 类，CSS 才能画菱形')
   assert.match(body, /\+10\/-2/)
 
   const merge = T.SaveCard({
@@ -248,7 +248,7 @@ test('存档卡片：编号/分支/里程碑/你在这里/WIP 都有视觉区分
     row: { kind: 'wip', hash: 'wip', changed: 4 }, total: 3, t, gitMode: false,
     onOpen: () => {}, onGoFiles: () => {}, onCompare: () => {},
   })
-  assert.match(wip.props.className, /gg-wip/)
+  assert.match(wip.props.className, /gsp-wip/)
   const wipText = flat(wip)
   assert.match(wipText, /进行中/)
   assert.match(wipText, /进行中 · 4 处未存档改动/)
@@ -300,9 +300,9 @@ test('版本树整体渲染（真实组合）：SVG 泳道 + 存档卡片 + 工�
   assert.match(text, /✨|第三次存档/)
   assert.match(text, /最近三周的推进节奏|3 次存档/)
   const svg = JSON.stringify(el)
-  assert.match(svg, /gg-gsvg/)
+  assert.match(svg, /gsp-gsvg/)
   assert.match(svg, /^.*"path".*$/, '泳道要有折线/曲线')
-  assert.match(svg, /gg-wip/, '进行中节点要渲染成虚线卡片')
+  assert.match(svg, /gsp-wip/, '进行中节点要渲染成虚线卡片')
 })
 
 test('存档抽屉：四个读档入口 + 里程碑输入 + 收起', () => {

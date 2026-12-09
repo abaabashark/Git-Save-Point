@@ -1,5 +1,5 @@
 'use strict'
-// dsh-git-guard host plugin (DeepSeek Harness).
+// dsh-git-save-point host plugin (DeepSeek Harness).
 //
 // Phase 3 — deeper host integration:
 //   · change hubs (lib/hub.cjs) + fs watching + agent events replace the old
@@ -7,7 +7,7 @@
 //   · auto checkpoints before an agent writes files (source: 'agent'), so a
 //     bad AI round can be rolled back losslessly;
 //   · conflict parsing/resolution routes (lib/conflict.cjs);
-//   · a `git_guard` agent tool that allows read-only / safe actions but can
+//   · a `git_save_point` agent tool that allows read-only / safe actions but can
 //     never silently run destructive ones (user-only operations);
 //   · `diagnose` pushes a ready-to-use prompt into the live session.
 //
@@ -22,8 +22,9 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { createGitExecutor } = require('./lib/git-exec.cjs')
 const { createRepository } = require('./lib/repository.cjs')
-const { createGitGuardService } = require('./lib/service.cjs')
+const { createGitSavePointService } = require('./lib/service.cjs')
 const { createVersionHub } = require('./lib/hub.cjs')
+const { metadataPath } = require('./lib/storage-names.cjs')
 const GINTENT = require('./lib/intent.cjs')
 const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
@@ -31,10 +32,10 @@ const GPROPOSALS = require('./lib/proposals.cjs')
 const GSAFETY = require('./lib/safety-scan.cjs')
 const GSTYLE = require('./lib/commit-style.cjs')
 
-export const name = 'git-guard'
+export const name = 'git-save-point'
 export const inject = ['connection', 'sessions', 'workingDirectory']
 
-const API_PATH = '/api/git-guard'
+const API_PATH = '/api/git-save-point'
 
 // Agent tools that may touch the workspace. A checkpoint is taken before the
 // first such tool of a burst, never once per tool call.
@@ -167,7 +168,7 @@ export function apply(ctx, config = {}) {
   }
 
   function readConfig(cwd) {
-    const file = path.join(cwd, '.git', 'git-guard-config.json')
+    const file = metadataPath(path.join(cwd, '.git'), 'config', true)
     try {
       const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
       if (raw && typeof raw === 'object') return raw
@@ -185,7 +186,7 @@ export function apply(ctx, config = {}) {
       return false
     }
     const next = { ...readConfig(cwd), ...patch }
-    const file = path.join(dir, 'git-guard-config.json')
+    const file = metadataPath(dir, 'config')
     const tmp = `${file}.${process.pid}.tmp`
     try {
       fs.writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf8')
@@ -211,7 +212,7 @@ export function apply(ctx, config = {}) {
   }
 
   function startWatching(entry, cwd) {
-    if (process.env.GIT_GUARD_NO_WATCH === '1') return
+    if (process.env.GIT_SAVE_POINT_NO_WATCH === '1') return
     // Recursive fs.watch is supported on Windows and macOS. Linux falls back
     // to the low-frequency poll below; the agent events still give us speed.
     try {
@@ -246,7 +247,7 @@ export function apply(ctx, config = {}) {
     const ceilingEnv = parent && parent !== resolved ? { GIT_CEILING_DIRECTORIES: parent } : undefined
     const executor = createGitExecutor({ cwd: resolved, env: ceilingEnv })
     const repository = createRepository({ executor })
-    const service = createGitGuardService({ executor, repository })
+    const service = createGitSavePointService({ executor, repository })
     const hub = createVersionHub({ debounceMs: 250 })
     entry = {
       cwd: resolved, service, executor, repository, hub,
@@ -447,7 +448,7 @@ export function apply(ctx, config = {}) {
   }
 
   function writeWorkspaceFile(abs, text) {
-    const tmp = `${abs}.gg-${process.pid}.tmp`
+    const tmp = `${abs}.gsp-${process.pid}.tmp`
     try {
       fs.writeFileSync(tmp, text, 'utf8')
       fs.renameSync(tmp, abs)
@@ -748,7 +749,7 @@ export function apply(ctx, config = {}) {
   }
 
   const toolDefinition = {
-    name: 'git_guard',
+    name: 'git_save_point',
     description:
       'Inspect and protect the git workspace of the current project. Read-only actions ' +
       '(snapshot, log, diff, branches, conflicts, recoveries, stashList, graph, compare) and safe ' +
@@ -757,12 +758,12 @@ export function apply(ctx, config = {}) {
       'proposal for the human to confirm. Destructive actions ' +
       '(discard, revert, restore, rollback, resetHard, clean, delete_branch, force push, stashDrop) ' +
       'are user-only: this tool never executes them, it only returns the plan so the human can ' +
-      'confirm in the Git Guard panel. Always call the matching proposal action after analysing ' +
+      'confirm in the Git Save Point panel. Always call the matching proposal action after analysing ' +
       'a smart-save / conflict-resolution task; never run git commit / git add yourself.',
     parameters: {
       type: 'object',
       properties: {
-        requestId: { type: 'string', description: 'For a Git Guard panel task, copy its requestId into every git_guard call.' },
+        requestId: { type: 'string', description: 'For a Git Save Point panel task, copy its requestId into every git_save_point call.' },
         action: {
           type: 'string',
           description: 'snapshot | log | diff | branches | conflicts | recoveries | stashList | checkpoint | create_branch | suggest_message | graph | compare | propose_commits | propose_conflict_resolution | propose_action, or a destructive action to preview.',
@@ -891,7 +892,7 @@ export function apply(ctx, config = {}) {
           cwd,
           requiresUserConfirmation: true,
           reason: 'user-only',
-          message: '这是破坏性操作，Agent 不能直接执行。请在 Git Guard 面板里由你确认。',
+          message: '这是破坏性操作，Agent 不能直接执行。请在 Git Save Point 面板里由你确认。',
           plan,
           proposalId: proposal.id,
         }
@@ -1060,11 +1061,11 @@ export function apply(ctx, config = {}) {
   if (systemPrompt && typeof systemPrompt.section === 'function') {
     try {
       const dispose = systemPrompt.section({
-        name: 'plugin:git-guard',
+        name: 'plugin:git-save-point',
         order: 500,
         interpolate: false,
         text:
-          'Git Guard 负责保护这个工作区的 Git 历史。面板提供 requestId 时，每次调用 git_guard 都带上这个值。' +
+          'Git Save Point 负责保护这个工作区的 Git 历史。面板提供 requestId 时，每次调用 git_save_point 都带上这个值。' +
           '可以用 snapshot、conflicts、diff、compare 查看上下文。智能存档调用 propose_commits 提交分组，' +
           '解决冲突调用 propose_conflict_resolution 提交逐块选择，其他操作可用 propose_action 生成待确认的方案。' +
           '讲解提交只需在会话中回答。由用户在面板确认后执行存档或解决冲突，不要直接运行 git add / git commit 或破坏性操作。',
@@ -1387,7 +1388,7 @@ export function apply(ctx, config = {}) {
           return { ok: false, cwd, error: 'no-session', message: '请先打开要接收 AI 任务的会话。' }
         }
         if (!previewOnly && !aiAvailable && needsTool) {
-          return { ok: false, cwd, error: 'tool-unavailable', message: `git_guard 工具不可用：${toolUnavailableReason}` }
+          return { ok: false, cwd, error: 'tool-unavailable', message: `git_save_point 工具不可用：${toolUnavailableReason}` }
         }
         if (previewOnly) {
           const pseudo = {
@@ -1440,7 +1441,7 @@ export function apply(ctx, config = {}) {
               ? changed.map(e => `- [${e.state}] ${e.path}`).join('\n')
               : '（当前没有未提交变更）'
             prompt = [
-              '我在 Git Guard 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
+              '我在 Git Save Point 自然语言指令栏输入了一句需要你帮忙判断和处理的 Git 需求：',
               `用户指令：${String(body.text || '').trim()}`,
               `当前代码仓：${cwd}`,
               snap && snap.branch ? `当前分支：${snap.branch}` : '',
@@ -1450,7 +1451,7 @@ export function apply(ctx, config = {}) {
             ].filter(Boolean).join('\n')
           } else {
             prompt = [
-              '我在用 Git Guard 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
+              '我在用 Git Save Point 操作 Git 时遇到报错，需要你帮我判断原因并给出修复步骤。',
               body.raw ? `原始报错：${String(body.raw).slice(0, 2000)}` : '',
               body.plain ? `白话解释：${String(body.plain)}` : '',
               body.action ? `我当时想做的事：${String(body.action)}` : '',
@@ -1459,7 +1460,7 @@ export function apply(ctx, config = {}) {
           }
         } catch (err) {
           note = messageOf(err)
-          prompt = `我在 Git Guard 里请求 AI 诊断，但整理上下文时出错了（${note}）。请根据下面这条信息帮我判断下一步怎么排查。`
+          prompt = `我在 Git Save Point 里请求 AI 诊断，但整理上下文时出错了（${note}）。请根据下面这条信息帮我判断下一步怎么排查。`
         }
         let injected = false
         try {
@@ -1797,7 +1798,7 @@ export function apply(ctx, config = {}) {
         result = {
           ok: false,
           error: {
-            code: 'git-guard/failed',
+            code: 'git-save-point/failed',
             message: messageOf(err),
           },
         }
@@ -1820,5 +1821,5 @@ export function apply(ctx, config = {}) {
       }
       disposeEntries()
     }
-  }, 'git-guard: registrations')
+  }, 'git-save-point: registrations')
 }
