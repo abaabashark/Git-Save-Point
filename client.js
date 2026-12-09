@@ -1005,6 +1005,68 @@ window.__ModuleLoader__.load({
       'agent.proposalClosed': 'This proposal was handled or replaced. Return to the main menu for the current status.',
     })
 
+    // ── 提交规范偏好（预设 + 自定义 + 随时切换）─────────────────────────────
+    Object.assign(DICTS.zh, {
+      'style.title': '提交说明风格',
+      'style.hint': '决定「AI 智能存档」和「AI 生成说明」默认使用的格式，可随时切换',
+      'style.current': '当前风格：{name}',
+      'style.switch': '切换风格',
+      'style.done': '收起',
+      'style.saved': '已切换并保存',
+      'style.saving': '保存中…',
+      'style.failed': '保存失败，请重试',
+      'style.example': '示例：{ex}',
+      'style.opt.zh-summary': '中文摘要',
+      'style.opt.conventional-en': 'Conventional (英文)',
+      'style.opt.conventional-zh': 'Conventional (中文)',
+      'style.opt.gitmoji': 'Emoji 前缀',
+      'style.opt.custom': '自定义',
+      'style.ex.zh-summary': '修复登录状态校验',
+      'style.ex.conventional-en': 'feat: add export button',
+      'style.ex.conventional-zh': 'feat: 新增导出按钮',
+      'style.ex.gitmoji': '✨ 新增导出按钮',
+      'style.ex.custom': '填写固定前缀或格式要求',
+      'style.customPh': '输入固定前缀（如 [前端]）或完整规范（如：以【模块】开头，不超过40字）',
+      'style.customSave': '保存规范',
+      'style.customEmpty': '请先输入自定义前缀或规范说明',
+      'style.tpl1': '[模块] ',
+      'style.tpl2': '【前端】',
+      'style.tpl3': '以动词开头，用英文简述改动，不超过50字',
+      'style.reapply': '✨ 按当前风格重写',
+      'style.reapplySent': '已请 AI 按「{name}」重新生成提交说明…',
+      'style.reapplyPrompt': '请严格按照当前设置的提交说明风格，保留原有分组和文件清单，只重新改写各组的提交说明（message）。',
+    })
+    Object.assign(DICTS.en, {
+      'style.title': 'Commit message style',
+      'style.hint': 'Controls the default format for AI smart save and AI message suggestions — switch anytime',
+      'style.current': 'Style: {name}',
+      'style.switch': 'Switch style',
+      'style.done': 'Collapse',
+      'style.saved': 'Saved',
+      'style.saving': 'Saving…',
+      'style.failed': 'Save failed — try again',
+      'style.example': 'Example: {ex}',
+      'style.opt.zh-summary': 'Chinese summary',
+      'style.opt.conventional-en': 'Conventional (EN)',
+      'style.opt.conventional-zh': 'Conventional (ZH)',
+      'style.opt.gitmoji': 'Emoji prefix',
+      'style.opt.custom': 'Custom',
+      'style.ex.zh-summary': 'Fix login token check (in Chinese)',
+      'style.ex.conventional-en': 'feat: add export button',
+      'style.ex.conventional-zh': 'feat: 新增导出按钮',
+      'style.ex.gitmoji': '✨ Add export button',
+      'style.ex.custom': 'Enter a prefix or formatting rule',
+      'style.customPh': 'Enter a prefix (e.g. [UI]) or rule (e.g. imperative English, max 50 chars)',
+      'style.customSave': 'Save rule',
+      'style.customEmpty': 'Please enter a custom prefix or rule first',
+      'style.tpl1': '[Module] ',
+      'style.tpl2': 'JIRA-123: ',
+      'style.tpl3': 'Start with a verb, imperative English, max 50 chars',
+      'style.reapply': '✨ Rewrite in this style',
+      'style.reapplySent': 'Asked AI to rewrite using “{name}”…',
+      'style.reapplyPrompt': 'Keep the exact commit groups and file paths, and rewrite each group commit message to strictly match the current commit message style.',
+    })
+
     // ── per-session snapshot store ───────────────────────────────────────────
     // Each chat session keeps its own snapshot/poll state, so concurrent
     // panels (or a session switch mid-poll) can never overwrite each other.
@@ -1799,6 +1861,19 @@ window.__ModuleLoader__.load({
 .gg-agent-note.gg-pre{align-items:flex-start}
 .gg-agent-prompt{width:100%;max-height:180px;overflow:auto;margin:4px 0 0;padding:8px 10px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg);color:var(--gg-text2);font-family:var(--gg-mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .gg-guard-sum{flex:none}
+.gg-style-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gg-style-opts{display:flex;flex-wrap:wrap;gap:6px}
+.gg-style-opt{padding:5px 9px;border:1px solid var(--gg-border);border-radius:8px;background:var(--gg-bg);color:var(--gg-text2);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease}
+.gg-style-opt:hover:not(:disabled){border-color:var(--gg-accent);color:var(--gg-text)}
+.gg-style-opt.gg-on{border-color:var(--gg-accent);background:color-mix(in srgb,var(--gg-accent) 12%,var(--gg-bg1));color:var(--gg-text);font-weight:600}
+.gg-style-ex{font-size:11px;color:var(--gg-text3);font-family:var(--gg-mono);overflow-wrap:anywhere}
+.gg-style-custom{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed var(--gg-border2);border-radius:8px;background:var(--gg-bg)}
+.gg-style-custom-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gg-style-custom-row .gg-input{flex:1;min-width:140px}
+.gg-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--gg-text2);min-width:0}
+.gg-style-pill{padding:2px 8px;border:1px solid var(--gg-border);border-radius:999px;background:var(--gg-bg1);color:var(--gg-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg-style-pill:hover{border-color:var(--gg-accent);color:var(--gg-accent)}
+.gg-style-pop{margin-top:6px;padding:8px;border:1px solid var(--gg-border);border-radius:9px;background:var(--gg-bg1)}
 `
 
     function GGStyles() {
@@ -2031,6 +2106,27 @@ window.__ModuleLoader__.load({
       { emoji: '🧹', key: 'graph.cat.chore' },
     ]
     const CAT_PREFIX_RE = /^(?:✨|🐛|🧪|🧹)\s*/
+
+    // 提交规范选项（前 4 项为预设，最后 1 项为自定义）
+    const COMMIT_STYLE_LIST = [
+      { id: 'zh-summary', labelKey: 'style.opt.zh-summary', exKey: 'style.ex.zh-summary' },
+      { id: 'conventional-en', labelKey: 'style.opt.conventional-en', exKey: 'style.ex.conventional-en' },
+      { id: 'conventional-zh', labelKey: 'style.opt.conventional-zh', exKey: 'style.ex.conventional-zh' },
+      { id: 'gitmoji', labelKey: 'style.opt.gitmoji', exKey: 'style.ex.gitmoji' },
+      { id: 'custom', labelKey: 'style.opt.custom', exKey: 'style.ex.custom' },
+    ]
+    function styleMetaOf(id) {
+      return COMMIT_STYLE_LIST.find(x => x.id === id) || COMMIT_STYLE_LIST[0]
+    }
+    function styleBadgeLabel(t, style, custom) {
+      const meta = styleMetaOf(style)
+      const base = fmt(t, meta.labelKey)
+      if (meta.id === 'custom' && custom) {
+        const short = String(custom).trim()
+        return base + ' · ' + (short.length > 14 ? short.slice(0, 14) + '…' : short)
+      }
+      return base
+    }
 
     // ── 版本树纯函数（无副作用，便于单测）────────────────────────────────────────
     const ROW_H = 52
@@ -3308,14 +3404,114 @@ window.__ModuleLoader__.load({
           !ok && r.raw ? h('div', { className: 'gg-term' }, h('pre', { className: 'gg-term-err' }, focusErrorLines(r.raw, 4000))) : null))
     }
 
+    function CommitStylePicker({ t, style, custom, onSave, compact }) {
+      const active = style || 'zh-summary'
+      const [picked, setPicked] = useState(active)
+      const [draft, setDraft] = useState(custom || '')
+      const [busy, setBusy] = useState(false)
+      const [note, setNote] = useState('')
+      useEffect(() => { setPicked(active) }, [active])
+      useEffect(() => { setDraft(custom || '') }, [custom])
+
+      const savePatch = async (patch) => {
+        if (!onSave || busy) return null
+        setBusy(true)
+        setNote('')
+        const out = await onSave(patch)
+        setBusy(false)
+        setNote(fmt(t, out && out.ok !== false ? 'style.saved' : 'style.failed'))
+        return out
+      }
+
+      const pickOption = (id) => {
+        setPicked(id)
+        setNote('')
+        if (id !== 'custom') {
+          return savePatch({ commitStyle: id })
+        }
+        const trimmed = String(draft || '').trim()
+        if (trimmed) {
+          return savePatch({ commitStyle: 'custom', commitStyleCustom: trimmed })
+        }
+        return null
+      }
+
+      const saveCustom = () => {
+        const trimmed = String(draft || '').trim()
+        if (!trimmed) { setNote(fmt(t, 'style.customEmpty')); return null }
+        return savePatch({ commitStyle: 'custom', commitStyleCustom: trimmed })
+      }
+
+      const meta = styleMetaOf(picked)
+      const templates = ['style.tpl1', 'style.tpl2', 'style.tpl3']
+
+      return h('div', { className: 'gg-style-wrap' },
+        h('div', { className: 'gg-style-opts' }, COMMIT_STYLE_LIST.map(item => h('button', {
+          key: item.id,
+          type: 'button',
+          disabled: busy,
+          className: 'gg-style-opt' + (picked === item.id ? ' gg-on' : ''),
+          onClick: () => pickOption(item.id),
+        }, fmt(t, item.labelKey)))),
+        !compact && picked !== 'custom'
+          ? h('div', { className: 'gg-style-ex' }, fmt(t, 'style.example', { ex: fmt(t, meta.exKey) }))
+          : null,
+        picked === 'custom'
+          ? h('div', { className: 'gg-style-custom' },
+            h('div', { className: 'gg-style-opts' }, templates.map(tk => h('button', {
+              key: tk, type: 'button', className: 'gg-ai-chip', disabled: busy,
+              onClick: () => { setDraft(fmt(t, tk)); setNote('') },
+            }, fmt(t, tk)))),
+            h('div', { className: 'gg-style-custom-row' },
+              h('input', {
+                className: 'gg-input',
+                value: draft,
+                disabled: busy,
+                placeholder: fmt(t, 'style.customPh'),
+                onChange: e => { setDraft(e.target.value); if (note) setNote('') },
+                onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); saveCustom() } },
+              }),
+              h('button', {
+                type: 'button',
+                className: 'gg-btn gg-small gg-go',
+                disabled: busy,
+                onClick: saveCustom,
+              }, busy ? fmt(t, 'style.saving') : fmt(t, 'style.customSave'))))
+          : null,
+        note ? h('div', { className: 'gg-note' }, note) : null)
+    }
+
+    function CommitStyleQuickBar({ t, style, custom, onSaveStyle, extra }) {
+      const [open, setOpen] = useState(false)
+      return h('div', null,
+        h('div', { className: 'gg-style-bar' },
+          h('span', null, fmt(t, 'style.current', { name: styleBadgeLabel(t, style, custom) })),
+          onSaveStyle ? h('button', {
+            type: 'button',
+            className: 'gg-style-pill',
+            onClick: () => setOpen(v => !v),
+          }, fmt(t, open ? 'style.done' : 'style.switch')) : null,
+          extra || null),
+        open && onSaveStyle ? h('div', { className: 'gg-style-pop' },
+          h(CommitStylePicker, {
+            t, style, custom, compact: true,
+            onSave: async (patch) => {
+              const out = await onSaveStyle(patch)
+              if (out && out.ok !== false && patch.commitStyle !== 'custom') setOpen(false)
+              return out
+            },
+          })) : null)
+    }
+
     /** 操作确认卡：白话后果 + 参数编辑 + 可折叠命令预览 + 双模式教学。*/
-    function ActionCard({ flow, t, gitMode, snap, api2, onInput, onConfirm, onCancel, onAgentTask }) {
+    function ActionCard({ flow, t, gitMode, snap, api2, onInput, onConfirm, onCancel, onAgentTask, commitStyle, commitStyleCustom, onSaveStyle }) {
       const plan = flow.plan || {}
       const danger = flow.danger
       const actionKey = flow.actionKey
       const input = flow.input || {}
       const [showScripts, setShowScripts] = useState(!!gitMode)
       const [suggesting, setSuggesting] = useState(false)
+      const [lastSuggested, setLastSuggested] = useState('')
       const isBranch = actionKey === 'branch' || actionKey === 'switchBranch' || actionKey === 'merge' || actionKey === 'branchDelete'
       const isSave = actionKey === 'save' || actionKey === 'rollbackSave'
       const isStash = actionKey === 'stash'
@@ -3331,17 +3527,33 @@ window.__ModuleLoader__.load({
       }
       if (actionKey === 'setRemote' && !String(input.url || '').trim()) missing.push(fmt(t, 'config.remoteUrl'))
 
-      async function suggest() {
+      async function suggest(auto = false) {
         if (!api2 || suggesting) return
         setSuggesting(true)
         const out = await api2('suggestMessage')
         setSuggesting(false)
-        if (out && out.ok && out.suggestion && out.suggestion.zh) {
-          // 空输入直接采用；已有内容则询问是否覆盖（新手不打架，进阶不丢稿）。
-          if (!input.message || confirm(fmt(t, 'confirm.overwriteMsg'))) {
-            onInput({ message: out.suggestion.zh })
+        const next = out && out.ok && out.suggestion && (out.suggestion.text || out.suggestion.zh)
+        if (next) {
+          if (auto) {
+            if (!input.message || input.message === lastSuggested) {
+              setLastSuggested(next)
+              onInput({ message: next })
+            }
+          } else if (!input.message || confirm(fmt(t, 'confirm.overwriteMsg'))) {
+            // 空输入直接采用；已有内容则询问是否覆盖（新手不打架，进阶不丢稿）。
+            setLastSuggested(next)
+            onInput({ message: next })
           }
         }
+      }
+
+      async function saveAndRefreshStyle(patch) {
+        if (!onSaveStyle) return null
+        const out = await onSaveStyle(patch)
+        if (out && out.ok !== false && (!input.message || input.message === lastSuggested)) {
+          await suggest(true)
+        }
+        return out
       }
 
       const rows = []
@@ -3400,14 +3612,17 @@ window.__ModuleLoader__.load({
             isSave ? h('button', {
               className: 'gg-viewbtn', type: 'button',
               disabled: suggesting,
-              onClick: suggest,
+              onClick: () => suggest(false),
               title: fmt(t, 'actions.aiSuggestHint'),
             }, suggesting ? fmt(t, 'common.loading') : fmt(t, 'actions.aiSuggest')) : null,
             isSave ? h('button', {
               className: 'gg-viewbtn gg-tone-ai', type: 'button',
               onClick: () => onAgentTask && onAgentTask('smartSave', {}),
               title: fmt(t, 'action.aiMessageHint'),
-            }, tl(t, gitMode, 'action.aiMessage')) : null)))
+            }, tl(t, gitMode, 'action.aiMessage')) : null)),
+        isSave && onSaveStyle ? h(CommitStyleQuickBar, {
+          key: 'style', t, style: commitStyle, custom: commitStyleCustom, onSaveStyle: saveAndRefreshStyle,
+        }) : null)
       }
 
       if (actionKey === 'branch') {
@@ -4295,6 +4510,7 @@ window.__ModuleLoader__.load({
     function HomeHub({
       t, gitMode, snap, aiAvailable, aiUnavailableReason, task, proposal, latestCommit, feedback, confirming, saving, preparing,
       onQuickSave, onStart, onView, onAgentTask, onReviewProposal, latestAgentRecovery, onRestoreRecovery, onDiagnose, onAskContext, onAiTask,
+      commitStyle, commitStyleCustom, onSaveStyle,
     }) {
       const summary = snap.summary || {}
       const stats = snap.stats || {}
@@ -4400,7 +4616,10 @@ window.__ModuleLoader__.load({
             type: 'button', disabled: !aiAction, onClick: aiAction,
             'aria-busy': !proposal && (phase === 'sending' || phase === 'waiting') },
           fmt(t, 'home.save.ai'), aiSuffix ? ' · ' + aiSuffix : null),
-          h('div', { className: 'gg-hub-hint', role: 'status' }, aiDetail)),
+          h('div', { className: 'gg-hub-hint', role: 'status' }, aiDetail),
+          onSaveStyle ? h(CommitStyleQuickBar, {
+            t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
+          }) : null),
         feedback || h('div', { className: 'gg-hub-next gg-tone-' + tone },
           act ? h('button', { className: 'gg-hub-primary', type: 'button', onClick: act,
             disabled: (quickPrimary && saving) || (act === sync && preparing === 'sync'),
@@ -4430,7 +4649,7 @@ window.__ModuleLoader__.load({
         }))
     }
 
-    function CommitProposalCard({ p, t, gitMode, onApply, onDismiss, onAppendGitignore, onRefine, onExplain }) {
+    function CommitProposalCard({ p, t, gitMode, onApply, onDismiss, onAppendGitignore, onRefine, onExplain, commitStyle, commitStyleCustom, onSaveStyle }) {
       const groups = Array.isArray(p.groups) ? p.groups : []
       const [picked, setPicked] = useState(() => groups.map(() => true))
       const [msgs, setMsgs] = useState(() => groups.map(g => String(g.message || '')))
@@ -4476,6 +4695,23 @@ window.__ModuleLoader__.load({
           h('button', { className: 'gg-btn gg-ghost gg-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
 
         p.summary ? h('div', { className: 'gg-prop-sub' }, p.summary) : null,
+        onSaveStyle ? h(CommitStyleQuickBar, {
+          t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
+          extra: onRefine ? h('button', {
+            type: 'button',
+            className: 'gg-style-pill gg-tone-ai',
+            disabled: busy,
+            onClick: () => {
+              setNote(fmt(t, 'style.reapplySent', { name: styleBadgeLabel(t, commitStyle, commitStyleCustom) }))
+              onRefine({
+                proposalId: p.id,
+                proposalType: 'commits',
+                originalSummary: p.summary || '',
+                instruction: fmt(t, 'style.reapplyPrompt'),
+              })
+            },
+          }, fmt(t, 'style.reapply')) : null,
+        }) : null,
         h('div', { className: 'gg-prop-groups' }, groups.map((g, i) => h('div', { className: 'gg-prop-group', key: g.id || i },
           h('label', { className: 'gg-prop-check' },
             h('input', {
@@ -4535,6 +4771,7 @@ window.__ModuleLoader__.load({
     function AgentProposalTray({
       t, gitMode, proposals, onDismiss, onApplyCommits, onApplyConflict,
       onApplyAction, onOpenAction, onOpenDiff, onAppendGitignore, onRefine, onExplainProposal,
+      commitStyle, commitStyleCustom, onSaveStyle,
     }) {
       const list = Array.isArray(proposals) ? proposals : []
       if (list.length === 0) return null
@@ -4549,6 +4786,7 @@ window.__ModuleLoader__.load({
               key: p.id, p, t, gitMode,
               onApply: onApplyCommits, onDismiss: onDismiss, onAppendGitignore,
               onRefine, onExplain: onExplainProposal,
+              commitStyle, commitStyleCustom, onSaveStyle,
             })
           }
           if (p.kind === 'conflict') {
@@ -4789,7 +5027,7 @@ window.__ModuleLoader__.load({
           card))
     }
 
-    function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, onOpenRepo, onStart, onView }) {
+    function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, commitStyle, commitStyleCustom, onSaveStyle, onOpenRepo, onStart, onView }) {
       const entry = (label, hint, onClick, tone) => h('button', {
         className: 'gg-set-row' + (tone ? ' gg-tone-' + tone : ''),
         onClick,
@@ -4811,6 +5049,13 @@ window.__ModuleLoader__.load({
                 type: 'checkbox', checked: !!autoCp,
                 onChange: () => onToggleAutoCp(!autoCp),
               }))),
+          h('div', { className: 'gg-set-card' },
+            h('div', null,
+              h('span', { className: 'gg-tile-main', style: { fontSize: 13 } }, fmt(t, 'style.title')),
+              h('div', { className: 'gg-set-hint' }, fmt(t, 'style.hint'))),
+            h(CommitStylePicker, {
+              t, style: commitStyle, custom: commitStyleCustom, onSave: onSaveStyle,
+            })),
           h('div', { className: 'gg-set-card' },
             entry(fmt(t, 'home.settings.identity'), fmt(t, 'home.settings.identityHint'), () => onStart('setIdentity', {})),
             entry(fmt(t, 'home.settings.remote'), fmt(t, 'home.settings.remoteHint'), () => onStart('setRemote', {})),
@@ -5344,6 +5589,13 @@ window.__ModuleLoader__.load({
         const out = await api2('config', { autoCheckpointBeforeAgent: next === undefined ? !autoCp : !!next })
         if (out && out.config) { st.config = out.config; notify(st) }
       }
+      const commitStyle = (st.config && st.config.commitStyle) || 'zh-summary'
+      const commitStyleCustom = (st.config && st.config.commitStyleCustom) || ''
+      const saveCommitStyle = useCallback(async (patch) => {
+        const out = await api2('config', patch)
+        if (out && out.config) { st.config = out.config; notify(st) }
+        return out
+      }, [api2, st])
 
       const head = h('div', { className: 'gg-head' },
         h(Shield, { snap, t }),
@@ -5431,11 +5683,13 @@ window.__ModuleLoader__.load({
         onAppendGitignore: appendGitignore,
         onRefine: refineProposal,
         onExplainProposal: explainProposal,
+        commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
       })
 
       const card = flow ? h(ActionCard, {
         flow: flow.proposalId && pending.some(op => op.action === 'applyActionProposal') ? { ...flow, busy: true } : flow,
         t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: runAgentTask,
+        commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
         onCancel: () => setFlow(null),
         onConfirm: () => flow.proposalId
           ? applyAction({ id: flow.proposalId, input: flow.input || {} })
@@ -5493,6 +5747,7 @@ window.__ModuleLoader__.load({
       } else if (view === 'settings') {
         body = h('div', { className: 'gg-subpage' }, h(SettingsPanel, {
           t, gitMode, autoCp, onToggleAutoCp: toggleAutoCp,
+          commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
           onOpenRepo: () => { setShowDir(true); setView('home') },
           onStart: startAction, onView: setView,
         }), h('div', { className: 'gg-head' },
@@ -5516,6 +5771,7 @@ window.__ModuleLoader__.load({
           onDiagnose: diagnoseRescue,
           onAskContext: askContext,
           onAiTask: aiTask,
+          commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
         })
       }
 
@@ -5671,6 +5927,7 @@ window.__ModuleLoader__.load({
         ROW_H, LANE_W, LANE_COLORS, bannerLayout,
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
         HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitGuardPanel,
+        COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,
         DiagnoseButton, focusErrorLines,

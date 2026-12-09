@@ -29,6 +29,7 @@ const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
 const GSAFETY = require('./lib/safety-scan.cjs')
+const GSTYLE = require('./lib/commit-style.cjs')
 
 export const name = 'git-guard'
 export const inject = ['connection', 'sessions', 'workingDirectory']
@@ -198,11 +199,14 @@ export function apply(ctx, config = {}) {
 
   function configFor(cwd) {
     const saved = readConfig(cwd)
+    const style = GSTYLE.normalizeCommitStyle(saved)
     return {
       autoCheckpointBeforeAgent:
         typeof saved.autoCheckpointBeforeAgent === 'boolean'
           ? saved.autoCheckpointBeforeAgent
           : settings.autoCheckpointBeforeAgent,
+      commitStyle: style.commitStyle,
+      commitStyleCustom: style.commitStyleCustom,
     }
   }
 
@@ -644,12 +648,15 @@ export function apply(ctx, config = {}) {
       if (!instruction) return { ok: false, cwd, error: 'no-instruction', message: '请先写下想怎么改。' }
       request.refineOf = old.id
       request.proposalType = proposalType
+      const cfg = configFor(cwd)
       prompt = GPROPOSALS.buildRefineProposalPrompt({
         proposalId: old.id,
         proposalType,
         originalSummary: summarizeProposalForPrompt(old),
         instruction,
         requestId: request.id,
+        commitStyle: cfg.commitStyle,
+        commitStyleCustom: cfg.commitStyleCustom,
       })
     } else if (kind === 'nlOrchestrate') {
       const query = String(body.query || '').trim()
@@ -693,6 +700,7 @@ export function apply(ctx, config = {}) {
         return { ok: false, cwd, error: 'no-changes', message: '当前没有未提交改动，不需要分析。' }
       }
       const diffSnippets = await collectDiffSnippets(entry, entries, 6000)
+      const cfg = configFor(cwd)
       prompt = kind === 'smartSave'
         ? GPROPOSALS.buildSmartSavePrompt({
             cwd, requestId: request.id,
@@ -700,12 +708,16 @@ export function apply(ctx, config = {}) {
             isMerging: mergeInProgress(cwd),
             entries,
             diffSnippets,
+            commitStyle: cfg.commitStyle,
+            commitStyleCustom: cfg.commitStyleCustom,
           })
         : GPROPOSALS.buildReviewPrompt({
             cwd, requestId: request.id, aiAvailable,
             branch: snapshot.branch,
             entries,
             diffSnippets,
+            commitStyle: cfg.commitStyle,
+            commitStyleCustom: cfg.commitStyleCustom,
           })
     }
     return { ok: true, prompt }
@@ -1290,9 +1302,24 @@ export function apply(ctx, config = {}) {
         return { ok: true, cwd, ...waited, config: configFor(cwd) }
       }
       case 'config': {
+        const patch = {}
         if (typeof body.autoCheckpointBeforeAgent === 'boolean') {
-          writeConfig(cwd, { autoCheckpointBeforeAgent: body.autoCheckpointBeforeAgent })
+          patch.autoCheckpointBeforeAgent = body.autoCheckpointBeforeAgent
           settings.autoCheckpointBeforeAgent = body.autoCheckpointBeforeAgent
+        }
+        if (typeof body.commitStyle === 'string') {
+          const nextStyle = body.commitStyle.trim()
+          if (!GSTYLE.VALID_STYLES.has(nextStyle)) {
+            return { ok: false, cwd, error: 'bad-style', message: '不支持的提交说明风格。' }
+          }
+          patch.commitStyle = nextStyle
+        }
+        if (typeof body.commitStyleCustom === 'string') {
+          patch.commitStyleCustom = body.commitStyleCustom.trim().slice(0, GSTYLE.CUSTOM_LIMIT)
+        }
+        if (Object.keys(patch).length > 0) {
+          writeConfig(cwd, patch)
+          hub.bump('config')
         }
         return { ok: true, cwd, config: configFor(cwd) }
       }
@@ -1500,7 +1527,7 @@ export function apply(ctx, config = {}) {
       }
       case 'suggestMessage': {
         const snapshot = await service.snapshot()
-        const suggestion = GMSG.generateCommitMessage(snapshot)
+        const suggestion = GMSG.generateCommitMessage(snapshot, configFor(cwd))
         return { ok: true, cwd, suggestion }
       }
       case 'nlIntent': {
