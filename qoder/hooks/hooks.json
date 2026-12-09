@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${QODER_PLUGIN_ROOT}\"/skills/git-save-point/scripts/auto-checkpoint.cjs",
+            "timeout": 30,
+            "statusMessage": "Git Save Point · 改码前保护点"
+          }
+        ]
+      }
+    ]
+  }
+}

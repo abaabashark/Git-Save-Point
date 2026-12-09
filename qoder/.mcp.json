@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "git-save-point": {
+      "command": "${QODER_NODE_RUNTIME}",
+      "args": ["${QODER_PLUGIN_ROOT}/app/server.cjs"]
+    }
+  }
+}

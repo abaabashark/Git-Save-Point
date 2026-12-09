@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Save Point 面板</title>
+<style>
+:root { color-scheme:light; --bg:#fafbf8; --surface:#fff; --text:#243028; --muted:#626e65; --line:#dce2da; --accent:#3b593e; --tint:#eef3e9; --error:#a12a25; --error-tint:#fbeae9; --warn:#8a6116; --warn-tint:#faf0da; --add:#2f6b3a; --del:#a12a25; --info:#2b5d8a; --info-tint:#e7f0f8; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#191f1b; --surface:#222a24; --text:#edf1e9; --muted:#afb9af; --line:#465248; --accent:#c3dcb1; --tint:#2c3b2d; --error:#ffb4ab; --error-tint:#4a2724; --warn:#e8c07d; --warn-tint:#42351d; --add:#9fd3a8; --del:#ffb4ab; --info:#a8cbe8; --info-tint:#243646; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+main { width:100%; max-width:760px; margin:0 auto; padding:18px clamp(14px,3vw,28px) 28px; }
+header { display:flex; align-items:center; gap:12px; }
+.mark { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:12px; background:var(--tint); color:var(--accent); }
+.head-text { min-width:0; flex:1; }
+h1 { font-size:17px; margin:0; font-weight:650; letter-spacing:-.3px; }
+h2 { font-size:16px; margin:0 0 10px; font-weight:650; }
+p { margin:0; }
+.muted { color:var(--muted); }
+#repo-line { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#repo-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 0; font-size:12px; }
+#head-subject { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid var(--line); background:var(--surface); color:var(--muted); flex:none; }
+.badge.branch { background:var(--tint); color:var(--accent); border-color:transparent; }
+.badge.modified { color:var(--warn); background:var(--warn-tint); border-color:transparent; }
+.badge.added, .badge.untracked { color:var(--add); background:var(--tint); border-color:transparent; }
+.badge.deleted, .badge.conflict { color:var(--error); background:var(--error-tint); border-color:transparent; }
+.badge.renamed, .badge.changed { color:var(--info); background:var(--info-tint); border-color:transparent; }
+.badge.agent { color:var(--accent); background:var(--tint); border-color:transparent; }
+.badge.auto { color:var(--warn); background:var(--warn-tint); border-color:transparent; }
+.actions { display:flex; gap:8px; margin:14px 0 0; flex-wrap:wrap; }
+button { min-height:38px; padding:7px 14px; font:inherit; font-weight:550; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); cursor:pointer; }
+button.primary { background:var(--accent); color:var(--surface); border-color:var(--accent); }
+button.danger { background:var(--error-tint); color:var(--error); border-color:var(--error); }
+button:hover:not(:disabled) { filter:brightness(.94); }
+button:focus-visible { outline:none; border-color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.icon-btn { min-height:36px; width:36px; padding:0; display:grid; place-items:center; flex:none; }
+.link { border:none; background:none; color:var(--accent); padding:4px 6px; min-height:32px; font-weight:600; }
+#banner { margin:12px 0 0; padding:10px 12px; border-radius:10px; font-size:13px; background:var(--error-tint); color:var(--error); border:1px solid var(--error); }
+#banner[data-kind="info"] { background:var(--info-tint); color:var(--info); border-color:var(--info); }
+nav { display:flex; gap:4px; margin:16px 0 0; border-bottom:1px solid var(--line); }
+.tab { border:none; background:none; border-radius:8px 8px 0 0; min-height:36px; padding:6px 12px; color:var(--muted); border-bottom:2px solid transparent; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:650; }
+section { margin-top:14px; }
+#summary-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.chip { font-size:12px; padding:2px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--muted); }
+.chip strong { color:var(--text); }
+.chip.alert { background:var(--error-tint); color:var(--error); border-color:transparent; }
+.row { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin-bottom:6px; min-height:40px; }
+button.row:hover:not(:disabled) { border-color:var(--accent); filter:none; background:var(--tint); }
+.row .path { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.row .path .dir { color:var(--muted); }
+.row .nums { font-size:12px; font-variant-numeric:tabular-nums; flex:none; }
+.nums .a { color:var(--add); } .nums .d { color:var(--del); }
+.row .time { font-size:11px; color:var(--muted); flex:none; }
+.row .rid { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; flex:none; }
+.empty { padding:22px 12px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line); border-radius:12px; }
+#agent-banner { display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:10px; border-radius:12px; background:var(--tint); border:1px solid var(--accent); }
+#agent-banner .grow { flex:1; min-width:0; font-size:13px; }
+#agent-banner button { min-height:32px; padding:4px 12px; font-size:13px; flex:none; }
+.sub-head { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.sub-head span { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mode-toggle { display:flex; gap:4px; margin-bottom:8px; }
+.mode-toggle button { min-height:30px; padding:3px 10px; font-size:12px; border-radius:999px; }
+.mode-toggle button.active { background:var(--tint); color:var(--accent); border-color:var(--accent); }
+#diff-body { border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:auto; max-height:60vh; }
+#diff-body pre { margin:0; padding:10px 0; font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.diff-line { display:block; padding:0 12px; white-space:pre-wrap; word-break:break-all; }
+.diff-line.add { color:var(--add); background:var(--tint); }
+.diff-line.del { color:var(--del); background:var(--error-tint); }
+.diff-line.hunk { color:var(--info); font-weight:600; }
+.diff-line.meta { color:var(--muted); }
+#rec-meta { font-size:12px; margin-bottom:10px; }
+#rec-restore { margin-top:12px; width:100%; }
+#app-status { min-height:22px; margin-top:16px; font-size:12px; color:var(--muted); }
+#app-status[data-error="true"] { color:var(--error); }
+#overlay { position:fixed; inset:0; background:rgba(20,26,22,.45); display:grid; place-items:center; padding:18px; z-index:10; }
+#dialog { width:100%; max-width:440px; max-height:85vh; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; }
+#dialog-body { font-size:13px; }
+#dialog-body p { margin-bottom:10px; }
+#dialog-body ul { margin:0 0 10px; padding-left:18px; }
+#dialog-body li { margin-bottom:4px; word-break:break-all; }
+#dialog-body input[type="text"] { width:100%; min-height:38px; padding:7px 10px; font:inherit; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--text); }
+#dialog-body input[type="text"]:focus-visible { outline:none; border-color:var(--accent); }
+.check { display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13px; cursor:pointer; }
+.check input { width:16px; height:16px; accent-color:var(--accent); }
+#dialog-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+@media(max-width:420px) { .actions button { flex:1; } .row .time { display:none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 8.4v7.2M8.4 6H13a4 4 0 0 1 4 4v0"/></svg></span>
+<div class="head-text"><h1>Git Save Point</h1><p id="repo-line" class="muted">正在连接…</p></div>
+<button id="refresh" class="icon-btn" title="刷新" aria-label="刷新" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+</header>
+<div id="repo-meta" hidden>
+<span id="branch-badge" class="badge branch"></span>
+<span id="head-subject" class="muted"></span>
+<span id="ahead-behind" class="muted"></span>
+</div>
+<div class="actions">
+<button id="save" class="primary" disabled>存档</button>
+<button id="checkpoint" disabled>保护点</button>
+</div>
+<div id="banner" role="alert" hidden></div>
+<nav id="tabs" hidden aria-label="面板视图">
+<button class="tab active" data-tab="changes">改动</button>
+<button class="tab" data-tab="recoveries">恢复点</button>
+<button class="tab" data-tab="log">存档记录</button>
+</nav>
+<section id="view-loading"><p class="muted">正在连接面板…</p></section>
+<section id="view-init" hidden>
+<p>当前目录还不是 Git 仓库。</p>
+<p class="muted" style="margin:8px 0 14px">开启版本保护会执行 git init 并生成 .gitignore 模板。之后 AI 改码前会自动创建保护点，随时可以退回。</p>
+<button id="init" class="primary">开启版本保护</button>
+</section>
+<section id="view-changes" hidden>
+<div id="summary-chips"></div>
+<div id="file-list"></div>
+</section>
+<section id="view-recoveries" hidden>
+<div id="agent-banner" hidden></div>
+<div id="recovery-list"></div>
+</section>
+<section id="view-log" hidden><div id="log-list"></div></section>
+<section id="view-diff" hidden>
+<div class="sub-head"><button id="diff-back" class="link">← 返回</button><span id="diff-path"></span></div>
+<div id="diff-mode" class="mode-toggle" role="group" aria-label="diff 范围">
+<button data-mode="worktree" class="active">工作区</button>
+<button data-mode="staged">暂存区</button>
+</div>
+<div id="diff-body"></div>
+</section>
+<section id="view-recovery" hidden>
+<div class="sub-head"><button id="rec-back" class="link">← 返回</button><span id="rec-title"></span></div>
+<p id="rec-meta" class="muted"></p>
+<div id="rec-files"></div>
+<button id="rec-restore" class="danger">回档到这里</button>
+</section>
+<p id="app-status" role="status" aria-live="polite">正在连接面板…</p>
+</main>
+<div id="overlay" hidden>
+<div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+<h2 id="dialog-title"></h2>
+<div id="dialog-body"></div>
+<div id="dialog-actions"></div>
+</div>
+</div>
+<script>/* APP_SCRIPT */</script>
+</body>
+</html>

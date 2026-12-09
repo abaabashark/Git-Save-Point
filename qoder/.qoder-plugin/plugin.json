@@ -1,0 +1,8 @@
+{
+  "name": "git-save-point",
+  "displayName": "Git Save Point",
+  "version": "0.2.1",
+  "description": "AI 改码前自动 Git 保护点 + 白话存档/回档工作流：存档、退回 AI 改码前、撤销修改、历史回档、分支与草稿箱、存档前安全扫描，附会话侧边栏可视化面板。",
+  "author": { "name": "abaabashark (original DSH plugin); Qoder port" },
+  "keywords": ["qoder-plugin", "git", "checkpoint", "recovery", "backup", "save-point"]
+}
