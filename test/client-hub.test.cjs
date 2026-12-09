@@ -255,6 +255,13 @@ test('FilesPanel places AI review and guarded discard next to the affected files
   assert.equal(byText(T.FilesPanel({ ...props, task: { phase: 'waiting' } }), 'AI 审查改动')[0].props.disabled, false)
 })
 
+test('FilesPanel 的存入草稿入口先打开草稿箱，让用户挑文件', () => {
+  const { props, calls } = homeProps()
+  const tree = T.FilesPanel(props)
+  byText(tree, '收进草稿箱')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['view', 'stash'])
+})
+
 test('SubpageBar：返回、标题与右侧插槽', () => {
   const tree = T.SubpageBar({ t, title: '改动文件', onBack: () => {}, right: { type: 'button', props: {}, children: ['右侧'] } })
   const text = textOf(tree)
@@ -284,7 +291,7 @@ test('BranchesPanel：当前分支、切换与彩色动作', () => {
 test('NlPanel：输入框 + 四个快捷口语胶囊', () => {
   const tree = T.NlPanel({ t, gitMode: false, api2: () => Promise.resolve({ ok: true }), onStart: () => {}, onView: () => {} })
   const text = textOf(tree)
-  for (const phrase of ['存个档', '新建分支', '同步远程', '先存草稿']) assert.match(text, new RegExp(phrase))
+  for (const phrase of ['存个档', '新建分支', '同步远程', '先收进草稿箱']) assert.match(text, new RegExp(phrase))
   const chips = findAll(tree, n => /gsp-quick/.test(cls(n)))
   assert.equal(chips.length, 4)
   assert.doesNotMatch(text, /home\.nl/i)

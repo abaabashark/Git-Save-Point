@@ -3,6 +3,7 @@
 // 这样能在不启动宿主的情况下验证「插件真能装载并响应」。
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const H = require('./helpers.cjs')
@@ -144,6 +145,39 @@ test('host 入口：分支切换 / 草稿箱 / 恢复点 路由可用', async ()
   const detail = await call({ action: 'recoveryDetail', id: rec.list[rec.list.length - 1].id })
   assert.equal(detail.ok, true, JSON.stringify(detail))
   assert.ok(Array.isArray(detail.detail.files))
+  H.cleanup(root)
+})
+
+test('host 入口：草稿箱按 paths 只收起选中的文件', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'a.txt', 'one\n')
+  H.writeFile(root, 'b.txt', 'one\n')
+  const { call } = await mountRepo(root)
+  await call({ action: 'execute', actionKey: 'save', input: { message: '初版' }, confirmed: true })
+
+  H.writeFile(root, 'a.txt', 'two\n')
+  H.writeFile(root, 'b.txt', 'two\n')
+  H.writeFile(root, 'notes/one.md', 'idea\n')
+  const st = await call({ action: 'execute', actionKey: 'stash', input: { paths: ['a.txt', 'notes'] }, confirmed: true })
+  assert.equal(st.ok, true, JSON.stringify(st))
+
+  const status = H.gitSync(root, ['status', '--porcelain'])
+  assert.match(status, /b\.txt/)
+  assert.doesNotMatch(status, /a\.txt/)
+  assert.doesNotMatch(status, /notes/)
+  const list = await call({ action: 'stashList' })
+  assert.equal(list.stashes.items.length, 1)
+  // -u 让未跟踪文件也进入统计和预览，避免「明明收了 2 个却显示 1 个」。
+  assert.equal(list.stashes.items[0].files, 2)
+  const detail = await call({ action: 'stashDetail', ref: 'stash@{0}' })
+  assert.equal(detail.ok, true, JSON.stringify(detail))
+  assert.equal(detail.detail.files.length, 2)
+  assert.ok(detail.detail.files.some(f => f.path === 'notes/one.md'))
+  assert.match(detail.detail.text, /notes\/one\.md/)
+
+  const pop = await call({ action: 'execute', actionKey: 'stashPop', input: { ref: 'stash@{0}' }, confirmed: true })
+  assert.equal(pop.ok, true, JSON.stringify(pop))
+  assert.equal(fs.readFileSync(path.join(root, 'notes', 'one.md'), 'utf8'), 'idea\n')
   H.cleanup(root)
 })
 
