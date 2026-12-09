@@ -83,12 +83,12 @@ test('样式：确认框出现时边缘彩色流光，短时两轮后停下', ()
   assert.match(clientSrc, /\.gsp-attn\s*\{[^}]*position:\s*relative/)
 })
 
-test('样式：系统降低动效时保留静态彩边、不做旋转', () => {
-  assert.match(
-    clientSrc,
-    /prefers-reduced-motion:[^)]*\)\s*\{[^{}]*\.gsp-attn::before\s*\{[^}]*animation:\s*none[^}]*opacity:\s*1/,
-    '降低动效时应改为静态彩边提示',
-  )
+test('样式：确认彩边始终播放，不跟随系统降低动效', () => {
+  assert.doesNotMatch(clientSrc, /prefers-reduced-motion/, '不应再按系统设置停播动画')
+  const ring = clientSrc.match(/\.gsp-attn::before\s*\{([^}]*)\}/)
+  assert.ok(ring, '缺少 .gsp-attn::before 光环样式')
+  assert.match(ring[1], /animation:\s*gsp-attn-ring/, '确认彩边应始终播放')
+  assert.doesNotMatch(ring[1], /animation:\s*none/)
 })
 
 test('操作确认卡：根节点带流光类，危险操作保留红色语义', () => {

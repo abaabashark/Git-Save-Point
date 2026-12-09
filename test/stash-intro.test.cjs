@@ -1,4 +1,4 @@
-// 草稿箱新手引导：文案要直白，动画要自带说明并能静态降级。
+// 草稿箱新手引导：文案要直白，动画要自带说明并始终播放。
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
@@ -197,7 +197,7 @@ test('草稿箱常驻导览：动画与选文件区同时存在，不随列表�
   assert.ok(guideAt > 0 && listAt > guideAt, '导览和草稿清单必须在同一面板里常驻')
 })
 
-test('动画样式：4.5s 循环 + 主题变量 + reduced-motion 静态降级', () => {
+test('动画样式：4.5s 循环 + 主题变量 + 始终播放', () => {
   const css = T.GSP_CSS
   assert.match(css, /\.gsp-stash-intro\{[^}]*width:240px/)
   assert.match(css, /animation:gsp-sa-fly 4\.5s/)
@@ -205,11 +205,10 @@ test('动画样式：4.5s 循环 + 主题变量 + reduced-motion 静态降级', 
   assert.match(css, /@keyframes gsp-sa-clean/)
   assert.match(css, /@keyframes gsp-sa-back/)
 
-  const at = css.indexOf('@media (prefers-reduced-motion: reduce)')
-  assert.ok(at > 0, '缺少 reduced-motion 规则')
-  const block = css.slice(at)
-  assert.match(block, /animation:none/)
-  assert.match(block, /\.gsp-sa-chip\{transform:translate\(var\(--sa-tx\),var\(--sa-ty\)\)\}/)
+  assert.doesNotMatch(css, /prefers-reduced-motion/, '不应再按系统设置停播动画')
+  assert.doesNotMatch(css, /\.gsp-sa-[^{]*\{[^}]*animation:\s*none/, '草稿箱动画应始终播放')
+  assert.match(css, /\.gsp-spinner\{[^}]*animation:gsp-spin/, '请稍候转圈应始终旋转')
+  assert.doesNotMatch(css, /\.gsp-spinner\{[^}]*animation:\s*none/)
 
   const values = propValues(T.StashIntroAnim({ t: tzh }))
   for (const token of ['var(--gsp-accent)', 'var(--gsp-purple)', 'var(--gsp-success)', 'var(--gsp-bg1)', 'var(--gsp-border2)']) {
