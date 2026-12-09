@@ -1940,8 +1940,18 @@ window.__ModuleLoader__.load({
 .gsp-style-pop{margin-top:6px;padding:8px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1)}
 `
 
+    // 确认框出现时的边缘流光：短时两轮提示「这里要你确认」，然后自行淡出。
+    // 用 @property 注册角度才能平滑旋转 conic-gradient；不支持时只剩整圈淡入淡出。
+    const GSP_ATTN_CSS = `
+@property --gsp-attn-turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.gsp-attn{position:relative}
+.gsp-attn::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;background:conic-gradient(from var(--gsp-attn-turn),var(--gsp-accent),var(--gsp-purple),var(--gsp-danger),var(--gsp-warn),var(--gsp-success),var(--gsp-teal),var(--gsp-accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:gsp-attn-ring 1.15s ease-in-out 2}
+@keyframes gsp-attn-ring{0%{opacity:0;--gsp-attn-turn:0deg}12%{opacity:1}72%{opacity:1}100%{opacity:0;--gsp-attn-turn:360deg}}
+@media (prefers-reduced-motion: reduce){.gsp-attn::before{animation:none;opacity:1}}
+`
+
     function GSPStyles() {
-      return h('style', null, GSP_CSS + GSP_GRAPH_CSS + GSP_P3_CSS + GSP_MAP_CSS + GSP_DIR_CSS + GSP_HUB_CSS)
+      return h('style', null, GSP_CSS + GSP_GRAPH_CSS + GSP_P3_CSS + GSP_MAP_CSS + GSP_DIR_CSS + GSP_HUB_CSS + GSP_ATTN_CSS)
     }
 
     // ── 版本时空树（Commit DAG）文案 ────────────────────────────────────────────
@@ -2861,7 +2871,7 @@ window.__ModuleLoader__.load({
             onClick: () => onAgentTask && onAgentTask('explainCommit', { hash }),
           }, tl(t, gitMode, 'save.aiExplain'), h('small', null, 'git show ' + (row.short || '')))),
 
-        undoAsk && canUndo ? h('div', { className: 'gsp-safety', role: 'alert' },
+        undoAsk && canUndo ? h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
           h('div', { className: 'gsp-card-title' }, fmt(t, 'graph.undo.confirmTitle', { subject: row.subject || fmt(t, 'graph.noSubject') })),
           h('div', { className: 'gsp-rescue-body' }, fmt(t, 'graph.undo.confirmBody')),
           undoErr ? h('div', { className: 'gsp-safety-err' }, undoErr) : null,
@@ -3920,7 +3930,7 @@ window.__ModuleLoader__.load({
             ? tl(t, gitMode, 'sync.firstPublish', { branch: plan.firstPublish })
             : fmt(t, 'confirm.execute'))))
 
-      return h('div', { className: 'gsp-actioncard' + (danger ? ' gsp-danger' : '') }, rows)
+      return h('div', { className: 'gsp-actioncard gsp-attn' + (danger ? ' gsp-danger' : '') }, rows)
     }
 
     // ── drafts (stash) box ─────────────────────────────────────────────────────
@@ -4333,7 +4343,7 @@ window.__ModuleLoader__.load({
       const when = recoveryClock(recovery && recovery.createdAt)
       if (!recovery) return null
       if (open) {
-        return h('div', { className: 'gsp-guard-confirm' },
+        return h('div', { className: 'gsp-guard-confirm gsp-attn' },
           h('div', { className: 'gsp-guard-title' }, fmt(t, 'home.guard.confirmTitle')),
           h('div', { className: 'gsp-guard-x' }, fmt(t, 'home.guard.confirmBody', { label }) + (when ? ' · ' + when : '')),
           h('div', { className: 'gsp-guard-safe' }, fmt(t, 'home.guard.safe')),
@@ -4364,7 +4374,7 @@ window.__ModuleLoader__.load({
       const warnings = (safety && Array.isArray(safety.warnings)) ? safety.warnings : []
       if (!warnings.length) return null
       const categoryOf = w => w.category === 'secret' ? 'safety.secret' : w.category === 'large' ? 'safety.large' : 'safety.junk'
-      return h('div', { className: 'gsp-safety', role: 'alert' },
+      return h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
         h('div', { className: 'gsp-rescue-title' }, fmt(t, 'safety.title', { n: warnings.length })),
         h('div', { className: 'gsp-rescue-body' }, fmt(t, 'safety.sub')),
         h('div', { className: 'gsp-safety-list' }, warnings.map((w, i) => h('div', { className: 'gsp-safety-row', key: String(w.path || '') + i },
@@ -5015,7 +5025,7 @@ window.__ModuleLoader__.load({
         const out = await onAppendGitignore([path])
         if (out && out.ok !== false) setIgnored(v => ({ ...v, [path]: true }))
       }
-      return h('div', { className: 'gsp-tray-card' },
+      return h('div', { className: 'gsp-tray-card gsp-attn' },
         h('div', { className: 'gsp-prop-head' },
           h('div', { style: { minWidth: 0 } },
             h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.commits.title')),
@@ -5120,7 +5130,7 @@ window.__ModuleLoader__.load({
           }
           if (p.kind === 'conflict') {
             const decisions = Array.isArray(p.decisions) ? p.decisions : []
-            return h('div', { className: 'gsp-tray-card', key: p.id },
+            return h('div', { className: 'gsp-tray-card gsp-attn', key: p.id },
               h('div', { className: 'gsp-prop-head' },
                 h('div', { style: { minWidth: 0 } },
                   h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.conflict.title')),
@@ -5143,7 +5153,7 @@ window.__ModuleLoader__.load({
                 h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
           }
           const scripts = (p.plan && p.plan.scripts) || []
-          return h('div', { className: 'gsp-tray-card' + (p.danger ? ' gsp-danger' : ''), key: p.id },
+          return h('div', { className: 'gsp-tray-card gsp-attn' + (p.danger ? ' gsp-danger' : ''), key: p.id },
             h('div', { className: 'gsp-prop-head' },
               h('div', { style: { minWidth: 0 } },
                 h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
@@ -6020,6 +6030,8 @@ window.__ModuleLoader__.load({
       })
 
       const card = flow ? h(ActionCard, {
+        // 换一个操作就换 key，让流光重新播放一次（同一操作 busy 变化不重播）。
+        key: String(flow.actionKey || '') + ':' + String(flow.proposalId || ''),
         flow: flow.proposalId && pending.some(op => op.action === 'applyActionProposal') ? { ...flow, busy: true } : flow,
         t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: runAgentTask,
         commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
@@ -6263,7 +6275,7 @@ window.__ModuleLoader__.load({
         undoErrorText,
         HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitSavePointPanel,
         StashIntroAnim, StashGuide, StashComposer, StashDrafts, StashPanel, stashChangedEntries, stashPicked, stashInputFor,
-        COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard,
+        COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard, SafetyCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
         stores, API_PATH, api, storeFor, makeApi, applySnapshot, refreshSnapshot, watchLoop, sleep,
         DiagnoseButton, focusErrorLines,
