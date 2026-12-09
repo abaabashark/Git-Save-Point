@@ -1512,6 +1512,40 @@ export function apply(ctx, config = {}) {
           recoveryId: protect && protect.recovery ? protect.recovery.id : null,
         }
       }
+      case 'undoLastSave': {
+        // 专用路由：仓库/分支/HEAD 由客户端带入，宿主只用于核对；实际状态以重新读取为准。
+        const undone = await service.undoLastSave({
+          repo: body.repo,
+          branch: body.branch,
+          head: body.head,
+        })
+        if (!undone || undone.ok !== true) {
+          return {
+            ok: false, cwd,
+            error: (undone && undone.error) || 'undo-failed',
+            message: (undone && undone.plain) || '撤回失败。',
+            plain: (undone && undone.plain) || '撤回失败。',
+          }
+        }
+        hub.bump('undo-last-save')
+        let fresh = null
+        let refreshFailed = false
+        try {
+          fresh = await service.snapshot()
+          if (!fresh || fresh.repo === false || fresh.error) refreshFailed = true
+        } catch {
+          refreshFailed = true
+        }
+        return {
+          ok: true, cwd,
+          undone: undone.undone,
+          snapshot: refreshFailed ? null : fresh,
+          version: hub.version(),
+          // Git 已成功时绝不能再引导用户撤回一次；只提示重新加载历史。
+          refreshFailed,
+          warning: refreshFailed ? '已撤回，刷新历史失败' : null,
+        }
+      }
       case 'createTag': {
         const tag = await service.createTag(String(body.hash ?? ''), String(body.name ?? ''))
         hub.bump('tag')

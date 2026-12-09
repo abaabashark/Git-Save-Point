@@ -1925,6 +1925,28 @@ window.__ModuleLoader__.load({
         'graph.drawer.restoreFile.git': 'git checkout <存档> -- <文件>',
         'graph.drawer.zeroRisk': '推荐 · 零风险',
         'graph.drawer.close': '收起',
+        'graph.undo.action': '撤回刚才这次存档（保留代码）',
+        'graph.undo.action.git': 'git reset --soft HEAD~1',
+        'graph.undo.confirmTitle': '撤回『{subject}』这次存档？',
+        'graph.undo.confirmBody': '你的文件会保持现在的样子，已经选入存档的内容也会保留。',
+        'graph.undo.confirm': '确认撤回',
+        'graph.undo.cancel': '取消',
+        'graph.undo.busy': '正在撤回…',
+        'graph.undo.failed': '撤回失败：{msg}',
+        'graph.undo.done': '已撤回，代码改动都还在',
+        'graph.undo.refreshFailed': '已撤回，刷新历史失败',
+        'graph.undo.reload': '重新加载',
+        'graph.undo.err.stale': '存档记录有变化，请刷新后重试',
+        'graph.undo.err.pushed': '这次存档已经推送，不能只在本地撤回',
+        'graph.undo.err.no-parent': '首次提交或父提交缺失，不能撤回',
+        'graph.undo.err.merge': '合并提交不能撤回',
+        'graph.undo.err.in-progress': '仓库里有未完成的 Git 操作，请先处理完',
+        'graph.undo.err.detached': '当前不在任何分支上，不能撤回',
+        'graph.undo.err.empty': '仓库还没有提交，不能撤回',
+        'graph.undo.err.remote': '无法查询本地已知的远端分支，已停止撤回',
+        'graph.undo.err.reset': 'Git 撤回失败，仓库状态未变',
+        'graph.undo.err.notrepo': '当前目录不是 Git 仓库',
+        'graph.undo.err.generic': '撤回失败，请重试',
         'graph.cmp.title': '穿越对比',
         'graph.cmp.base': '基准',
         'graph.cmp.target': '对比',
@@ -2000,6 +2022,28 @@ window.__ModuleLoader__.load({
         'graph.drawer.restoreFile.git': 'git checkout <save> -- <file>',
         'graph.drawer.zeroRisk': 'recommended · zero risk',
         'graph.drawer.close': 'Collapse',
+        'graph.undo.action': 'Undo this save (keep your files)',
+        'graph.undo.action.git': 'git reset --soft HEAD~1',
+        'graph.undo.confirmTitle': 'Undo the save “{subject}”?',
+        'graph.undo.confirmBody': 'Your files stay exactly as they are now, and anything already included in the save stays included.',
+        'graph.undo.confirm': 'Undo save',
+        'graph.undo.cancel': 'Cancel',
+        'graph.undo.busy': 'Undoing…',
+        'graph.undo.failed': 'Undo failed: {msg}',
+        'graph.undo.done': 'Undone — your file changes are all still here',
+        'graph.undo.refreshFailed': 'Undone, but refreshing history failed',
+        'graph.undo.reload': 'Reload',
+        'graph.undo.err.stale': 'The save record changed — refresh and try again',
+        'graph.undo.err.pushed': 'This save was already pushed; it cannot be undone only locally',
+        'graph.undo.err.no-parent': 'The first save or a missing parent cannot be undone',
+        'graph.undo.err.merge': 'Merge commits cannot be undone',
+        'graph.undo.err.in-progress': 'A Git operation is still in progress — finish it first',
+        'graph.undo.err.detached': 'You are not on a branch, so this save cannot be undone',
+        'graph.undo.err.empty': 'This repository has no commits yet',
+        'graph.undo.err.remote': 'Could not check local remote branches — undo stopped',
+        'graph.undo.err.reset': 'Git undo failed; the repository was left unchanged',
+        'graph.undo.err.notrepo': 'This folder is not a Git repository',
+        'graph.undo.err.generic': 'Undo failed — please try again',
         'graph.cmp.title': 'Time-travel compare',
         'graph.cmp.base': 'base',
         'graph.cmp.target': 'target',
@@ -2654,14 +2698,24 @@ window.__ModuleLoader__.load({
     // ── 版本树：存档操作抽屉 ────────────────────────────────────────────────────
     function SaveDrawer({
       api2, t, gitMode, row, total, snap, base, onStart, onMutated,
-      onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask,
+      onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask, onUndoLastSave,
     }) {
       const [files, setFiles] = useState(null)
       const [openFile, setOpenFile] = useState(null)
       const [busyPath, setBusyPath] = useState(null)
       const [tagName, setTagName] = useState('')
       const [tagErr, setTagErr] = useState('')
+      const [undoAsk, setUndoAsk] = useState(false)
+      const [undoBusy, setUndoBusy] = useState(false)
+      const [undoErr, setUndoErr] = useState('')
       const hash = row.hash
+      // 只对当前分支 HEAD、普通单亲提交开放；其余状态由宿主二次校验兜底。
+      const canUndo = !!(
+        snap && snap.head && String(snap.head.hash || '').toLowerCase() === String(hash || '').toLowerCase() &&
+        snap.branch && !snap.detached &&
+        !snap.emptyRepo && (!snap.headState || snap.headState.mode === 'attached') &&
+        Array.isArray(row.parents) && row.parents.length === 1
+      )
       useEffect(() => {
         let alive = true
         setFiles(null)
@@ -2694,6 +2748,18 @@ window.__ModuleLoader__.load({
         setTagName('')
         onMutated && onMutated()
       }
+      const runUndo = async () => {
+        if (undoBusy || !canUndo || typeof onUndoLastSave !== 'function') return
+        setUndoBusy(true)
+        setUndoErr('')
+        const out = await onUndoLastSave(row)
+        setUndoBusy(false)
+        if (!out || !out.ok) {
+          setUndoErr(undoErrorText(t, out))
+          return
+        }
+        // 成功后旧抽屉会被父级卸载；这里只负责失败提示和防重复点击。
+      }
       return h('div', { className: 'gsp-drawer' },
         h('div', { className: 'gsp-drawer-h' },
           h('span', null, num + ' · ' + (row.subject || fmt(t, 'graph.noSubject'))),
@@ -2706,6 +2772,10 @@ window.__ModuleLoader__.load({
             className: 'gsp-btn gsp-dact gsp-go',
             onClick: () => onStart('branch', { branchName: 'copy-' + (row.short || 'save'), hash }),
           }, tl(t, gitMode, 'graph.drawer.openCopy'), h('small', null, 'git checkout -b copy-' + (row.short || '') + ' ' + (row.short || ''))),
+          canUndo ? h('button', {
+            className: 'gsp-btn gsp-dact gsp-tone-warn',
+            onClick: () => { setUndoAsk(true); setUndoErr('') },
+          }, fmt(t, 'graph.undo.action'), h('small', null, 'git reset --soft HEAD~1')) : null,
           h('button', {
             className: 'gsp-btn gsp-dact',
             onClick: () => onStart('rollback', { hash }),
@@ -2726,6 +2796,20 @@ window.__ModuleLoader__.load({
             className: 'gsp-btn gsp-dact gsp-tone-ai',
             onClick: () => onAgentTask && onAgentTask('explainCommit', { hash }),
           }, tl(t, gitMode, 'save.aiExplain'), h('small', null, 'git show ' + (row.short || '')))),
+
+        undoAsk && canUndo ? h('div', { className: 'gsp-safety', role: 'alert' },
+          h('div', { className: 'gsp-card-title' }, fmt(t, 'graph.undo.confirmTitle', { subject: row.subject || fmt(t, 'graph.noSubject') })),
+          h('div', { className: 'gsp-rescue-body' }, fmt(t, 'graph.undo.confirmBody')),
+          undoErr ? h('div', { className: 'gsp-safety-err' }, undoErr) : null,
+          h('div', { className: 'gsp-safety-actions' },
+            h('button', {
+              type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn', disabled: undoBusy,
+              onClick: runUndo,
+            }, undoBusy ? fmt(t, 'graph.undo.busy') : fmt(t, 'graph.undo.confirm')),
+            h('button', {
+              type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', disabled: undoBusy,
+              onClick: () => { setUndoAsk(false); setUndoErr('') },
+            }, fmt(t, 'graph.undo.cancel')))) : null,
 
         h('div', { className: 'gsp-drawer-h', style: { marginTop: 8 } }, tl(t, gitMode, 'graph.drawer.files')),
         files === null
@@ -2841,6 +2925,29 @@ window.__ModuleLoader__.load({
         h('circle', { cx, cy: r.cy, r: 4.8, fill: col, stroke: 'var(--gsp-bg)', strokeWidth: 1.8 }))
     }
 
+    /** 撤回接口的错误码 → 中英文案；未知错误退回宿主原文。 */
+    function undoErrorText(t, out) {
+      const raw = out && out.error
+      const code = raw && typeof raw === 'object' ? (raw.code || '') : String(raw || '')
+      const map = {
+        stale: 'graph.undo.err.stale',
+        pushed: 'graph.undo.err.pushed',
+        'no-parent': 'graph.undo.err.no-parent',
+        'merge-commit': 'graph.undo.err.merge',
+        'in-progress': 'graph.undo.err.in-progress',
+        detached: 'graph.undo.err.detached',
+        'empty-repo': 'graph.undo.err.empty',
+        'remote-check-failed': 'graph.undo.err.remote',
+        'reset-failed': 'graph.undo.err.reset',
+        'not-repo': 'graph.undo.err.notrepo',
+      }
+      const key = map[code]
+      const message = key
+        ? fmt(t, key)
+        : ((out && (out.message || (raw && raw.message))) || fmt(t, 'graph.undo.err.generic'))
+      return fmt(t, 'graph.undo.failed', { msg: message })
+    }
+
     function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, saving, onMutated, onGoFiles, refreshKey, __initialData, onAgentTask, onAskContext }) {
       // __initialData 仅供 node:test 直接渲染主视图（真实运行时永远为 null，由 useEffect 拉取）
       const [data, setData] = useState(__initialData || null)
@@ -2858,6 +2965,7 @@ window.__ModuleLoader__.load({
       const [cmp, setCmp] = useState(null)
       const [focusHash, setFocusHash] = useState(null)
       const [toast, setToast] = useState('')
+      const [undoReload, setUndoReload] = useState(false)
       const scroller = useRef(null)
 
       useEffect(() => {
@@ -2949,6 +3057,27 @@ window.__ModuleLoader__.load({
         setToast(fmt(t, 'graph.restored', { p: path, n: num.replace('#', '') }))
         setFocusHash(openHash)
       }
+      // 撤回当前分支 HEAD：成功后关闭旧抽屉，把图定位到新的 HEAD；重新存档走普通存档流程。
+      const undoHead = async (row) => {
+        if (!snap || !snap.root || !snap.branch || snap.detached) {
+          return { ok: false, error: 'stale' }
+        }
+        const out = await api2('undoLastSave', {
+          repo: snap.root, branch: snap.branch, head: row.hash,
+        })
+        if (!out || !out.ok) return out || { ok: false, error: 'undo-failed' }
+        setOpenHash(null)
+        if (out.refreshFailed || !out.snapshot) {
+          setUndoReload(true)
+          setToast(fmt(t, 'graph.undo.refreshFailed'))
+          return out
+        }
+        setUndoReload(false)
+        setFocusHash(out.snapshot.head && out.snapshot.head.hash)
+        setToast(fmt(t, 'graph.undo.done'))
+        if (onMutated) onMutated()
+        return out
+      }
 
       const hasChanges = !!((snap && snap.summary && ((snap.summary.changed || 0) > 0 || (snap.summary.staged || 0) > 0)) || (data && (data.changed || 0) > 0))
       if (!data) {
@@ -3020,6 +3149,13 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'gsp-gwrap' },
         h(HeatStrip, { heat: data.heat, t, tags: (data.tags || []).length, commits: total }),
+        undoReload ? h('div', { className: 'gsp-safety', role: 'alert' },
+          h('div', { className: 'gsp-rescue-title' }, fmt(t, 'graph.undo.refreshFailed')),
+          h('div', { className: 'gsp-safety-actions' },
+            h('button', {
+              type: 'button', className: 'gsp-btn gsp-small gsp-tone-save',
+              onClick: () => { setUndoReload(false); if (onMutated) onMutated() },
+            }, fmt(t, 'graph.undo.reload')))) : null,
         h('div', { className: 'gsp-gtoolbar' },
           h('button', {
             className: 'gsp-viewbtn' + (scope === 'all' ? ' gsp-on' : ''),
@@ -3072,6 +3208,7 @@ window.__ModuleLoader__.load({
             onClose: () => setOpenHash(null),
             onRestored: restoreDone,
             onAgentTask,
+            onUndoLastSave: undoHead,
           })
           : null,
         cmp ? h(ComparePanel, { api2, t, cmp, onClear: () => setCmp(null) }) : null,
@@ -5718,7 +5855,9 @@ window.__ModuleLoader__.load({
           proposals.some(p => p.id === reviewId) ? tray : h('p', { className: 'gsp-note' }, fmt(t, 'agent.proposalClosed')))
       } else if (view === 'history') {
         body = h('div', { className: 'gsp-subpage' },
-          h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.history'), onBack: () => setView('home') }),
+          h(SubpageBar, {
+            t, title: tl(t, gitMode, 'home.page.history'), onBack: () => setView('home'),
+          }),
           h('div', { style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } },
             h(CommitGraph, {
               api2, t, gitMode, snap, refreshKey: snap && snap.timestamp,
@@ -5926,6 +6065,7 @@ window.__ModuleLoader__.load({
         GSP_CSS, GSP_GRAPH_CSS, GSP_P3_CSS, GSP_MAP_CSS, GSP_HUB_CSS, GSPStyles,
         ROW_H, LANE_W, LANE_COLORS, bannerLayout,
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
+        undoErrorText,
         HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitSavePointPanel,
         COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
