@@ -155,3 +155,32 @@ test('replaceForProposal：直连工具的未标记提议仍按仓库覆写旧�
   assert.equal(replace({ id: 'u1', kind: 'commits' }), true)
   assert.equal(replace({ id: 'u2', kind: 'commits', taskKind: 'smartSave' }), false)
 })
+
+test('commitStyle 注入：smartSave / review / refine(commits) 带上风格规范，conflict 不带', () => {
+  const entries = [{ path: 'src/a.js', state: 'modified', adds: 2, dels: 1 }]
+  const enPrompt = P.buildSmartSavePrompt({
+    cwd: '/repo', branch: 'main', entries, diffSnippets: '+1',
+    commitStyle: 'conventional-en',
+  })
+  assert.match(enPrompt, /Conventional Commits/)
+  assert.match(enPrompt, /feat\(auth\)/)
+
+  const customPrompt = P.buildReviewPrompt({
+    cwd: '/repo', branch: 'main', entries, diffSnippets: '+1',
+    commitStyle: 'custom', commitStyleCustom: '每条以【订单模块】开头',
+  })
+  assert.match(customPrompt, /用户自定义/)
+  assert.match(customPrompt, /每条以【订单模块】开头/)
+
+  const refineCommits = P.buildRefineProposalPrompt({
+    proposalId: 'p-1', proposalType: 'commits', originalSummary: '一组', instruction: '重写',
+    commitStyle: 'gitmoji',
+  })
+  assert.match(refineCommits, /Emoji 分类前缀/)
+
+  const refineConflict = P.buildRefineProposalPrompt({
+    proposalId: 'p-2', proposalType: 'conflict', originalSummary: '冲突', instruction: '保守',
+    commitStyle: 'conventional-en',
+  })
+  assert.doesNotMatch(refineConflict, /提交说明风格/)
+})

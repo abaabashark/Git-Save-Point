@@ -221,3 +221,50 @@ test('host 入口：graph 路由返回完整提交图（含正确 headHash、对
   assert.ok(fdiff.file && fdiff.file.hunks && fdiff.file.hunks.length > 0, '根提交单文件 diff 不应为空')
   H.cleanup(root)
 })
+
+test('host 入口：commitStyle 与 commitStyleCustom 可配置持久化并联动 suggestMessage / agentTask', async () => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'docs/guide.md', '# hello\n')
+  const { call, mod } = await mountRepo(root)
+
+  const initSnap = await call({ action: 'snapshot' })
+  assert.equal(initSnap.config.commitStyle, 'zh-summary')
+  assert.equal(initSnap.config.commitStyleCustom, '')
+
+  const bad = await call({ action: 'config', commitStyle: 'not-a-style' })
+  assert.equal(bad.ok, false)
+  assert.equal(bad.error, 'bad-style')
+
+  const saved = await call({ action: 'config', commitStyle: 'conventional-en' })
+  assert.equal(saved.ok, true)
+  assert.equal(saved.config.commitStyle, 'conventional-en')
+
+  const sugEn = await call({ action: 'suggestMessage' })
+  assert.equal(sugEn.ok, true)
+  assert.equal(sugEn.suggestion.style, 'conventional-en')
+  assert.match(sugEn.suggestion.text, /^docs: add documentation/)
+
+  const customSaved = await call({
+    action: 'config',
+    commitStyle: 'custom',
+    commitStyleCustom: '【文档】',
+  })
+  assert.equal(customSaved.ok, true)
+  assert.equal(customSaved.config.commitStyle, 'custom')
+  assert.equal(customSaved.config.commitStyleCustom, '【文档】')
+
+  const sugCustom = await call({ action: 'suggestMessage' })
+  assert.equal(sugCustom.ok, true)
+  assert.ok(sugCustom.suggestion.text.startsWith('【文档】'), sugCustom.suggestion.text)
+
+  const preview = await call({ action: 'agentTask', kind: 'nlOrchestrate', query: '整理存档', preview: true })
+  assert.equal(preview.ok, true)
+
+  // 重新挂载插件实例后仍能从 .git/git-guard-config.json 读到持久化的规范配置
+  const { ctx: ctx2, routes: routes2 } = mount(root)
+  mod.apply(ctx2, {})
+  const snap2 = await routes2[0].fetch({ json: async () => ({ action: 'snapshot' }) }).then(r => r.json())
+  assert.equal(snap2.config.commitStyle, 'custom')
+  assert.equal(snap2.config.commitStyleCustom, '【文档】')
+  H.cleanup(root)
+})

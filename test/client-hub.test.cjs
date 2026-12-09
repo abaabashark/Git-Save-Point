@@ -639,3 +639,71 @@ test('存档回执丢失时提示核对，刷新结果不会再次提交', async
   assert.match(textOf(panel()), /已刷新仓库状态/)
   assert.equal(executions, 1)
 })
+
+test('CommitStylePicker 与 SettingsPanel：四预设 + 自定义规范可切换并保存', async () => {
+  const saved = []
+  const picker = T.CommitStylePicker({
+    t,
+    style: 'zh-summary',
+    custom: '',
+    onSave: patch => { saved.push(patch); return Promise.resolve({ ok: true }) },
+  })
+  const pt = textOf(picker)
+  for (const label of ['中文摘要', 'Conventional (英文)', 'Conventional (中文)', 'Emoji 前缀', '自定义']) {
+    assert.match(pt, new RegExp(label.replace(/[()]/g, '\\$&')))
+  }
+  await byText(picker, 'Conventional (英文)')[0].props.onClick()
+  assert.deepEqual(saved.pop(), { commitStyle: 'conventional-en' })
+
+  const customPicker = T.CommitStylePicker({
+    t,
+    style: 'custom',
+    custom: '[前端]',
+    onSave: patch => { saved.push(patch); return Promise.resolve({ ok: true }) },
+  })
+  const input = findAll(customPicker, n => n.type === 'input')[0]
+  assert.equal(input.props.value, '[前端]')
+  await byText(customPicker, '保存规范')[0].props.onClick()
+  assert.deepEqual(saved.pop(), { commitStyle: 'custom', commitStyleCustom: '[前端]' })
+
+  const calls = []
+  const settings = T.SettingsPanel({
+    t, gitMode: false, autoCp: true,
+    commitStyle: 'conventional-zh', commitStyleCustom: '',
+    onToggleAutoCp: v => calls.push(['auto', v]),
+    onSaveStyle: patch => { calls.push(['style', patch]); return Promise.resolve({ ok: true }) },
+    onOpenRepo: () => {}, onStart: () => {}, onView: () => {},
+  })
+  assert.match(textOf(settings), /提交说明风格/)
+  await byText(settings, 'Emoji 前缀')[0].props.onClick()
+  assert.deepEqual(calls.pop(), ['style', { commitStyle: 'gitmoji' }])
+})
+
+test('ActionCard 与 CommitProposalCard：随处可见当前风格并可一键按新风格重写', () => {
+  const refined = []
+  const actionTree = T.ActionCard({
+    flow: { actionKey: 'save', input: {}, plan: { title: '保存当前进度', scripts: ['git commit'] } },
+    t, gitMode: false, snap,
+    api2: async () => ({ ok: true }),
+    onInput: () => {}, onConfirm: () => {}, onCancel: () => {},
+    commitStyle: 'conventional-en', commitStyleCustom: '',
+    onSaveStyle: () => Promise.resolve({ ok: true }),
+  })
+  assert.match(textOf(actionTree), /当前风格：Conventional \(英文\)/)
+  assert.ok(byText(actionTree, '切换风格').length === 1)
+
+  const propTree = T.CommitProposalCard({
+    p: { id: 'p1', kind: 'commits', summary: '建议 1 笔', groups: [{ message: '旧说明', paths: ['a.js'] }] },
+    t, gitMode: false,
+    onApply: () => Promise.resolve({ ok: true }),
+    onDismiss: () => {},
+    onRefine: payload => refined.push(payload),
+    commitStyle: 'conventional-en', commitStyleCustom: '',
+    onSaveStyle: () => Promise.resolve({ ok: true }),
+  })
+  assert.match(textOf(propTree), /当前风格：Conventional \(英文\)/)
+  byText(propTree, '按当前风格重写')[0].props.onClick()
+  assert.equal(refined.length, 1)
+  assert.equal(refined[0].proposalId, 'p1')
+  assert.equal(refined[0].proposalType, 'commits')
+})

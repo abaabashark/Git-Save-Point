@@ -62,4 +62,42 @@ test('commit-message：空 entries → 空串不崩', () => {
 test('commit-message：无 entries 字段 → 空串不崩', () => {
   const out = generateCommitMessage({})
   assert.strictEqual(out.zh, '')
+  assert.strictEqual(out.text, '')
+})
+
+test('commit-message：支持预设提交风格与自定义前缀', () => {
+  const {
+    normalizeCommitStyle, extractCustomPrefix, formatCommitStyleRule,
+  } = require('../lib/commit-style.cjs')
+
+  const docSnap = { entries: [e('docs/guide.md', 'untracked', { untracked: true })] }
+  const convEn = generateCommitMessage(docSnap, { commitStyle: 'conventional-en' })
+  assert.equal(convEn.style, 'conventional-en')
+  assert.match(convEn.text, /^docs: add documentation/)
+
+  const convZh = generateCommitMessage(docSnap, { commitStyle: 'conventional-zh' })
+  assert.equal(convZh.style, 'conventional-zh')
+  assert.match(convZh.text, /^docs: 新增文档/)
+
+  const emoji = generateCommitMessage(docSnap, { commitStyle: 'gitmoji' })
+  assert.equal(emoji.style, 'gitmoji')
+  assert.match(emoji.text, /^📝 新增文档/)
+
+  const customPrefix = generateCommitMessage(docSnap, { commitStyle: 'custom', commitStyleCustom: '[文档]' })
+  assert.equal(customPrefix.text.startsWith('[文档] 新增文档'), true, customPrefix.text)
+
+  const customCnBracket = generateCommitMessage(docSnap, { commitStyle: 'custom', commitStyleCustom: '【前端】' })
+  assert.equal(customCnBracket.text.startsWith('【前端】新增文档'), true, customCnBracket.text)
+
+  const customRule = generateCommitMessage(docSnap, {
+    commitStyle: 'custom',
+    commitStyleCustom: '请用英文祈使句写提交说明，格式为 [模块] 动词开头，不超过50字',
+  })
+  assert.equal(customRule.text, customRule.zh)
+  assert.equal(extractCustomPrefix('format: must use imperative mood'), '')
+  assert.deepEqual(normalizeCommitStyle({ commitStyle: 'unknown', commitStyleCustom: '  x  ' }), {
+    commitStyle: 'zh-summary',
+    commitStyleCustom: 'x',
+  })
+  assert.match(formatCommitStyleRule('custom', '[APP]'), /\[APP\]/)
 })
