@@ -264,3 +264,40 @@ test('focusErrorLines：大段 CRLF warning 刷屏时优先提炼真正的 error
   assert.match(out, /fatal: adding files failed/)
   assert.match(out, /已折叠 50 行/)
 })
+
+test('模式状态：保护设置写全局，其它页面只写临时覆盖，切页清空覆盖', () => {
+  const mem = new Map()
+  const storage = {
+    getItem: key => (mem.has(key) ? mem.get(key) : null),
+    setItem: (key, value) => { mem.set(key, String(value)) },
+  }
+  assert.equal(T.MODE_STORAGE_KEY, 'dsh-git-save-point:mode')
+  assert.equal(T.readModePreference(storage), 'plain')
+  T.saveModePreference('git', storage)
+  assert.equal(storage.getItem(T.MODE_STORAGE_KEY), 'git')
+  assert.equal(T.readModePreference(storage), 'git')
+  mem.set(T.MODE_STORAGE_KEY, 'bogus')
+  assert.equal(T.readModePreference(storage), 'plain')
+  const denied = {
+    getItem() { throw new Error('denied') },
+    setItem() { throw new Error('denied') },
+  }
+  assert.equal(T.readModePreference(denied), 'plain')
+  assert.doesNotThrow(() => T.saveModePreference('git', denied))
+
+  let state = { globalMode: 'plain', pageModeOverride: null }
+  assert.equal(T.resolveMode(state), 'plain')
+  state = T.pickMode(state, 'git', false)
+  assert.deepEqual(state, { globalMode: 'plain', pageModeOverride: 'git' })
+  assert.equal(T.resolveMode(state), 'git')
+  state = T.resetPageMode(state)
+  assert.deepEqual(state, { globalMode: 'plain', pageModeOverride: null })
+  assert.equal(T.resolveMode(state), 'plain')
+
+  // 保护设置页直接改全局，并清掉同页遗留的临时覆盖
+  state = T.pickMode({ globalMode: 'plain', pageModeOverride: 'git' }, 'git', true)
+  assert.deepEqual(state, { globalMode: 'git', pageModeOverride: null })
+  assert.equal(T.resolveMode(state), 'git')
+  state = T.pickMode(state, 'plain', true)
+  assert.equal(T.resolveMode(state), 'plain')
+})

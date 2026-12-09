@@ -7,9 +7,9 @@ const { join } = require('node:path')
 
 const clientSrc = readFileSync(join(__dirname, '..', 'client.js'), 'utf8')
 
-function loadClient(hooks = {}) {
+function loadClient(hooks = {}, win = {}) {
   let loaded = null
-  const window = { __ModuleLoader__: { load(def) { loaded = def } } }
+  const window = { __ModuleLoader__: { load(def) { loaded = def } }, ...win }
   const React = {
     createElement: (type, props, ...children) => ({ type, props, children }),
     useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
@@ -713,4 +713,94 @@ test('ActionCard 与 CommitProposalCard：随处可见当前风格并可一键�
   assert.equal(refined.length, 1)
   assert.equal(refined[0].proposalId, 'p1')
   assert.equal(refined[0].proposalType, 'commits')
+})
+
+test('模式开关固定在每个页面底部：单页临时覆盖，切页回全局，保护设置改全局', () => {
+  const mem = new Map()
+  const storage = {
+    getItem: key => (mem.has(key) ? mem.get(key) : null),
+    setItem: (key, value) => { mem.set(key, String(value)) },
+  }
+  // 极简有状态 hooks：只在本测试里让 useState/useRef 跨重渲染保留，useEffect 不启动轮询。
+  const slots = []
+  let cursor = 0
+  const hooks = {
+    useState(init) {
+      const i = cursor++
+      if (!(i in slots)) slots[i] = typeof init === 'function' ? init() : init
+      return [slots[i], next => { slots[i] = typeof next === 'function' ? next(slots[i]) : next }]
+    },
+    useRef(init) {
+      const i = cursor++
+      if (!(i in slots)) slots[i] = { current: init }
+      return slots[i]
+    },
+    useMemo(fn) { return fn() },
+    useCallback(fn) { return fn },
+    useEffect() {},
+  }
+  const client = loadClient(hooks, { localStorage: storage }).__test
+  const sid = 'mode-scope-test'
+  client.storeFor(sid).snap = {
+    ...snap,
+    summary: { changed: 0, staged: 0, untracked: 0, conflicts: 0 },
+  }
+  const render = () => {
+    cursor = 0
+    return client.GitSavePointPanel({ t, gspSessionId: sid })
+  }
+  let tree = render()
+  const modeButtons = () => findAll(tree, n => n.type === 'button' && hasClass(n, 'gsp-mode-btn'))
+  const modeBox = () => findAll(tree, n => hasClass(n, 'gsp-mode'))[0]
+  const bar = () => findAll(tree, n => hasClass(n, 'gsp-modebar'))[0]
+  const root = () => findAll(tree, n => n.type === 'div' && hasClass(n, 'gsp-root'))[0]
+
+  assert.equal(modeButtons().length, 2)
+  assert.ok(hasClass(modeButtons()[0], 'gsp-on'))
+  assert.equal(hasClass(modeButtons()[1], 'gsp-on'), false)
+  assert.equal(byText(tree, '自然语言').length, 1)
+  assert.match(modeBox().props.title, /当前页面/)
+  assert.match(modeButtons()[1].props.title, /当前页面/)
+  assert.equal(root().children[root().children.length - 1], bar())
+
+  // 子页面也保留同一底栏：进入「改动文件」再返回大厅
+  const nav = findAll(tree, n => n.type === 'nav')[0]
+  buttons(nav)[0].props.onClick()
+  tree = render()
+  assert.ok(bar())
+  assert.equal(modeButtons().length, 2)
+  assert.ok(byText(tree, '主菜单').length > 0)
+  byText(tree, '主菜单')[0].props.onClick()
+  tree = render()
+
+  // 非保护设置页：只写临时覆盖，当前页立即切到 Git 文案，不碰持久化
+  const homePlainText = textOf(tree)
+  assert.doesNotMatch(homePlainText, /git status|git log --graph/)
+  modeButtons()[1].props.onClick()
+  tree = render()
+  assert.ok(hasClass(modeButtons()[1], 'gsp-on'))
+  assert.match(textOf(tree), /git status|git log --graph/)
+  assert.match(modeBox().props.title, /当前页面/)
+  assert.equal(storage.getItem(client.MODE_STORAGE_KEY), null)
+
+  // 切到保护设置页：临时覆盖清空，自动同步回全局 plain
+  findAll(tree, n => n.type === 'button' && n.props.title === t('home.settings'))[0].props.onClick()
+  tree = render()
+  assert.match(textOf(tree), /保护设置/)
+  assert.ok(hasClass(modeButtons()[0], 'gsp-on'))
+  assert.equal(hasClass(modeButtons()[1], 'gsp-on'), false)
+  assert.match(modeBox().props.title, /所有页面/)
+  assert.match(modeButtons()[1].props.title, /所有页面/)
+
+  // 保护设置页：改全局并持久化，切页后仍是 Git 模式
+  modeButtons()[1].props.onClick()
+  tree = render()
+  assert.match(textOf(tree), /配置 Config/)
+  assert.ok(hasClass(modeButtons()[1], 'gsp-on'))
+  assert.equal(storage.getItem(client.MODE_STORAGE_KEY), 'git')
+
+  byText(tree, '主菜单')[0].props.onClick()
+  tree = render()
+  assert.ok(hasClass(modeButtons()[1], 'gsp-on'))
+  assert.match(textOf(tree), /git status|git log --graph/)
 })
