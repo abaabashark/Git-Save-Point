@@ -715,6 +715,36 @@ test('ActionCard 与 CommitProposalCard：随处可见当前风格并可一键�
   assert.equal(refined[0].proposalType, 'commits')
 })
 
+test('底栏布局：根容器纵向分栏，内容区独立滚动，开关不会被内容覆盖', () => {
+  const rule = sel => {
+    const m = clientSrc.match(new RegExp(sel.replace('.', '\\.') + '\\{([^}]*)\\}'))
+    assert.ok(m, '找不到 ' + sel + ' 样式')
+    return m[1]
+  }
+  const root = rule('.gsp-root')
+  assert.match(root, /display:flex/)
+  assert.match(root, /flex-direction:column/)
+  assert.match(root, /height:100%/)
+  assert.match(root, /min-height:0/)
+
+  const body = rule('.gsp-body')
+  assert.match(body, /flex:1/)
+  assert.match(body, /min-height:0/)
+  assert.match(body, /overflow-y:auto/)
+
+  for (const sel of ['.gsp-subpage', '.gsp-hub']) {
+    assert.match(rule(sel), /flex:1/, sel + ' 必须占满剩余高度')
+    assert.match(rule(sel), /min-height:0/, sel + ' 必须允许收缩，否则长列表会把底栏顶出去')
+  }
+
+  const bar = rule('.gsp-modebar')
+  assert.match(bar, /flex-shrink:0/, '底栏不能被内容压缩')
+  assert.match(bar, /margin-top:auto/, '内容不足一屏时底栏也要贴底，位置不跳')
+  assert.match(bar, /border-top:1px solid var\(--gsp-border\)/, '底栏要有独立上边界')
+  assert.doesNotMatch(bar, /position:(?:absolute|fixed)/, '底栏必须在文档流里，不能悬浮')
+  assert.doesNotMatch(rule('.gsp-mode'), /position:(?:absolute|fixed)/, '开关自身不能悬浮')
+})
+
 test('模式开关固定在每个页面底部：单页临时覆盖，切页回全局，保护设置改全局', () => {
   const mem = new Map()
   const storage = {
@@ -768,6 +798,8 @@ test('模式开关固定在每个页面底部：单页临时覆盖，切页回�
   buttons(nav)[0].props.onClick()
   tree = render()
   assert.ok(bar())
+  assert.equal(root().children[root().children.length - 1], bar(), '子页面底栏仍是根容器的最后一个子元素')
+  assert.equal(findAll(bar(), n => n.type === 'button' && hasClass(n, 'gsp-mode-btn')).length, 2)
   assert.equal(modeButtons().length, 2)
   assert.ok(byText(tree, '主菜单').length > 0)
   byText(tree, '主菜单')[0].props.onClick()
@@ -791,6 +823,7 @@ test('模式开关固定在每个页面底部：单页临时覆盖，切页回�
   assert.equal(hasClass(modeButtons()[1], 'gsp-on'), false)
   assert.match(modeBox().props.title, /所有页面/)
   assert.match(modeButtons()[1].props.title, /所有页面/)
+  assert.equal(root().children[root().children.length - 1], bar(), '保护设置页底栏位置不变')
 
   // 保护设置页：改全局并持久化，切页后仍是 Git 模式
   modeButtons()[1].props.onClick()
