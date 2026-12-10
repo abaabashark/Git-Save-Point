@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "description": "面向新手的可视化 Git 助手：Agent 改码后自动感知工作区变更，右栏面板可视化审查（完整工作树/行内 Diff/提交历史），新手存档-回档语义与真实 Git 命令双模式等价切换，高危操作二次确认 + 安全回退点。",
+  "description": "Git for people who never learned Git: a visual Git plugin that backs up your files before the AI edits them, undoes a bad change in one click, turns save, rollback and branch-copy into buttons, and lets you switch to the real git commands whenever you want to learn. A DeepSeek Harness plugin.",
   "license": "MIT",
   "exports": {
     ".": "./index.js",

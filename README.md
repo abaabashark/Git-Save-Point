@@ -1,5 +1,7 @@
 # Git Save Point
 
+*Git for people who never learned Git: a visual Git plugin that backs up your files before the AI edits them, undoes a bad change in one click, turns save, rollback and branch-copy into buttons, and lets you switch to the real git commands whenever you want to learn. A DeepSeek Harness plugin.*
+
 给 DeepSeek Harness（DSH）用的可视化 Git 助手插件。AI 改完代码后，输入框上方和右侧面板会**立刻提示有哪些文件发生了变化**。你可以用「存档 / 回档 / 开副本 / 草稿箱」这些大白话来管理代码，不懂 Git 命令也能放心操作；熟悉 Git 的用户也可以随时切回「Git 命令」模式查看并学习真实命令。
 
 更重要的是：**AI 每次准备修改你的文件前，插件都会先自动拍一份安全备份**，改坏了可以一键无损退回。
