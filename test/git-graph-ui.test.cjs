@@ -3,6 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
+const { buildGraph } = require('../lib/git-graph.cjs')
 
 const clientSrc = readFileSync(join(__dirname, '..', 'client.js'), 'utf8')
 
@@ -30,7 +31,7 @@ const T = mod.__test
 const zh = T.DICTS.zh
 const t = key => (zh[key] === undefined ? key : zh[key])
 
-const EXPAND = new Set(['SaveCard', 'Shield', 'HeatStrip', 'GspIcon'])
+const EXPAND = new Set(['SaveCard', 'SaveDrawer', 'Shield', 'HeatStrip', 'GspIcon'])
 
 /** 把 React 元素树里的文本收集出来（测试用，不需要真实渲染）。*/
 function texts(node) {
@@ -38,7 +39,7 @@ function texts(node) {
   if (typeof node === 'string' || typeof node === 'number') return [String(node)]
   if (Array.isArray(node)) return node.reduce((acc, n) => acc.concat(texts(n)), [])
   if (typeof node === 'object') {
-    // 无状态子组件（SaveCard / Shield / HeatStrip）在测试里直接展开，真实渲染由 React 负责
+    // 用测试 hooks 展开需要检查文案的子组件。
     if (typeof node.type === 'function' && EXPAND.has(node.type.name)) {
       return texts(node.type(Object.assign({}, node.props)))
     }
@@ -317,10 +318,34 @@ test('存档抽屉：四个读档入口 + 里程碑输入 + 收起', () => {
   })
   const text = flat(el)
   assert.match(text, /从此处开新副本/)
-  assert.match(text, /回档到此版本/)
-  assert.match(text, /回档并记为新存档/)
+  assert.ok(texts(el).includes('读档'))
+  assert.ok(texts(el).includes('读档并新建存档'))
+  assert.match(text, /所有已有存档都会保留。/)
   assert.match(text, /设为对比基准/)
   assert.match(text, /这次存档改了什么/)
   assert.match(text, /创建里程碑/)
   assert.match(text, /#3/)
+})
+
+test('打开旧存档时，读档提示沿用当前分支的存档编号', () => {
+  const commits = [
+    { hash: 'other', parents: ['old'] },
+    { hash: 'current', parents: ['old'] },
+    { hash: 'old', parents: [] },
+  ]
+  const graph = buildGraph({ commits, head: 'current', wip: true })
+  const props = {
+    api2: () => new Promise(() => {}), t, gitMode: false, initialOpenHash: 'old',
+    snap: { head: { hash: 'current' } }, __initialData: { commits, graph },
+  }
+  const parts = texts(T.CommitGraph(props))
+  assert.equal(parts.filter(s => s === '当前存档 #2 和其他已有存档都会保留。').length, 1)
+  assert.ok(parts.includes('读档会把文件恢复到所选版本。'))
+
+  // 切换到图外的存档或尚未提交的分支时，省略编号。
+  for (const head of [{ hash: 'new' }, null]) {
+    const refreshing = flat(T.CommitGraph({ ...props, snap: { head } }))
+    assert.match(refreshing, /所有已有存档都会保留。/)
+    assert.doesNotMatch(refreshing, /当前存档 #/)
+  }
 })

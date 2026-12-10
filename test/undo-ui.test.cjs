@@ -92,7 +92,7 @@ test('抽屉：HEAD 行显示撤回入口，确认文案带原说明，取消只
   byText(tree, '取消')[0].props.onClick()
   tree = render(() => T.SaveDrawer(drawerProps(t, { onUndoLastSave: () => new Promise(() => {}) })))
   assert.doesNotMatch(textOf(tree), /确认撤回/)
-  assert.match(textOf(tree), /回档到此版本/)
+  assert.ok(buttons(tree).some(button => textOf(button) === '读档'))
 })
 
 test('抽屉：确认后禁用重复点击，双击只调用一次撤回接口', async () => {

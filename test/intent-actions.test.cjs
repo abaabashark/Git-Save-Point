@@ -16,9 +16,11 @@ test('NL_ACTIONS：自然语言名与 Git 名成对存在', () => {
   assert.ok(keys.length >= 21, '动作数量应覆盖阶段 1 全部闭环，实际 ' + keys.length)
   for (const key of keys) {
     const a = I.NL_ACTIONS[key]
-    assert.ok(a.label && a.label.length > 2, key + ' 缺自然语言名')
+    assert.match(a.label, /\S/, key + ' 缺自然语言名')
     assert.ok(a.gitLabel && a.gitLabel.length > 2, key + ' 缺 Git 名')
   }
+  assert.equal(I.NL_ACTIONS.rollback.label, '读档')
+  assert.equal(I.NL_ACTIONS.rollbackSave.label, '读档并新建存档')
   // 阶段 1 新增的闭环动作必须在清单里
   for (const key of ['switchBranch', 'merge', 'branchDelete', 'stashPop', 'stashApply', 'stashDrop', 'rollbackSave', 'setIdentity', 'setRemote']) {
     assert.ok(I.NL_ACTIONS[key], '缺少动作 ' + key)

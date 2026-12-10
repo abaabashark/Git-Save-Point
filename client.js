@@ -94,9 +94,9 @@ window.__ModuleLoader__.load({
         'history.viewChanges': '改动明细',
         'history.you': '（你）',
         'history.loadingDetail': '正在读取改动…',
-        'history.rollback': '回滚到此处',
+        'history.rollback': '读档',
         'history.rollback.git': 'checkout <hash> -- .',
-        'history.rollbackSave': '回档并记为新存档',
+        'history.rollbackSave': '读档并新建存档',
         'history.rollbackSave.git': 'checkout + commit',
         'actions.save': '保存当前进度（存档）',
         'actions.save.git': '提交 Commit',
@@ -294,9 +294,9 @@ window.__ModuleLoader__.load({
         'history.viewChanges': 'Show changes',
         'history.you': '(you)',
         'history.loadingDetail': 'Loading changes…',
-        'history.rollback': 'Roll back to this commit',
+        'history.rollback': 'Load save',
         'history.rollback.git': 'checkout <hash> -- .',
-        'history.rollbackSave': 'Roll back and save as a new commit',
+        'history.rollbackSave': 'Load and create a new save',
         'history.rollbackSave.git': 'checkout + commit',
         'actions.save': 'Save progress (checkpoint)',
         'actions.save.git': 'Commit',
@@ -2039,10 +2039,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer': '这颗存档能做什么',
         'graph.drawer.openCopy': '从此处开新副本',
         'graph.drawer.openCopy.git': 'git checkout -b',
-        'graph.drawer.load': '回档到此版本',
-        'graph.drawer.load.git': 'git checkout <存档> -- .',
-        'graph.drawer.loadSave': '回档并记为新存档',
-        'graph.drawer.loadSave.git': '回档 + 提交',
+        'graph.drawer.load': '读档',
+        'graph.drawer.load.git': 'git checkout {hash} -- .',
+        'graph.drawer.loadSave': '读档并新建存档',
+        'graph.drawer.loadSave.git': 'checkout + commit',
+        'graph.drawer.loadHint': '读档会把文件恢复到所选版本。',
+        'graph.drawer.keepCurrentSave': '当前存档 #{n} 和其他已有存档都会保留。',
+        'graph.drawer.keepSaves': '所有已有存档都会保留。',
         'graph.drawer.compare': '设为对比基准',
         'graph.drawer.compare.git': 'git diff <基准>..<目标>',
         'graph.drawer.compareTo': '与此对比',
@@ -2053,7 +2056,6 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer.files.git': 'git show --stat',
         'graph.drawer.restoreFile': '恢复到这一版',
         'graph.drawer.restoreFile.git': 'git checkout <存档> -- <文件>',
-        'graph.drawer.zeroRisk': '推荐 · 零风险',
         'graph.drawer.close': '收起',
         'graph.undo.action': '撤回刚才这次存档（保留代码）',
         'graph.undo.action.git': 'git reset --soft HEAD~1',
@@ -2136,10 +2138,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer': 'What you can do with this save',
         'graph.drawer.openCopy': 'New save slot from here',
         'graph.drawer.openCopy.git': 'git checkout -b',
-        'graph.drawer.load': 'Load this save',
-        'graph.drawer.load.git': 'git checkout <save> -- .',
-        'graph.drawer.loadSave': 'Load and keep as new save',
-        'graph.drawer.loadSave.git': 'load + commit',
+        'graph.drawer.load': 'Load save',
+        'graph.drawer.load.git': 'git checkout {hash} -- .',
+        'graph.drawer.loadSave': 'Load and create a new save',
+        'graph.drawer.loadSave.git': 'checkout + commit',
+        'graph.drawer.loadHint': 'Loading restores your files to the selected version.',
+        'graph.drawer.keepCurrentSave': 'Your current save #{n} and all other saves will be kept.',
+        'graph.drawer.keepSaves': 'All existing saves will be kept.',
         'graph.drawer.compare': 'Set as compare base',
         'graph.drawer.compare.git': 'git diff <base>..<target>',
         'graph.drawer.compareTo': 'Compare with this',
@@ -2150,7 +2155,6 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer.files.git': 'git show --stat',
         'graph.drawer.restoreFile': 'Restore this version',
         'graph.drawer.restoreFile.git': 'git checkout <save> -- <file>',
-        'graph.drawer.zeroRisk': 'recommended · zero risk',
         'graph.drawer.close': 'Collapse',
         'graph.undo.action': 'Undo this save (keep your files)',
         'graph.undo.action.git': 'git reset --soft HEAD~1',
@@ -2253,6 +2257,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-drawer{border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-card);background:var(--gsp-surface);padding:12px;margin:8px 0;flex:none}
 .gsp-drawer-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--gsp-text);margin-bottom:4px}
 .gsp-drawer-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.gsp-load-actions{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%;min-width:0}
+.gsp-load-actions .gsp-note{flex-basis:100%}
 .gsp-dact{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left;padding:4px 8px}
 .gsp-dact small{font-size:10px;color:var(--gsp-text3);font-weight:400}
 .gsp-drawer-files{max-height:180px;overflow:auto;margin-top:8px}
@@ -2844,6 +2850,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     }
 
     // ── 版本树：存档槽位卡片 ────────────────────────────────────────────────────
+    function saveNumber(row, total) {
+      return (total || 0) - (row.index || 0)
+    }
+
     function SaveCard({ row, total, t, gitMode, active, focus, onOpen, onGoFiles, onCompare, comparing, accent }) {
       const isWip = row.kind === 'wip'
       const cls = ['gsp-save']
@@ -2871,7 +2881,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       },
         h('div', { className: 'gsp-save-top' },
           h('span', { className: 'gsp-save-num' },
-            isWip ? fmt(t, 'graph.wipNode') : '#' + String((total || 0) - (row.index || 0))),
+            isWip ? fmt(t, 'graph.wipNode') : '#' + saveNumber(row, total)),
           h('span', { className: 'gsp-save-sub' }, title),
           here ? h('span', { className: 'gsp-pill gsp-here' }, fmt(t, 'graph.here')) : null,
           row.isMerge ? h('span', { className: 'gsp-pill gsp-merge' }, fmt(t, 'graph.mergeTag')) : null),
@@ -2896,7 +2906,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
     // ── 版本树：存档操作抽屉 ────────────────────────────────────────────────────
     function SaveDrawer({
-      api2, t, gitMode, row, total, snap, base, onStart, onMutated,
+      api2, t, gitMode, row, total, currentSaveNumber, snap, base, onStart, onMutated,
       onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask, onUndoLastSave,
     }) {
       const [files, setFiles] = useState(null)
@@ -2925,7 +2935,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         })
         return () => { alive = false }
       }, [api2, hash])
-      const num = '#' + String((total || 0) - (row.index || 0))
+      const num = '#' + saveNumber(row, total)
       const restoreOne = async (path) => {
         setBusyPath(path)
         const out = await api2('restoreFile', { hash, path })
@@ -2975,14 +2985,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             className: 'gsp-btn gsp-dact gsp-tone-warn',
             onClick: () => { setUndoAsk(true); setUndoErr('') },
           }, h('span', null, h(GspIcon, { name: 'undo', size: 14 }), ' ', fmt(t, 'graph.undo.action')), h('small', null, 'git reset --soft HEAD~1')) : null,
-          h('button', {
-            className: 'gsp-btn gsp-dact',
-            onClick: () => onStart('rollback', { hash }),
-          }, tl(t, gitMode, 'graph.drawer.load'), h('small', null, 'git checkout ' + (row.short || '') + ' -- .')),
-          h('button', {
-            className: 'gsp-btn gsp-dact',
-            onClick: () => onStart('rollbackSave', { hash }),
-          }, tl(t, gitMode, 'graph.drawer.loadSave'), h('small', null, fmt(t, 'graph.drawer.zeroRisk'))),
+          h('div', { className: 'gsp-load-actions', role: 'group', 'aria-label': fmt(t, 'graph.drawer.load') },
+            h('button', {
+              className: 'gsp-btn gsp-dact',
+              title: fmt(t, 'graph.drawer.load.git', { hash: row.short || hash }),
+              onClick: () => onStart('rollback', { hash }),
+            }, tl(t, gitMode, 'graph.drawer.load', { hash: row.short || hash })),
+            h('button', {
+              className: 'gsp-btn gsp-dact',
+              onClick: () => onStart('rollbackSave', { hash }),
+            }, tl(t, gitMode, 'graph.drawer.loadSave')),
+            h('div', { className: 'gsp-note' }, fmt(t, 'graph.drawer.loadHint'), ' ',
+              h('strong', null, currentSaveNumber > 0
+                ? fmt(t, 'graph.drawer.keepCurrentSave', { n: currentSaveNumber })
+                : fmt(t, 'graph.drawer.keepSaves')))),
           h('button', {
             className: 'gsp-btn gsp-dact',
             onClick: () => onSetBase(row),
@@ -3295,7 +3311,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             title: hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'),
           }, fmt(t, saving ? 'busy.save' : 'graph.quickSave')))
       }
-      const openRowData = openHash ? rows.filter(r => r.hash === openHash)[0] : null
+      const openRowData = openHash ? rows.find(r => r.hash === openHash) : null
+      const head = snap?.head === undefined ? data.head : snap.head
+      const headHash = typeof head === 'string' ? head : head?.hash
+      const headRow = rows.find(r => head === undefined ? r.isHead : r.hash === headHash)
 
       // 地铁图：一条连续 SVG 轨道 + 与节点逐行对齐的存档条（绝对定位，不再堆叠卡片）。
       const graphSvg = h('svg', {
@@ -3404,6 +3423,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         openRowData
           ? h(SaveDrawer, {
             api2, t, gitMode, row: openRowData, total, snap, base,
+            currentSaveNumber: headRow ? saveNumber(headRow, total) : null,
             onStart, onMutated,
             onSetBase: setBaseRow,
             onCompare: compareRow,
