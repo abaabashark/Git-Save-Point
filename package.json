@@ -5,6 +5,22 @@
   "type": "module",
   "description": "Git for people who never learned Git: a visual Git plugin that backs up your files before the AI edits them, undoes a bad change in one click, turns save, rollback and branch-copy into buttons, and lets you switch to the real git commands whenever you want to learn. A DeepSeek Harness plugin.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abaabashark/Git-Save-Point.git"
+  },
+  "homepage": "https://github.com/abaabashark/Git-Save-Point#readme",
+  "bugs": {
+    "url": "https://github.com/abaabashark/Git-Save-Point/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "git",
+    "commit",
+    "rollback",
+    "beginner"
+  ],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
