@@ -1554,7 +1554,8 @@ window.__ModuleLoader__.load({
 .gsp-viewbtn{padding:5px 9px;font-size:12px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text2);cursor:pointer;font-family:inherit}
 .gsp-viewbtn.gsp-on{background:var(--gsp-bg2);color:var(--gsp-text);font-weight:600}
 .gsp-toggleset{display:inline-flex;border:1px solid var(--gsp-border);border-radius:6px;overflow:hidden;flex:none}
-.gsp-body{flex:1;min-height:0;overflow:auto;padding:6px 6px 16px}
+.gsp-body{flex:1;min-height:0;overflow-y:auto;padding:6px 6px 16px}
+.gsp-modebar{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-top:auto;padding:6px 12px;background:var(--gsp-bg);border-top:1px solid var(--gsp-border)}
 .gsp-summary{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
 .gsp-summary-num{font-size:14px;font-weight:600}
 .gsp-summary-sub{color:var(--gsp-text2)}
@@ -5484,7 +5485,7 @@ window.__ModuleLoader__.load({
         if (isGlobal) saveModePreference(mode)
         setModeState(state => pickMode(state, mode, isGlobal))
       }
-      const modeBar = (extra) => h('div', { className: 'gsp-head gsp-modebar' },
+      const modeBar = (extra) => h('div', { className: 'gsp-modebar' },
         h(ModeSwitch, {
           mode: gitMode ? 'git' : 'plain',
           onMode: switchMode,
