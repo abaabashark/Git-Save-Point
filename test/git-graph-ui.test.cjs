@@ -30,7 +30,7 @@ const T = mod.__test
 const zh = T.DICTS.zh
 const t = key => (zh[key] === undefined ? key : zh[key])
 
-const EXPAND = new Set(['SaveCard', 'Shield', 'HeatStrip'])
+const EXPAND = new Set(['SaveCard', 'Shield', 'HeatStrip', 'GspIcon'])
 
 /** 把 React 元素树里的文本收集出来（测试用，不需要真实渲染）。*/
 function texts(node) {
@@ -76,7 +76,7 @@ test('泳道色板：稳定、可回绕、够区分', () => {
   assert.equal(T.laneColor(-1), T.laneColor(7), '负数索引也要能回绕')
   const set = new Set([0, 1, 2, 3, 4, 5, 6, 7].map(i => T.laneColor(i)))
   assert.equal(set.size, 8, '八个泳道颜色必须互不相同')
-  for (const c of set) assert.match(c, /^#[0-9a-f]{6}$/i)
+  for (const c of set) assert.match(c, /^(?:var\(--gsp-|color-mix\(in srgb, var\(--gsp-)/)
 })
 
 test('活跃度条：零提交也有基线，峰值顶到最大高度（兼容纯数字数组和对象数组）', () => {
@@ -201,8 +201,11 @@ test('守卫盾牌：四种状态的颜色与白话提示各不相同', () => {
   assert.match(conflict, /有 2 个文件冲突/)
 
   const el = T.Shield({ snap: { summary: { changed: 0 } }, t })
-  assert.equal(el.type, 'svg')
+  assert.equal(el.type, T.GspIcon)
   assert.equal(el.props.className, 'gsp-shield')
+  const svg = el.type({ ...el.props, children: el.children })
+  assert.equal(svg.props.role, 'img')
+  assert.match(svg.props['aria-label'], /一切安好/)
 })
 
 test('存档卡片：编号/分支/里程碑/你在这里/WIP 都有视觉区分', () => {

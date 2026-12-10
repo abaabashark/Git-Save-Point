@@ -101,8 +101,17 @@ test('目录选择相关文案中英成对，且没有裸露 key', () => {
   assert.match(T.DICTS.en['dir.found'], /\{n\}/)
 })
 
-test('面板顶部有切换目录的入口，且只在已有仓库时出现', () => {
-  assert.match(clientSrc, /className: 'gsp-cwd'/)
-  assert.match(clientSrc, /fmt\(t, 'dir\.changeRepo'\)/, '顶部是「更换代码仓」这类动作文案，而不是裸目录名')
-  assert.match(clientSrc, /h\(GSPStyles\), head, dirPanel,/)
+test('顶栏仓库胶囊显示仓库名，展开后就地提供 RepoPicker', () => {
+  const calls = []
+  const props = { t, snap: { repo: true, root: 'C:/dev/project', branch: 'main' }, onMenu: key => calls.push(key) }
+  const head = T.CompactHeader(props)
+  const trigger = byClass(head, 'gsp-cwd')[0]
+  assert.match(textOf(trigger), /project/)
+  assert.match(trigger.props.title, /更换代码仓/)
+  assert.equal(trigger.props['aria-expanded'], false)
+  trigger.props.onClick()
+  assert.deepEqual(calls, ['repo'])
+  const opened = T.CompactHeader({ ...props, menu: 'repo', repoPicker: T.RepoPicker({ t, compact: true }) })
+  assert.equal(byClass(opened, 'gsp-dirpick-compact').length, 1)
+  assert.equal(byClass(T.CompactHeader({ ...props, snap: { repo: false } }), 'gsp-cwd').length, 0)
 })

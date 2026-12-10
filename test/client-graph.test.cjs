@@ -68,11 +68,11 @@ function fixture() {
   return { commits, graph: built, head: 'aaaa1111', heat: [], tags: [{ name: 'v1' }], changed: 3, aheadBehind: { ahead: 1, behind: 0 }, branch: 'main' }
 }
 
-function render(data) {
+function render(data, props = {}) {
   return T.CommitGraph({
     api2: async () => ({ ok: true }), t, gitMode: false, snap: { summary: { changed: 3 } },
     onStart: () => {}, onQuickSave: () => {}, onMutated: () => {}, onGoFiles: () => {}, refreshKey: 0,
-    __initialData: data,
+    __initialData: data, ...props,
   })
 }
 
@@ -95,6 +95,17 @@ test('版本树渲染成地铁图：一条 SVG 轨道 + 绝对定位的存档条
   const paths = findAll(wires[0], n => n.type === 'path')
   assert.ok(paths.length >= rows.length - 1, '父链连线数量应覆盖每一行')
   paths.forEach(p => assert.match(p.props.d, /^M[-\d.]+ [-\d.]+[LC]/))
+})
+
+test('从最近存档直达指定节点的抽屉，仍由原撤回确认处理', () => {
+  const data = fixture()
+  const snap = { head: { hash: data.head }, branch: 'main', summary: {} }
+  const tree = render(data, { initialOpenHash: data.head, snap })
+  const drawer = byClass(tree, 'gsp-drawer')[0]
+  assert.ok(drawer)
+  assert.equal(byClass(drawer, 'gsp-icon-undo').length, 1)
+  assert.equal(byClass(drawer, 'gsp-attn').length, 0, '打开抽屉不触发撤回确认或执行')
+  assert.equal(byClass(render(data, { initialOpenHash: 'missing', snap }), 'gsp-drawer').length, 0)
 })
 
 test('节点图形：HEAD 虚线圈、合并双环、WIP 虚线环都是纯 SVG', () => {
@@ -134,8 +145,10 @@ test('存档条左侧竖线用轨道颜色，方便一眼看出属于哪条分�
   const tree = render(data)
   const cards = byClass(tree, 'gsp-save')
   assert.ok(cards.length >= data.graph.rows.length, '每条存档都要渲染出卡片本身')
-  for (const card of cards) {
-    assert.match(card.props.style.borderLeftColor, /^#/)
+  for (const slot of byClass(tree, 'gsp-slot-abs')) {
+    const row = data.graph.rows.find(row => row.hash === slot.props['data-hash'])
+    const [card] = byClass(slot, 'gsp-save')
+    assert.equal(card.props.style.borderLeftColor, T.laneColor(row.colorIndex ?? row.lane))
   }
   const distinct = new Set(cards.map(c => c.props.style.borderLeftColor))
   assert.ok(distinct.size >= 2, '不同分支的存档条颜色应该不同')

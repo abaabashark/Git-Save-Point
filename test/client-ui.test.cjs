@@ -31,6 +31,41 @@ const mod = loadClient()
 const T = mod.__test
 const tr = dict => key => (dict[key] === undefined ? key : dict[key])
 
+test('侧栏与输入框共享主题色阶、等宽数字和低对比发丝线', () => {
+  const sheet = T.GSPStyles().children.join('')
+  const tokens = sheet.match(/:is\(\.gsp-root,\.gsp-banner\)\{([^}]*)\}/)[1]
+  assert.match(tokens, /--gsp-bg:var\(--dsw-alias-bg-base/)
+  for (const layer of ['surface', 'elevated']) {
+    assert.match(tokens, new RegExp('--gsp-' + layer + ':color-mix\\(in srgb,'))
+  }
+  assert.match(tokens, /--gsp-border:color-mix\(in srgb, var\(--gsp-text\) (?:[6-9]|10)%, transparent\)/)
+  assert.match(tokens, /font-variant-numeric:tabular-nums/)
+  assert.doesNotMatch(sheet, /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/i)
+})
+
+test('界面图标使用 16×16 线稿并向辅助技术隐藏装饰图形', () => {
+  const paths = new Set()
+  for (const name of ['file', 'history', 'branch', 'sync', 'stash', 'recovery', 'settings', 'undo',
+    'sparkles', 'chevron', 'search', 'refresh', 'plus', 'minus', 'diff', 'save']) {
+    const { type, props, children } = T.GspIcon({ name })
+    assert.equal(type, 'svg')
+    assert.equal(props.viewBox, '0 0 16 16')
+    assert.equal(props.width, 16)
+    assert.equal(props.height, 16)
+    assert.equal(props.fill, 'none')
+    assert.equal(props.stroke, 'currentColor')
+    assert.equal(props.strokeWidth, 1.6)
+    assert.equal(props.strokeLinecap, 'round')
+    assert.equal(props.strokeLinejoin, 'round')
+    assert.equal(props['aria-hidden'], true)
+    assert.equal(props.focusable, false)
+    assert.equal(children[0].type, 'path')
+    assert.ok(children[0].props.d)
+    paths.add(children[0].props.d)
+  }
+  assert.equal(paths.size, 16)
+})
+
 test('智能存档等待目标会话的投递回执，使用方案的请求 ID 排队', async () => {
   let accept
   let received
@@ -93,6 +128,38 @@ test('源码里用到的每个文案 key 都有中英定义', () => {
   }
   assert.deepEqual(missing, [])
   assert.ok(keys.size > 80, '收集到的 key 数：' + keys.size)
+})
+
+test('智控坞中英文输入分流，提交格式和说明中的 Git 关键词保持原意', () => {
+  for (const [route, inputs] of Object.entries({
+    quick: ['', '   '],
+    message: ['修复分支切换时的闪烁', 'fix: restore hotkeys', 'feat(editor)!: explain conflicts', '🐛 修复提交按钮', 'Improve checkout progress'],
+    ask: ['解释这轮改了啥', '怎么开分支？', '为什么同步失败', 'How should I split these changes?', 'Explain the latest changes'],
+    command: ['开个实验分支叫 test-ui', '切换到 main', '存个档', '请帮我同步远程', 'Create a branch named test-ui', 'git switch main'],
+  })) {
+    for (const input of inputs) assert.equal(T.dockRoute(input), route, input)
+  }
+  for (const dict of [T.DICTS.zh, T.DICTS.en]) {
+    const labels = ['bench.workspace', 'bench.history', 'bench.vault', 'bench.message', 'bench.run', 'bench.ask']
+    assert.equal(new Set(labels.map(key => dict[key])).size, labels.length)
+  }
+})
+
+test('智控坞尊重指令原意与分支目标，复合指令和不匹配的 Git 参数交给用户审阅', () => {
+  const host = { ok: true, classified: { action: 'branch', params: { branchName: 'ui' } },
+    plan: { scripts: ['git checkout -b ui'], input: { branchName: 'ui' } } }
+  for (const phrase of ['开个实验分支叫 ui', 'git switch -c ui', 'git checkout -b ui']) {
+    assert.deepEqual(T.dockCommand(phrase, host), { action: 'branch', input: { branchName: 'ui' } })
+  }
+  for (const phrase of ['删除分支 ui', 'git branch -d ui']) {
+    assert.deepEqual(T.dockCommand(phrase, host), { action: 'branchDelete', input: { branchName: 'ui' } })
+  }
+  assert.equal(T.dockCommand('git branch -D ui', host).issue, 'nl.unknown')
+  assert.equal(T.dockCommand('git branch ui && git push', host).issue, 'nl.complex')
+  assert.equal(T.dockCommand('开个分支然后提交', host).issue, 'nl.complex')
+  assert.equal(T.dockCommand('复杂操作', { ok: true, complex: true }).issue, 'nl.complex')
+  assert.equal(T.dockCommand('其他操作', { ok: true }).issue, 'nl.unknown')
+  assert.equal(T.dockCommand('存个档', { ok: false }).issue, 'nl.failed')
 })
 
 test('双模式：tl 在 Git 模式取命令文案，其它模式回落白话文案', () => {

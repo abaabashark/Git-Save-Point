@@ -150,7 +150,7 @@ test('保护确认：展开待恢复存档时带流光类', () => {
   const { T, t, render } = makeClient()
   const confirm = render(() => T.AgentGuard({
     t, recovery: { label: '刚保存过一次存档', createdAt: Date.now() },
-    defaultOpen: true, onRestore() {},
+    open: true, onOpenChange() {}, onRestore() {},
   }))
   assert.ok(classesOf(confirm).includes('gsp-guard-confirm'))
   assert.ok(hasAttn(confirm))

@@ -211,7 +211,7 @@ test('动画样式：4.5s 循环 + 主题变量 + 始终播放', () => {
   assert.doesNotMatch(css, /\.gsp-spinner\{[^}]*animation:\s*none/)
 
   const values = propValues(T.StashIntroAnim({ t: tzh }))
-  for (const token of ['var(--gsp-accent)', 'var(--gsp-purple)', 'var(--gsp-success)', 'var(--gsp-bg1)', 'var(--gsp-border2)']) {
+  for (const token of ['var(--gsp-accent)', 'var(--gsp-teal)', 'var(--gsp-success)', 'var(--gsp-surface)', 'var(--gsp-border2)']) {
     assert.ok(values.includes(token), '动画没有使用主题变量 ' + token)
   }
   for (const value of values.filter((v) => /^#[0-9a-f]{3,8}$/i.test(v))) {

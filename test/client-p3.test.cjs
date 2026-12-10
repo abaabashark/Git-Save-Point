@@ -96,14 +96,19 @@ test('阶段 3 的样式全部走主题变量，浅色/深色都跟着 DSH 变',
 })
 
 test('DiffView：被忽略的文件给出白话提示，而不是空白', () => {
+  let returned = false
   const view = T.DiffView({
     diff: { path: 'x.txt', mode: 'worktree', error: 'ignored' },
     path: 'x.txt', t, mode: 'worktree', onDiffMode: () => {}, canStage: true,
     api2: async () => ({ ok: true }),
-    onBack: () => {},
+    onBack: () => { returned = true },
   })
   const text = textOf(view)
   assert.match(text, /忽略|ignore/i)
+  const back = view.children[0].children[0][0]
+  assert.match(textOf(back), /返回工作区/)
+  back.props.onClick()
+  assert.equal(returned, true)
 })
 
 test('DiffView：未跟踪新文件渲染成全新增行，并标出总行数', () => {

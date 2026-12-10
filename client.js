@@ -9,8 +9,7 @@
 //   <style> elements scoped with .gsp-* classes, all visible strings go
 //   through the locale service.
 // - Colours come from the DSH theme tokens (--dsw-alias-*), so the panel is
-//   readable in both light and dark themes; only semantic status dots keep
-//   fixed hues.
+//   readable in both light and dark themes.
 
 /* eslint-disable no-undef */
 window.__ModuleLoader__.load({
@@ -32,9 +31,11 @@ window.__ModuleLoader__.load({
         'tab.title': 'Git Save Point',
         'guide.title': 'Git Save Point',
         'guide.description': '可视化查看工作区变更：完整文件树、Diff、提交历史。新手模式用"存档/回档"的说法操作 Git；命令模式直接看真实 Git 命令与术语。',
-        'banner.pending': 'Git Save Point 检测到 {n} 个文件有变更',
-        'banner.view': '查看变更',
-        'banner.pendingShort': '{n} 个文件待存',
+        'banner.pending': '{n} 处改动',
+        'banner.pendingOne': '1 处改动',
+        'banner.pendingShort': '待存 {n} 项',
+        'banner.view': '展开',
+        'banner.undo': '退回改码前',
         'common.loading': '加载中…',
         'common.refresh': '刷新',
         'common.error': '出错了',
@@ -53,7 +54,7 @@ window.__ModuleLoader__.load({
         'mode.gitHint': '显示真实 Git 命令与术语',
         'mode.globalHint': '全局默认模式（对所有页面生效）',
         'mode.pageHint': '仅在当前页面生效，切换页面后恢复全局设置',
-        'tree.viewAll': '完整工作树',
+        'tree.viewAll': '全部文件',
         'tree.viewAll.git': '工作树 · 全部文件',
         'tree.viewChanged': '只看变更',
         'tree.viewChanged.git': '仅变更文件',
@@ -77,7 +78,7 @@ window.__ModuleLoader__.load({
         'nav.recovery.git': '恢复点 Recovery',
         'nav.stash': '草稿箱',
         'nav.stash.git': '草稿 Stash',
-        'diff.back': '返回文件列表',
+        'diff.back': '返回工作区',
         'diff.stagedMode': '暂存区对比',
         'diff.worktreeMode': '工作区对比',
         'diff.binary': '二进制文件，无法显示文本对比',
@@ -230,9 +231,11 @@ window.__ModuleLoader__.load({
         'tab.title': 'Git Save Point',
         'guide.title': 'Git Save Point',
         'guide.description': 'Visually inspect workspace changes: full file tree, diffs, commit history. Beginner mode drives Git with save/restore wording; command mode shows real Git commands and terms.',
-        'banner.pending': 'Git Save Point detected changes in {n} files',
-        'banner.view': 'View changes',
-        'banner.pendingShort': '{n} files to save',
+        'banner.pending': '{n} changes',
+        'banner.pendingOne': '1 change',
+        'banner.pendingShort': '{n} pending',
+        'banner.view': 'Expand',
+        'banner.undo': 'Undo AI edits',
         'common.loading': 'Loading…',
         'common.refresh': 'Refresh',
         'common.error': 'Something went wrong',
@@ -251,7 +254,7 @@ window.__ModuleLoader__.load({
         'mode.gitHint': 'Real Git terms and commands',
         'mode.globalHint': 'Global default mode (applies to every page)',
         'mode.pageHint': 'Only this page; switching pages restores the global default',
-        'tree.viewAll': 'Full working tree',
+        'tree.viewAll': 'All files',
         'tree.viewAll.git': 'worktree · all files',
         'tree.viewChanged': 'Changes only',
         'tree.viewChanged.git': 'changed files only',
@@ -275,7 +278,7 @@ window.__ModuleLoader__.load({
         'nav.recovery.git': 'Recovery points',
         'nav.stash': 'Drafts',
         'nav.stash.git': 'Stash',
-        'diff.back': 'Back to file list',
+        'diff.back': 'Back to workspace',
         'diff.stagedMode': 'Staged comparison',
         'diff.worktreeMode': 'Working-tree comparison',
         'diff.binary': 'Binary file — no text diff available',
@@ -539,10 +542,10 @@ window.__ModuleLoader__.load({
       'common.failed': '操作没成功，稍后再试一次',
     })
 
-    // 方案 A 主菜单大厅 + 专页文案；.git 结尾是命令模式的说法。
+    // 工作台与详情视图的文案，.git 后缀用于命令模式。
     Object.assign(DICTS.zh, {
-      'home.back': '主菜单',
-      'home.back.git': '主菜单',
+      'home.back': '返回工作区',
+      'home.back.git': '返回工作区',
       'home.save.title': '核心存档',
       'home.save.quick': '一键快速存档',
       'home.save.quick.git': 'git add -A && git commit',
@@ -557,7 +560,7 @@ window.__ModuleLoader__.load({
       'home.hero.clean': '工作区干净，安心继续',
       'home.hero.changed': '{n} 处改动待存档',
       'home.hero.conflicts': '{n} 个冲突',
-      'home.legend': '填色按钮 = 立即执行 · 描边带 › = 打开页面',
+      'home.legend': '箭头按钮打开对应页面',
       'home.view.title': '查看与时光机',
       'home.files': '改动文件',
       'home.files.git': 'git status',
@@ -576,10 +579,10 @@ window.__ModuleLoader__.load({
       'home.sync.git': 'git pull && git push',
       'home.sync.sub': '拉取远程并推送本地',
       'home.sync.sub.git': '拉取后推送',
-      'home.sync.badge': '↑{a} ↓{b}',
+      'home.sync.badge': '待推送 {a}，待拉取 {b}',
       'home.ai.title': 'AI 助手',
       'home.ai': 'AI 一句话操作',
-      'home.ai.git': '自然语言 → git',
+      'home.ai.git': '自然语言转 Git 命令',
       'home.ai.sub': '说人话，帮你生成并执行 Git 操作',
       'home.ai.sub.git': '把一句话翻译成命令',
       'home.aux.title': '辅助与安全网',
@@ -659,7 +662,7 @@ window.__ModuleLoader__.load({
       'home.settings.repo': '更换代码仓',
       'home.settings.repo.git': '切换工作目录',
       'home.settings.repoHint': '切换到另一个文件夹',
-      'home.save.ai': '✨ AI 智能存档',
+      'home.save.ai': 'AI 智能存档',
       'home.save.ai.git': 'AI 分析改动并 commit',
       'home.save.aiSub': 'AI 写简介 · 自动判断是否分多笔提交',
       'home.save.aiSub.git': 'AI 生成说明并按职责拆分',
@@ -667,17 +670,17 @@ window.__ModuleLoader__.load({
       'home.ai.review.git': 'AI review diff',
       'home.ai.reviewSub': '先挑毛病，再决定存不存',
       'home.ai.reviewSub.git': '审查当前差异',
-      'home.conflict.ai': '✨ 让 AI 给出解决选项',
+      'home.conflict.ai': '让 AI 给出解决选项',
       'home.conflict.ai.git': 'AI 冲突建议',
       'home.conflict.aiSub': '逐块给建议，你确认后才写入',
-      'home.guard.title': '🛡 AI 改码前已自动备份 · {time}',
-      'home.guard.restore': '↩ 退回 AI 改码前',
+      'home.guard.title': 'AI 改码前已自动备份 · {time}',
+      'home.guard.restore': '退回 AI 改码前',
       'home.guard.confirmTitle': '退回 AI 改码前？',
       'home.guard.confirmBody': '保护点：{label}',
       'home.guard.safe': '放心：还原前会先备份当前状态',
       'home.guard.confirm': '确认退回',
       'home.guard.cancel': '取消',
-      'home.files.smallAi': '✨ AI 智能存档',
+      'home.files.smallAi': 'AI 智能存档',
       'home.files.smallAi.git': 'AI commit',
       'agent.queued': '已交给 AI 分析，方案生成后会自动弹在此处…',
       'agent.restored': '已退回 AI 改码前。',
@@ -685,11 +688,11 @@ window.__ModuleLoader__.load({
       'agent.restoreFailed': '退回失败，请稍后重试。',
       'proposal.title': 'AI 待确认方案',
       'proposal.count': '{n} 条',
-      'proposal.close': '✕',
-      'proposal.ignore': '✕ 忽略',
+      'proposal.close': '关闭',
+      'proposal.ignore': '忽略',
       'proposal.expand': '展开 {n} 个文件',
       'proposal.collapse': '收起文件',
-      'proposal.commits.title': '✨ AI 智能存档方案',
+      'proposal.commits.title': 'AI 智能存档方案',
       'proposal.commits.split': '建议拆成 {n} 笔提交',
       'proposal.commits.single': '合并为 1 笔提交',
       'proposal.commits.group': '第 {n} 笔',
@@ -701,45 +704,45 @@ window.__ModuleLoader__.load({
       'proposal.commits.excludeHint': '未勾选不会提交；需要的话可以写入 .gitignore。',
       'proposal.commits.gitignore': '追加到 .gitignore',
       'proposal.commits.gitignoreDone': '已写入 .gitignore',
-      'proposal.commits.apply': '✔ 按顺序一键提交已选 {n} 笔',
+      'proposal.commits.apply': '按顺序一键提交已选 {n} 笔',
       'proposal.commits.apply.git': '依次 git add + commit',
       'proposal.commits.none': '请至少勾选一笔提交。',
       'proposal.commits.done': '已提交 {n} 笔。',
       'proposal.commits.partial': '有 {n} 笔未能提交，已保留在卡片里，可重试。',
-      'proposal.conflict.title': '✨ AI 冲突解决建议',
+      'proposal.conflict.title': 'AI 冲突解决建议',
       'proposal.conflict.path': '文件：{path}',
       'proposal.conflict.count': 'AI 已给出 {n} 个冲突块的选项',
       'proposal.conflict.view': '去查看并逐块对比',
       'proposal.conflict.view.git': '查看冲突文件',
-      'proposal.conflict.apply': '✔ 一键采纳全部 AI 建议',
+      'proposal.conflict.apply': '一键采纳全部 AI 建议',
       'proposal.conflict.apply.git': '写入全部冲突决策',
-      'proposal.action.title': '🤖 AI 提议执行操作',
+      'proposal.action.title': 'AI 提议执行操作',
       'proposal.action.reason': 'AI 理由：{text}',
-      'proposal.action.danger': '⚠ 这是高危操作，执行前请再确认。',
+      'proposal.action.danger': '这是高危操作，执行前请再确认。',
       'proposal.action.needInput': '去补充并确认',
       'proposal.action.needInput.git': '补全参数后执行',
-      'proposal.action.apply': '✔ 批准执行',
+      'proposal.action.apply': '批准执行',
       'proposal.action.apply.git': '执行计划',
-      'proposal.action.ignore': '✕ 忽略',
+      'proposal.action.ignore': '忽略',
       'proposal.action.cmd': '将执行',
-      'diff.aiSuggest': '✨ 让 AI 给出解决选项',
+      'diff.aiSuggest': '让 AI 给出解决选项',
       'diff.aiSuggest.git': 'AI 冲突选项',
-      'diff.aiRecommend': '✨ AI 推荐：{choice}',
+      'diff.aiRecommend': 'AI 推荐：{choice}',
       'diff.aiReason': '理由：{text}',
       'diff.aiCustom': 'AI 融合后的代码',
-      'diff.aiAccept': '✔ 采纳此块',
-      'diff.aiAcceptAll': '✔ 一键采纳全部 AI 建议',
+      'diff.aiAccept': '采纳此块',
+      'diff.aiAcceptAll': '一键采纳全部 AI 建议',
       'diff.choice.ours': '保留我的',
       'diff.choice.theirs': '保留对方',
       'diff.choice.both': '两者都留',
       'diff.choice.base': '保留原始',
       'diff.choice.custom': '融合代码',
-      'save.aiExplain': '✨ 让 AI 讲讲这次存档',
+      'save.aiExplain': '让 AI 讲讲这次存档',
       'save.aiExplain.git': 'AI explain commit',
-      'action.aiMessage': '✨ 让 AI 看代码写简介',
+      'action.aiMessage': '让 AI 看代码写简介',
       'action.aiMessageHint': '把本次改动交给 AI，生成一句提交说明',
-      'banner.proposals': '✨ AI 有 {n} 条待确认方案',
-      'banner.proposalsShort': '✨ AI {n} 条待确认',
+      'banner.proposals': 'AI 有 {n} 条待确认方案',
+      'banner.proposalsShort': 'AI {n} 条待确认',
     })
     Object.assign(DICTS.en, {
       'dir.title': 'Choose the repository directory',
@@ -767,8 +770,8 @@ window.__ModuleLoader__.load({
       'common.failed': 'That did not work — please try again',
     })
     Object.assign(DICTS.en, {
-      'home.back': 'Main menu',
-      'home.back.git': 'Main menu',
+      'home.back': 'Back to workspace',
+      'home.back.git': 'Back to workspace',
       'home.save.title': 'Save',
       'home.save.quick': 'Quick save',
       'home.save.quick.git': 'git add -A && git commit',
@@ -783,7 +786,7 @@ window.__ModuleLoader__.load({
       'home.hero.clean': 'Working tree is clean — carry on',
       'home.hero.changed': '{n} changes to save',
       'home.hero.conflicts': '{n} conflicts',
-      'home.legend': 'Tinted = run now · Outlined with › = open a page',
+      'home.legend': 'Arrow buttons open their page',
       'home.view.title': 'Inspect & time machine',
       'home.files': 'Changed files',
       'home.files.git': 'git status',
@@ -802,10 +805,10 @@ window.__ModuleLoader__.load({
       'home.sync.git': 'git pull && git push',
       'home.sync.sub': 'Pull from remote, then push',
       'home.sync.sub.git': 'Pull, then push',
-      'home.sync.badge': '↑{a} ↓{b}',
+      'home.sync.badge': '{a} ahead, {b} behind',
       'home.ai.title': 'AI assistant',
       'home.ai': 'One sentence to Git',
-      'home.ai.git': 'natural language → git',
+      'home.ai.git': 'Natural language to Git commands',
       'home.ai.sub': 'Say it in plain words; Git Save Point plans and runs it',
       'home.ai.sub.git': 'Translate a sentence into commands',
       'home.aux.title': 'Helpers & safety net',
@@ -885,7 +888,7 @@ window.__ModuleLoader__.load({
       'home.settings.repo': 'Change repository',
       'home.settings.repo.git': 'Change working directory',
       'home.settings.repoHint': 'Switch to another folder',
-      'home.save.ai': '✨ AI smart save',
+      'home.save.ai': 'AI smart save',
       'home.save.ai.git': 'AI analyse + commit',
       'home.save.aiSub': 'AI message · decides one or several commits',
       'home.save.aiSub.git': 'AI message and commit split',
@@ -893,17 +896,17 @@ window.__ModuleLoader__.load({
       'home.ai.review.git': 'AI review diff',
       'home.ai.reviewSub': 'Find problems before you save',
       'home.ai.reviewSub.git': 'Review the current diff',
-      'home.conflict.ai': '✨ Let AI suggest resolutions',
+      'home.conflict.ai': 'Let AI suggest resolutions',
       'home.conflict.ai.git': 'AI conflict options',
       'home.conflict.aiSub': 'Per-block options; nothing changes until you confirm',
-      'home.guard.title': '🛡 Auto backup before AI edits · {time}',
-      'home.guard.restore': '↩ Back to pre-AI state',
+      'home.guard.title': 'Auto backup before AI edits · {time}',
+      'home.guard.restore': 'Back to pre-AI state',
       'home.guard.confirmTitle': 'Return to the pre-AI state?',
       'home.guard.confirmBody': 'Recovery point: {label}',
       'home.guard.safe': 'Safe: the current state is backed up first',
       'home.guard.confirm': 'Confirm restore',
       'home.guard.cancel': 'Cancel',
-      'home.files.smallAi': '✨ AI smart save',
+      'home.files.smallAi': 'AI smart save',
       'home.files.smallAi.git': 'AI commit',
       'agent.queued': 'Sent to AI. The proposal will appear here when ready…',
       'agent.restored': 'Returned to the pre-AI state.',
@@ -911,11 +914,11 @@ window.__ModuleLoader__.load({
       'agent.restoreFailed': 'Restore failed. Please try again.',
       'proposal.title': 'AI proposals awaiting approval',
       'proposal.count': '{n}',
-      'proposal.close': '✕',
-      'proposal.ignore': '✕ Ignore',
+      'proposal.close': 'Close',
+      'proposal.ignore': 'Ignore',
       'proposal.expand': 'Show {n} files',
       'proposal.collapse': 'Hide files',
-      'proposal.commits.title': '✨ AI smart-save proposal',
+      'proposal.commits.title': 'AI smart-save proposal',
       'proposal.commits.split': 'Suggest {n} commits',
       'proposal.commits.single': 'Suggest 1 commit',
       'proposal.commits.group': 'Commit {n}',
@@ -927,45 +930,45 @@ window.__ModuleLoader__.load({
       'proposal.commits.excludeHint': 'Unchecked items are not committed; add them to .gitignore if useful.',
       'proposal.commits.gitignore': 'Append to .gitignore',
       'proposal.commits.gitignoreDone': 'Written to .gitignore',
-      'proposal.commits.apply': '✔ Commit selected {n} in order',
+      'proposal.commits.apply': 'Commit selected {n} in order',
       'proposal.commits.apply.git': 'git add + commit in order',
       'proposal.commits.none': 'Select at least one commit.',
       'proposal.commits.done': 'Committed {n}.',
       'proposal.commits.partial': '{n} commit(s) could not finish and remain here for retry.',
-      'proposal.conflict.title': '✨ AI conflict resolution',
+      'proposal.conflict.title': 'AI conflict resolution',
       'proposal.conflict.path': 'File: {path}',
       'proposal.conflict.count': 'AI suggested {n} conflict block(s)',
       'proposal.conflict.view': 'Inspect block by block',
       'proposal.conflict.view.git': 'Open conflicted file',
-      'proposal.conflict.apply': '✔ Accept all AI decisions',
+      'proposal.conflict.apply': 'Accept all AI decisions',
       'proposal.conflict.apply.git': 'Write all decisions',
-      'proposal.action.title': '🤖 AI proposed action',
+      'proposal.action.title': 'AI proposed action',
       'proposal.action.reason': 'AI reason: {text}',
-      'proposal.action.danger': '⚠ High-risk action. Confirm before running.',
+      'proposal.action.danger': 'High-risk action. Confirm before running.',
       'proposal.action.needInput': 'Add details and confirm',
       'proposal.action.needInput.git': 'Complete the parameters',
-      'proposal.action.apply': '✔ Approve and run',
+      'proposal.action.apply': 'Approve and run',
       'proposal.action.apply.git': 'Run the plan',
-      'proposal.action.ignore': '✕ Ignore',
+      'proposal.action.ignore': 'Ignore',
       'proposal.action.cmd': 'Will run',
-      'diff.aiSuggest': '✨ Let AI suggest resolutions',
+      'diff.aiSuggest': 'Let AI suggest resolutions',
       'diff.aiSuggest.git': 'AI conflict options',
-      'diff.aiRecommend': '✨ AI pick: {choice}',
+      'diff.aiRecommend': 'AI pick: {choice}',
       'diff.aiReason': 'Why: {text}',
       'diff.aiCustom': 'AI merged code',
-      'diff.aiAccept': '✔ Accept this block',
-      'diff.aiAcceptAll': '✔ Accept all AI decisions',
+      'diff.aiAccept': 'Accept this block',
+      'diff.aiAcceptAll': 'Accept all AI decisions',
       'diff.choice.ours': 'Keep mine',
       'diff.choice.theirs': 'Keep theirs',
       'diff.choice.both': 'Keep both',
       'diff.choice.base': 'Keep base',
       'diff.choice.custom': 'Merged code',
-      'save.aiExplain': '✨ Let AI explain this save',
+      'save.aiExplain': 'Let AI explain this save',
       'save.aiExplain.git': 'AI explain commit',
-      'action.aiMessage': '✨ Let AI read the diff',
+      'action.aiMessage': 'Let AI read the diff',
       'action.aiMessageHint': 'Ask AI for a commit message from the current changes',
-      'banner.proposals': '✨ {n} AI proposal(s) awaiting approval',
-      'banner.proposalsShort': '✨ AI {n}',
+      'banner.proposals': '{n} AI proposal(s) awaiting approval',
+      'banner.proposalsShort': 'AI {n}',
     })
 
     Object.assign(DICTS.zh, {
@@ -999,7 +1002,7 @@ window.__ModuleLoader__.load({
       'agent.savedGroups': '已存档 {n} 组',
       'agent.skippedGroups': '{n} 组文件已无改动',
       'agent.verifyResult': '未收到提交回执。请查看存档历史确认结果。{reason}',
-      'agent.proposalClosed': '这条方案已处理或已更新。请返回主菜单查看当前状态。',
+      'agent.proposalClosed': '当前没有待审阅的 AI 方案。',
     })
     Object.assign(DICTS.en, {
       'agent.noSession': 'This session is unavailable. You can still save manually.',
@@ -1032,7 +1035,7 @@ window.__ModuleLoader__.load({
       'agent.savedGroups': 'Saved {n} groups',
       'agent.skippedGroups': '{n} groups had no changes',
       'agent.verifyResult': 'No commit receipt arrived. Check the save history before retrying. {reason}',
-      'agent.proposalClosed': 'This proposal was handled or replaced. Return to the main menu for the current status.',
+      'agent.proposalClosed': 'There are no AI proposals awaiting review.',
     })
 
     // ── 提交规范偏好（预设 + 自定义 + 随时切换）─────────────────────────────
@@ -1062,7 +1065,7 @@ window.__ModuleLoader__.load({
       'style.tpl1': '[模块] ',
       'style.tpl2': '【前端】',
       'style.tpl3': '以动词开头，用英文简述改动，不超过50字',
-      'style.reapply': '✨ 按当前风格重写',
+      'style.reapply': '按当前风格重写',
       'style.reapplySent': '已请 AI 按「{name}」重新生成提交说明…',
       'style.reapplyPrompt': '请严格按照当前设置的提交说明风格，保留原有分组和文件清单，只重新改写各组的提交说明（message）。',
     })
@@ -1092,7 +1095,7 @@ window.__ModuleLoader__.load({
       'style.tpl1': '[Module] ',
       'style.tpl2': 'JIRA-123: ',
       'style.tpl3': 'Start with a verb, imperative English, max 50 chars',
-      'style.reapply': '✨ Rewrite in this style',
+      'style.reapply': 'Rewrite in this style',
       'style.reapplySent': 'Asked AI to rewrite using “{name}”…',
       'style.reapplyPrompt': 'Keep the exact commit groups and file paths, and rewrite each group commit message to strictly match the current commit message style.',
     })
@@ -1120,7 +1123,7 @@ window.__ModuleLoader__.load({
           notice: null,
           saveTask: null,
           lastSaveRequest: null,
-          openHome: 0,
+          openHome: null,
           latestCommit: null,
           latestAgentRecovery: null,
           inflight: null,
@@ -1414,8 +1417,9 @@ window.__ModuleLoader__.load({
     const STATUS_ORDER = { conflict: 0, untracked: 1, modified: 2, added: 3, deleted: 4, renamed: 5, changed: 6, clean: 9, ignored: 10 }
     // 状态点/徽标保留固定色值（图形语义），文字与背景走主题变量。
     const STATE_COLOR = {
-      modified: '#d29922', added: '#2ea043', deleted: '#f85149', untracked: '#58a6ff',
-      renamed: '#a371f7', conflict: '#f85149', ignored: '#6e7681', changed: '#d29922', clean: '#6e7681',
+      modified: 'var(--gsp-warn)', added: 'var(--gsp-add)', deleted: 'var(--gsp-del)',
+      untracked: 'var(--gsp-accent)', renamed: 'var(--gsp-teal)', conflict: 'var(--gsp-danger)',
+      ignored: 'var(--gsp-text2)', changed: 'var(--gsp-warn)', clean: 'var(--gsp-text2)',
     }
 
     /** 把 expandDir 返回的平铺文件列表组装为子树（目录在前，stats 一并保留）。*/
@@ -1535,125 +1539,163 @@ window.__ModuleLoader__.load({
 
     // ── styles (single <style> element, .gsp-* scoped) ───────────────────────
     const GSP_CSS = `
-.gsp-root{--gsp-bg:var(--dsw-alias-bg-base,#fff);--gsp-bg1:var(--dsw-alias-bg-layer-1,#f6f8fa);--gsp-bg2:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.04));--gsp-border:var(--dsw-alias-border-l2,rgba(0,0,0,.12));--gsp-border2:var(--dsw-alias-border-l3,rgba(0,0,0,.2));--gsp-text:var(--dsw-alias-label-primary,#1f2328);--gsp-text2:var(--dsw-alias-label-secondary,#59636e);--gsp-text3:var(--dsw-alias-label-tertiary,#818b98);--gsp-accent:var(--dsw-alias-brand-primary,#0969da);--gsp-success:var(--dsw-alias-state-success-primary,#1a7f37);--gsp-warn:var(--dsw-alias-state-warn-primary,#9a6700);--gsp-danger:var(--dsw-alias-state-error-primary,#cf222e);--gsp-purple:var(--dsw-alias-color-purple-primary,#8250df);--gsp-teal:var(--dsw-alias-color-cyan-primary,#0e7c86);--gsp-add:var(--dsw-alias-code-diff-added,#1a7f37);--gsp-del:var(--dsw-alias-code-diff-deleted,#cf222e);--gsp-add-bg:var(--dsw-alias-file-diff-added-bg,rgba(46,160,67,.14));--gsp-del-bg:var(--dsw-alias-file-diff-deleted-bg,rgba(248,81,73,.12));--gsp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;width:100%;box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-height:0;font:13px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gsp-text);background:var(--gsp-bg)}
-.gsp-head{padding:10px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gsp-border);flex:none}
-.gsp-head-title{font-weight:600;font-size:13px}
+:is(.gsp-root,.gsp-banner){
+  --gsp-bg:var(--dsw-alias-bg-base,Canvas);
+  --gsp-text:var(--dsw-alias-label-primary,CanvasText);
+  --gsp-surface:color-mix(in srgb, var(--gsp-text) 5%, var(--gsp-bg));
+  --gsp-elevated:color-mix(in srgb, var(--gsp-text) 10%, var(--gsp-bg));
+  --gsp-border:color-mix(in srgb, var(--gsp-text) 8%, transparent);
+  --gsp-border2:color-mix(in srgb, var(--gsp-text) 18%, transparent);
+  --gsp-text2:color-mix(in srgb, var(--dsw-alias-label-secondary,var(--gsp-text)) 78%, var(--gsp-text));
+  --gsp-text3:color-mix(in srgb, var(--gsp-text) 70%, var(--gsp-bg));
+  --gsp-accent:color-mix(in srgb, var(--dsw-alias-link,var(--dsw-alias-brand-primary,var(--gsp-text))) 72%, var(--gsp-text));
+  --gsp-success:color-mix(in srgb, var(--dsw-alias-state-success-primary,var(--gsp-text)) 68%, var(--gsp-text));
+  --gsp-warn:color-mix(in srgb, var(--dsw-alias-state-warn-label,var(--dsw-alias-state-warn-primary,var(--gsp-text))) 62%, var(--gsp-text));
+  --gsp-danger:color-mix(in srgb, var(--dsw-alias-state-error-primary,var(--gsp-text)) 68%, var(--gsp-text));
+  --gsp-purple:color-mix(in srgb, var(--dsw-alias-chart-tools,var(--dsw-alias-color-purple-primary,var(--gsp-accent))) 72%, var(--gsp-text));
+  --gsp-teal:var(--dsw-alias-color-cyan-primary,color-mix(in srgb, var(--gsp-success) 58%, var(--gsp-accent)));
+  --gsp-add:color-mix(in srgb, var(--dsw-alias-file-diff-added-marker,var(--gsp-success)) 68%, var(--gsp-text));
+  --gsp-del:color-mix(in srgb, var(--dsw-alias-file-diff-deleted-marker,var(--gsp-danger)) 68%, var(--gsp-text));
+  --gsp-add-bg:color-mix(in srgb, var(--gsp-add) 12%, var(--gsp-bg));
+  --gsp-del-bg:color-mix(in srgb, var(--gsp-del) 12%, var(--gsp-bg));
+  --gsp-space-1:4px;--gsp-space-2:8px;--gsp-space-3:12px;--gsp-space-4:16px;
+  --gsp-radius-card:12px;--gsp-radius-control:8px;--gsp-radius-pill:999px;
+  --gsp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--gsp-text);
+}
+.gsp-root{width:100%;box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;background:var(--gsp-bg);scrollbar-color:color-mix(in srgb, var(--gsp-text) 24%, transparent) transparent}
+.gsp-root *,.gsp-banner *{box-sizing:border-box}
+.gsp-root :is(.gsp-pane,.gsp-body,.gsp-tray,.gsp-gbody,.gsp-dir-list){scrollbar-width:thin}
+.gsp-root :is(button,input,textarea,select),.gsp-banner button{font-variant-numeric:tabular-nums}
+.gsp-root :focus-visible,.gsp-banner :focus-visible{outline:2px solid var(--gsp-accent);outline-offset:-2px}
+.gsp-root :is(button,input,textarea,select):disabled,.gsp-banner button:disabled{opacity:.55;cursor:default}
+.gsp-icon{display:inline-block;vertical-align:middle;flex:none;pointer-events:none}
+.gsp-icon[data-direction="down"]{transform:rotate(90deg)}
+.gsp-icon[data-direction="up"]{transform:rotate(-90deg)}
+.gsp-icon[data-direction="left"]{transform:rotate(180deg)}
+.gsp-icon-sparkles{color:var(--gsp-purple)}
+header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:4px;min-width:0;height:40px;flex:none;padding:4px 8px;background:var(--gsp-bg);border-bottom:1px solid var(--gsp-border)}
 .gsp-head-sub{font-size:12px;color:var(--gsp-text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-mode{display:inline-flex;border:1px solid var(--gsp-border);border-radius:6px;overflow:hidden;flex:none}
-.gsp-mode-btn{padding:5px 9px;font-size:12px;border:0;background:transparent;color:var(--gsp-text2);cursor:pointer}
-.gsp-mode-btn.gsp-on{background:var(--gsp-bg2);color:var(--gsp-text);font-weight:600}
-.gsp-chip{font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--gsp-border);color:var(--gsp-text2);white-space:nowrap;flex:none}
-.gsp-chip.gsp-warn{color:var(--gsp-warn);border-color:var(--gsp-warn)}
-.gsp-chip.gsp-good{color:var(--gsp-success);border-color:var(--gsp-success)}
-.gsp-chip.gsp-bad{color:var(--gsp-danger);border-color:var(--gsp-danger)}
-.gsp-btn{padding:6px 11px;font-size:12px;border:1px solid var(--gsp-border);border-radius:7px;min-height:32px;background:var(--gsp-bg1);color:var(--gsp-text);cursor:pointer;flex:none;font-family:inherit}
-.gsp-btn:hover{background:var(--gsp-bg2)}
+.gsp-mode{display:inline-flex;align-items:center;gap:2px;padding:2px;background:var(--gsp-surface);border-radius:var(--gsp-radius-control);flex:none}
+.gsp-mode-btn{padding:4px 8px;font:inherit;font-size:12px;border:0;border-radius:7px;background:transparent;color:var(--gsp-text2);cursor:pointer}
+.gsp-mode-btn.gsp-on{background:var(--gsp-bg);box-shadow:0 1px 3px var(--gsp-border);color:var(--gsp-text);font-weight:600}
+.gsp-chip{font-size:11px;padding:2px 8px;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, currentColor 12%, transparent);color:var(--gsp-text2);white-space:nowrap;flex:none}
+.gsp-chip.gsp-warn{color:var(--gsp-warn)}
+.gsp-chip.gsp-good{color:var(--gsp-success)}
+.gsp-chip.gsp-bad{color:var(--gsp-danger)}
+.gsp-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--gsp-space-1);max-width:100%;min-height:32px;padding:4px 12px;font:inherit;font-size:12px;line-height:1.4;border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-control);background:var(--gsp-surface);color:var(--gsp-text);cursor:pointer;flex:none}
+.gsp-btn:hover{background:var(--gsp-elevated)}
 .gsp-btn:disabled{opacity:.5;cursor:default}
-.gsp-nav{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-nav{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none}
 .gsp-nav-sp{flex:1}
-.gsp-viewbtn{padding:5px 9px;font-size:12px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text2);cursor:pointer;font-family:inherit}
-.gsp-viewbtn.gsp-on{background:var(--gsp-bg2);color:var(--gsp-text);font-weight:600}
-.gsp-toggleset{display:inline-flex;border:1px solid var(--gsp-border);border-radius:6px;overflow:hidden;flex:none}
-.gsp-body{flex:1;min-height:0;overflow-y:auto;padding:6px 6px 16px}
-.gsp-modebar{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-top:auto;padding:6px 12px;background:var(--gsp-bg);border-top:1px solid var(--gsp-border)}
-.gsp-summary{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
+.gsp-viewbtn{padding:4px 8px;font:inherit;font-size:12px;border:0;border-radius:7px;background:transparent;color:var(--gsp-text2);cursor:pointer}
+.gsp-viewbtn.gsp-on{background:var(--gsp-elevated);color:var(--gsp-text);font-weight:600}
+.gsp-toggleset{display:inline-flex;padding:2px;background:var(--gsp-surface);border-radius:var(--gsp-radius-control);flex:none}
+.gsp-body{flex:1;min-height:0;overflow-y:auto;padding:var(--gsp-space-2) var(--gsp-space-3) var(--gsp-space-4)}
+.gsp-summary{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gsp-surface);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
 .gsp-summary-num{font-size:14px;font-weight:600}
 .gsp-summary-sub{color:var(--gsp-text2)}
 .gsp-stat{font-size:12px}
 .gsp-stat.gsp-add{color:var(--gsp-add)}.gsp-stat.gsp-del{color:var(--gsp-del)}
-.gsp-branchbar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
+.gsp-branchbar{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
 .gsp-branchbar-label{font-size:12px;color:var(--gsp-text2);flex:none}
-.gsp-select{font:12px/1.4 inherit;color:var(--gsp-text);background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:4px 8px;max-width:200px}
-.gsp-tree-row{display:flex;align-items:center;gap:6px;min-height:30px;padding:5px 8px;border-radius:6px;cursor:default;min-width:0}
+.gsp-select{font:inherit;font-size:12px;color:var(--gsp-text);background:var(--gsp-surface);border:1px solid var(--gsp-border2);border-radius:var(--gsp-radius-control);padding:4px 8px;max-width:200px}
+.gsp-tree-row{display:flex;align-items:center;gap:var(--gsp-space-2);min-height:32px;padding:4px 8px;border-radius:var(--gsp-radius-control);cursor:default;min-width:0}
 .gsp-tree-row.gsp-click{cursor:pointer}
-.gsp-tree-row.gsp-click:hover{background:var(--gsp-bg2)}
+.gsp-tree-row.gsp-click:hover{background:var(--gsp-elevated)}
+.gsp-files button.gsp-tree-row,.gsp-files button.gsp-tree-name{border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}.gsp-files button.gsp-tree-row{width:100%}.gsp-files button.gsp-tree-name{padding:0}.gsp-files button.gsp-dim{color:var(--gsp-text3)}
 .gsp-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-tree-name.gsp-dim{color:var(--gsp-text3)}
-.gsp-tree-caret{width:12px;flex:none;font-size:10.5px;color:var(--gsp-text3);text-align:center}
-.gsp-badge{font-size:11px;padding:0 5px;border-radius:8px;flex:none;white-space:nowrap}
+.gsp-tree-caret{display:inline-flex;align-items:center;justify-content:center;width:16px;flex:none;color:var(--gsp-text3)}
+.gsp-badge{display:inline-flex;align-items:center;font-size:11px;line-height:18px;padding:0 8px;border-radius:var(--gsp-radius-pill);color:color-mix(in srgb, var(--gsp-tone,var(--gsp-text2)) 80%, var(--gsp-text));background:color-mix(in srgb, var(--gsp-tone,var(--gsp-text2)) 12%, transparent);flex:none;white-space:nowrap}
 .gsp-dots{font-size:11px;color:var(--gsp-text2);flex:none;padding:2px 8px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
 .gsp-dots:hover{color:var(--gsp-text);text-decoration:underline}
 .gsp-empty{padding:24px 12px;text-align:center;color:var(--gsp-text2)}
-.gsp-empty h4{margin:0 0 6px;color:var(--gsp-text);font-size:14px}
+.gsp-empty h4{margin:0 0 8px;color:var(--gsp-text);font-size:14px}
 .gsp-empty p{margin:0 0 12px;color:var(--gsp-text2);font-size:12px}
 .gsp-err{padding:8px 4px;color:var(--gsp-danger);font-size:12px;white-space:pre-wrap}
 .gsp-loading{padding:24px;text-align:center;color:var(--gsp-text2)}
-.gsp-progress{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none;font-size:13px;color:var(--gsp-text);background:var(--gsp-bg1);border-bottom:1px solid var(--gsp-border);overflow-wrap:anywhere}
+.gsp-progress{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none;font-size:13px;color:var(--gsp-text);background:var(--gsp-surface);border-bottom:1px solid var(--gsp-border);overflow-wrap:anywhere}
 .gsp-progress>span:not(.gsp-spinner){flex:1}
 .gsp-progress button{flex:none}
 /* 进度反馈按产品要求始终播放，不跟随系统“减少动态效果”。 */
 .gsp-spinner{width:12px;height:12px;flex:none;box-sizing:border-box;border:2px solid var(--gsp-border2);border-top-color:var(--gsp-accent);border-radius:50%;animation:gsp-spin .8s linear infinite}
 @keyframes gsp-spin{to{transform:rotate(360deg)}}
 .gsp-diff{font-family:var(--gsp-mono);font-size:12px}
-.gsp-diff-head{display:flex;align-items:center;gap:6px;padding:6px 2px 8px;flex-wrap:wrap}
+.gsp-diff-head{display:flex;align-items:center;gap:8px;padding:8px 2px 8px;flex-wrap:wrap}
 .gsp-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono)}
-.gsp-hunk-h{color:var(--gsp-accent);background:var(--gsp-bg1);padding:1px 6px;border-radius:4px 4px 0 0}
+.gsp-hunk-h{color:var(--gsp-accent);background:var(--gsp-surface);padding:1px 8px;border-radius:4px 4px 0 0}
 .gsp-dl{display:flex;min-height:18px}
-.gsp-dl-no{width:34px;flex:none;text-align:right;padding-right:6px;color:var(--gsp-text3);user-select:none}
+.gsp-dl-no{width:34px;flex:none;text-align:right;padding-right:8px;color:var(--gsp-text3);user-select:none}
 .gsp-dl-c{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all;padding-right:8px;color:var(--gsp-text)}
 .gsp-dl.gsp-add .gsp-dl-c{background:var(--gsp-add-bg)}
 .gsp-dl.gsp-add .gsp-dl-no{color:var(--gsp-add)}
 .gsp-dl.gsp-del .gsp-dl-c{background:var(--gsp-del-bg)}
 .gsp-dl.gsp-del .gsp-dl-no{color:var(--gsp-del)}
-.gsp-dl.gsp-conflict .gsp-dl-c{background:rgba(210,153,34,.18);font-weight:600}
+.gsp-dl.gsp-conflict .gsp-dl-c{background:color-mix(in srgb, var(--gsp-warn) 14%, var(--gsp-bg));font-weight:600}
 .gsp-dl.gsp-conflict .gsp-dl-no{color:var(--gsp-warn)}
-.gsp-conflict-guide{margin:8px 0;padding:8px 10px;border:1px solid var(--gsp-warn);border-radius:8px;background:var(--gsp-bg1)}
+.gsp-conflict-guide{margin:8px 0;padding:8px 12px;border-radius:var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-warn) 10%, var(--gsp-surface))}
 .gsp-note{font-size:12px;color:var(--gsp-text2);padding:4px 2px}
 .gsp-hist{padding:0 4px}
-.gsp-hist-item{border:1px solid var(--gsp-border);border-radius:8px;margin-bottom:8px;overflow:hidden}
-.gsp-hist-row{display:flex;align-items:center;gap:8px;padding:10px 11px;cursor:pointer}
-.gsp-hist-row:hover{background:var(--gsp-bg2)}
-.gsp-hist-hash{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:var(--gsp-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gsp-hist-item{background:var(--gsp-surface);border-radius:var(--gsp-radius-card);margin-bottom:8px;overflow:hidden}
+.gsp-hist-row{display:flex;align-items:center;gap:8px;padding:12px 12px;cursor:pointer}
+.gsp-hist-row:hover{background:var(--gsp-elevated)}
+.gsp-recovery-icon{color:var(--gsp-accent)}
 .gsp-hist-subj{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-hist-meta{font-size:11px;color:var(--gsp-text2);flex:none}
-.gsp-hist-detail{border-top:1px solid var(--gsp-border);padding:6px 9px}
-.gsp-hist-file{display:flex;gap:6px;font-size:12px;padding:1px 0;font-family:var(--gsp-mono)}
+.gsp-hist-detail{border-top:1px solid var(--gsp-border);padding:8px 8px}
+.gsp-hist-file{display:flex;gap:8px;font-size:12px;padding:1px 0;font-family:var(--gsp-mono)}
 .gsp-hist-file .gsp-dots2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text)}
-.gsp-init{margin:10px 6px}
-.gsp-banner{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;margin:4px 0 2px;padding:0 8px;border:1px solid var(--gsp-success);border-radius:8px;background:var(--gsp-bg1);cursor:pointer;color:var(--gsp-text);overflow:hidden}
-.gsp-banner:hover{background:var(--gsp-bg2)}
-.gsp-banner-title{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gsp-banner-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
-.gsp-banner-btn{flex:0 0 auto;white-space:nowrap;font-size:12px;line-height:1.5;color:var(--gsp-success);border:1px solid var(--gsp-success);border-radius:6px;padding:0 7px;background:transparent;cursor:pointer;font-family:inherit}
-.gsp-banner-btn:hover{background:var(--gsp-bg2)}
-.gsp-banner-btn.gsp-primary{color:var(--dsw-alias-bg-base,#fff);background:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-init{margin:12px 8px}
+.gsp-banner{display:flex;align-items:center;flex-wrap:nowrap;gap:var(--gsp-space-1);width:100%;min-width:0;height:30px;min-height:30px;max-height:30px;box-sizing:border-box;margin:4px 0;padding:0 4px 0 8px;border:0;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, var(--gsp-surface) 84%, transparent);cursor:pointer;overflow:hidden}
+.gsp-banner:hover{background:color-mix(in srgb, var(--gsp-elevated) 88%, transparent)}
+.gsp-banner-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--gsp-success);animation:gsp-breathe 2.6s ease-in-out infinite}
+.gsp-banner-dot.gsp-bad{background:var(--gsp-danger)}
+.gsp-banner-title{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsp-banner-acts{display:flex;align-items:center;gap:var(--gsp-space-1);flex:0 0 auto}
+.gsp-banner-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;min-width:24px;height:24px;padding:0 4px;border:0;border-radius:var(--gsp-radius-pill);background:transparent;color:var(--gsp-text2);font:inherit;font-size:11px;cursor:pointer}
+.gsp-banner-btn.gsp-primary{color:var(--gsp-accent);background:color-mix(in srgb, var(--gsp-accent) 12%, transparent);font-weight:600}
+.gsp-banner-btn:hover:enabled{color:var(--gsp-text);background:var(--gsp-elevated)}
+.gsp-banner[data-tier="tiny"] .gsp-banner-btn{padding:0}
+.gsp-banner-title .gsp-icon{margin-right:4px}
 .gsp-check{flex:none;margin:0 2px 0 0;accent-color:var(--gsp-accent)}
-.gsp-actions{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--gsp-border);flex:none}
-.gsp-act{font-size:12px;padding:3px 8px}
-.gsp-act.gsp-risk{color:var(--gsp-danger);border-color:var(--gsp-danger)}
-.gsp-act-sep{flex:none;width:1px;background:var(--gsp-border);margin:2px 3px}
-.gsp-actioncard{width:100%;border:1px solid var(--gsp-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gsp-bg)}
-.gsp-actioncard.gsp-danger{border-color:var(--gsp-danger)}
-.gsp-card-title{font-size:13px;font-weight:600;color:var(--gsp-text);margin-bottom:5px}
-.gsp-card-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
-.gsp-param{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--gsp-text2);margin:6px 0}
-.gsp-msg-row{display:flex;gap:6px;align-items:center}
+.gsp-actions{display:flex;flex-wrap:wrap;gap:4px;padding:8px 8px;border-bottom:1px solid var(--gsp-border);flex:none}
+.gsp-act{font-size:12px;padding:4px 8px}
+.gsp-act.gsp-risk{color:var(--gsp-danger);background:color-mix(in srgb, var(--gsp-danger) 12%, var(--gsp-bg));border-color:transparent}
+.gsp-act-sep{flex:none;width:1px;background:var(--gsp-border);margin:2px 4px}
+.gsp-actioncard{width:100%;border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-card);padding:var(--gsp-space-3);margin-top:4px;background:var(--gsp-surface)}
+.gsp-actioncard.gsp-danger{border-inline-start:2px solid var(--gsp-danger)}
+.gsp-card-title{font-size:13px;font-weight:600;color:var(--gsp-text);margin-bottom:4px}
+.gsp-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.gsp-param{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--gsp-text2);margin:8px 0}
+.gsp-msg-row{display:flex;gap:8px;align-items:center}
 .gsp-msg-row .gsp-input{flex:1;min-width:0}
-.gsp-input{background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:7px;color:var(--gsp-text);padding:7px 10px;font-size:12px;width:100%;font-family:inherit}
-.gsp-input:focus{outline:none;border-color:var(--gsp-accent)}
-.gsp-opt{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--gsp-text);margin:3px 0;cursor:pointer}
+.gsp-input{background:var(--gsp-bg);border:1px solid var(--gsp-border2);border-radius:var(--gsp-radius-control);color:var(--gsp-text);padding:8px 12px;font:inherit;font-size:12px;width:100%;min-width:0}
+.gsp-input:focus{outline:2px solid color-mix(in srgb, var(--gsp-accent) 26%, transparent);outline-offset:0;border-color:var(--gsp-accent)}
+.gsp-opt{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--gsp-text);margin:4px 0;cursor:pointer}
 .gsp-opt input{margin-top:2px;accent-color:var(--gsp-accent)}
 .gsp-opt-hint{display:block;color:var(--gsp-text2);font-size:11px}
-.gsp-term{background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:6px 8px;margin:6px 0;font-family:var(--gsp-mono);font-size:11px;max-height:200px;overflow:auto}
+.gsp-term{background:var(--gsp-bg);border:1px solid var(--gsp-border);border-radius:10px;padding:8px;margin:8px 0;font-family:var(--gsp-mono);font-size:11px;max-height:200px;overflow:auto}
 .gsp-term-cmd{color:var(--gsp-accent);white-space:pre-wrap;margin:0}
 .gsp-term-out{color:var(--gsp-text2);white-space:pre-wrap;margin:2px 0}
 .gsp-term-err{color:var(--gsp-danger);white-space:pre-wrap;margin:2px 0}
-.gsp-runresult{width:100%;border:1px solid var(--gsp-border);border-radius:9px;padding:10px 12px;margin-top:4px;background:var(--gsp-bg1)}
-.gsp-runresult-head{display:flex;align-items:center;gap:6px}
+.gsp-runresult{width:100%;border-radius:var(--gsp-radius-card);padding:var(--gsp-space-3);margin-top:4px;background:var(--gsp-surface)}
+.gsp-runresult-head{display:flex;align-items:center;gap:8px}
 .gsp-ok{color:var(--gsp-success)}
 .gsp-bad{color:var(--gsp-danger)}
-.gsp-btn.gsp-go{color:var(--gsp-success);border-color:var(--gsp-success)}
-.gsp-btn.gsp-go:hover{background:var(--gsp-bg2)}
-.gsp-btn.gsp-ghost{color:var(--gsp-text2)}
-.gsp-btn.gsp-small{padding:4px 9px;font-size:12px;min-height:28px}
+.gsp-btn.gsp-go{color:var(--gsp-success);background:color-mix(in srgb, var(--gsp-success) 12%, var(--gsp-bg));border-color:transparent}
+.gsp-btn.gsp-go:hover{background:color-mix(in srgb, var(--gsp-success) 18%, var(--gsp-bg))}
+.gsp-btn.gsp-ghost{color:var(--gsp-text2);background:transparent;border-color:transparent}
+.gsp-btn.gsp-ghost:hover:enabled{background:var(--gsp-elevated)}
+.gsp-btn.gsp-small{padding:4px 8px;font-size:12px;min-height:28px}
 .gsp-sec-h{font-size:13px;color:var(--gsp-text);margin:4px 2px 8px}
-.gsp-config{border:1px solid var(--gsp-warn);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--gsp-bg1)}
+.gsp-config{border-radius:var(--gsp-radius-card);padding:8px 12px;margin:8px 0;background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface))}
 .gsp-config-title{font-size:13px;font-weight:600;color:var(--gsp-text);margin-bottom:4px}
-.gsp-stash-item{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--gsp-border);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}
-.gsp-stash-ref{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:var(--gsp-bg1);border-radius:5px;padding:1px 5px;flex:none}
+.gsp-stash-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--gsp-radius-card);background:var(--gsp-surface);margin-bottom:8px;flex-wrap:wrap}
+.gsp-stash-ref{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-accent);background:color-mix(in srgb, currentColor 12%, transparent);border-radius:var(--gsp-radius-pill);padding:0 8px;flex:none}
 .gsp-stash-subj{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-stash-meta{font-size:11px;color:var(--gsp-text2);flex:none}
-.gsp-stash-intro{display:block;width:240px;max-width:100%;height:auto;margin:-2px auto 10px;overflow:visible}
+.gsp-stash-intro{display:block;width:240px;max-width:100%;height:auto;margin:-2px auto 12px;overflow:visible}
 .gsp-stash-intro .gsp-sa-cap{font-size:9px;fill:var(--gsp-text3);text-anchor:middle}
 .gsp-stash-intro .gsp-sa-status{font-size:10px;fill:var(--gsp-text2);text-anchor:middle}
 .gsp-stash-intro .gsp-sa-chip{transform-box:fill-box;transform-origin:center;animation:gsp-sa-fly 4.5s ease-in-out infinite}
@@ -1668,276 +1710,290 @@ window.__ModuleLoader__.load({
 /* 草稿箱演示按产品要求始终播放，不跟随系统“减少动态效果”。 */
 .gsp-stash-guide{padding:2px 2px 4px;border-bottom:1px solid var(--gsp-border);margin-bottom:8px}
 .gsp-stash-lead{margin:0 auto 2px;max-width:300px;text-align:center;font-size:12px;line-height:1.55;color:var(--gsp-text2)}
-.gsp-stash-pick{border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);padding:8px;margin:0 2px;text-align:left}
-.gsp-stash-sec-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--gsp-text2)}
+.gsp-stash-pick{border-radius:var(--gsp-radius-card);background:var(--gsp-surface);padding:var(--gsp-space-3);text-align:left}
+.gsp-stash-sec-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--gsp-text2)}
 .gsp-stash-sec-title:before{content:"";width:3px;height:10px;border-radius:2px;background:var(--gsp-accent);flex:none}
-.gsp-stash-pick-title{margin:0 0 6px}
+.gsp-stash-pick-title{margin:0 0 8px}
 .gsp-stash-pick-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .gsp-stash-all{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--gsp-text2);cursor:pointer;flex:none}
 .gsp-stash-pick-count{font-size:11px;color:var(--gsp-text3);flex:1;min-width:80px}
-.gsp-stash-pick-list{max-height:156px;overflow:auto;border-top:1px solid var(--gsp-border);padding-top:3px}
-.gsp-stash-file{display:flex;align-items:center;gap:5px;padding:3px 2px;border-radius:4px;font-size:12px;cursor:pointer}
-.gsp-stash-file:hover{background:var(--gsp-bg2)}
+.gsp-stash-pick-list{max-height:156px;overflow:auto;border-top:1px solid var(--gsp-border);padding-top:4px}
+.gsp-stash-file{display:flex;align-items:center;gap:4px;padding:4px 2px;border-radius:4px;font-size:12px;cursor:pointer}
+.gsp-stash-file:hover{background:var(--gsp-elevated)}
 .gsp-stash-file-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text)}
 .gsp-stash-file .gsp-badge{font-size:10px;line-height:15px}
-.gsp-stash-pick-note{margin:5px 0 0;font-size:11px;line-height:1.4;color:var(--gsp-text3)}
-.gsp-stash-pick-empty{margin:0;text-align:center;font-size:12px;color:var(--gsp-text2);padding:6px 0}
-.gsp-stash-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
-.gsp-stash-list-title:before{background:var(--gsp-purple)}
+.gsp-stash-pick-note{margin:4px 0 0;font-size:11px;line-height:1.4;color:var(--gsp-text3)}
+.gsp-stash-pick-empty{margin:0;text-align:center;font-size:12px;color:var(--gsp-text2);padding:8px 0}
+.gsp-stash-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.gsp-stash-list-title:before{background:var(--gsp-teal)}
 .gsp-stash-list-count{font-size:11px;color:var(--gsp-text3);flex:none}
-.gsp-stash-list-empty{margin:0;padding:8px 10px;border:1px dashed var(--gsp-border);border-radius:8px;text-align:center;font-size:12px;color:var(--gsp-text3);background:var(--gsp-bg1)}
+.gsp-stash-list-empty{margin:0;padding:12px;border-radius:var(--gsp-radius-card);text-align:center;font-size:12px;color:var(--gsp-text2);background:var(--gsp-surface)}
 `
 
     // ── 阶段 3：冲突卡片 / 诊断 / 指令栏 / 设置行 ─────────────────────────────
     const GSP_P3_CSS = `
-.gsp-nl{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none}
-.gsp-nl input{flex:1;min-width:0;padding:7px 10px;font-size:12px;border:1px solid var(--gsp-border);border-radius:6px;background:var(--gsp-bg1);color:var(--gsp-text);font-family:inherit}
-.gsp-nl input:focus{outline:1px solid var(--gsp-accent);border-color:var(--gsp-accent)}
-.gsp-nl-hint{font-size:11px;color:var(--gsp-text3);padding:2px 10px 0;flex:none}
-.gsp-nl-prev{margin:6px 10px 8px;padding:8px 10px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);flex:none}
-.gsp-nl-prev .gsp-card-title{font-size:12px;font-weight:600;margin-bottom:4px}
-.gsp-nl-prev code{display:block;font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text2);word-break:break-all;margin:2px 0}
-.gsp-conflict-card{margin:8px 0;padding:8px 10px;border:1px solid var(--gsp-warn);border-radius:8px;background:var(--gsp-warn-bg,rgba(210,153,34,.08))}
+.gsp-nl-prev{margin:8px 12px;padding:12px;border-radius:var(--gsp-radius-card);background:var(--gsp-surface);flex:none}
+.gsp-conflict-card{margin:8px 0;padding:12px;border-radius:var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface))}
 .gsp-cblock{border-top:1px dashed var(--gsp-border);padding:6px 0}
 .gsp-cblock:first-of-type{border-top:0;padding-top:2px}
 .gsp-cblock-head{font-size:12px;color:var(--gsp-text2)}
 .gsp-cside{font-size:11.5px;color:var(--gsp-text3);margin-top:2px;display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden}
 .gsp-cprev{font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .gsp-cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.gsp-pill.gsp-src{font-size:11px;padding:0 5px;border-radius:5px;border:1px solid var(--gsp-border);color:var(--gsp-text3);line-height:14px}
-.gsp-pill.gsp-src.gsp-src-agent{color:var(--gsp-accent);border-color:var(--gsp-accent)}
+.gsp-pill.gsp-src{font-size:11px;padding:0 8px;line-height:16px}
+.gsp-pill.gsp-src.gsp-src-agent{color:var(--gsp-accent)}
 .gsp-cfg{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:11.5px;color:var(--gsp-text3);border-bottom:1px solid var(--gsp-border);flex:none;flex-wrap:wrap}
 .gsp-cfg label{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--gsp-text2)}
 .gsp-cfg input{accent-color:var(--gsp-accent);width:12px;height:12px}
 .gsp-diag{margin-top:6px}
-.gsp-diag textarea{width:100%;box-sizing:border-box;min-height:64px;font-family:var(--gsp-mono);font-size:11.5px;padding:6px;border:1px solid var(--gsp-border);border-radius:6px;background:var(--gsp-bg1);color:var(--gsp-text2)}
+.gsp-diag textarea{width:100%;box-sizing:border-box;min-height:64px;font-family:var(--gsp-mono);font-size:11.5px;padding:6px;border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-control);background:var(--gsp-surface);color:var(--gsp-text2)}
 .gsp-guide{margin-top:8px}
 .gsp-guide-toggle{padding:0;background:none;border:0;color:var(--gsp-accent);font-size:11.5px;cursor:pointer;text-align:left}
-.gsp-guide-body{margin-top:4px;padding:6px 9px;border:1px dashed var(--gsp-border);border-radius:6px;background:var(--gsp-bg1)}
+.gsp-guide-body{margin-top:4px;padding:8px;border-radius:10px;background:var(--gsp-surface)}
 .gsp-guide-format{margin:4px 0 0;font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text2);white-space:pre-wrap;word-break:break-all}
-.gsp-guide textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;font:11.5px/1.45 var(--gsp-mono);color:var(--gsp-text2);background:var(--gsp-bg2);border:1px solid var(--gsp-border);border-radius:6px;padding:6px 8px;resize:vertical}
+.gsp-guide textarea{width:100%;box-sizing:border-box;min-height:54px;margin-top:6px;font:11.5px/1.45 var(--gsp-mono);color:var(--gsp-text2);background:var(--gsp-elevated);border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-control);padding:6px 8px;resize:vertical}
 `
 
     // ── 真正的地铁图版式：左轨道 + 右存档条 ─────────────────────────────────
     const GSP_MAP_CSS = `
-.gsp-gsum{padding:0 2px 6px;font-size:11px;color:var(--gsp-text3);flex:none}
+.gsp-gsum{padding:0 2px 8px;font-size:11px;color:var(--gsp-text3);flex:none}
 .gsp-gtrack{position:relative;width:100%}
 .gsp-gsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .gsp-wires path{transition:opacity .15s ease}
 .gsp-slot-abs{position:absolute;right:0;display:flex;align-items:center;min-width:0}
 .gsp-slot-abs .gsp-save{flex:1;min-width:0}
-.gsp-gtrack .gsp-save{align-items:stretch;padding:4px 8px;border:1px solid transparent;border-left-width:2px;border-left-style:solid;border-radius:8px;background:transparent;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;cursor:pointer}
-.gsp-gtrack .gsp-save:hover{background:var(--gsp-bg1);border-color:var(--gsp-border)}
-.gsp-gtrack .gsp-save.gsp-on{background:var(--gsp-bg2);border-color:var(--gsp-border2)}
+.gsp-gtrack .gsp-save{align-items:stretch;padding:4px 8px;border:1px solid transparent;border-left-width:2px;border-left-style:solid;border-radius:10px;background:transparent;display:flex;flex-direction:column;justify-content:center;gap:2px;box-sizing:border-box;cursor:pointer}
+.gsp-gtrack .gsp-save.gsp-head{background:color-mix(in srgb, var(--gsp-accent) 8%, var(--gsp-bg))}
+.gsp-gtrack .gsp-save:hover{background:var(--gsp-surface);border-color:var(--gsp-border)}
+.gsp-gtrack .gsp-save.gsp-on{background:var(--gsp-elevated);border-color:var(--gsp-border2)}
 .gsp-gtrack .gsp-save.gsp-wip{border-style:dashed}
-.gsp-gtrack .gsp-save-top{gap:6px}
+.gsp-gtrack .gsp-save-top{gap:8px}
 .gsp-gtrack .gsp-save-sub{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .gsp-gtrack .gsp-save-num{font-size:11px;color:var(--gsp-text3);flex:none;font-family:var(--gsp-mono)}
-.gsp-gtrack .gsp-save-meta{gap:6px;font-size:11px;color:var(--gsp-text3);flex-wrap:nowrap;overflow:hidden}
+.gsp-gtrack .gsp-save-meta{gap:4px;font-size:11px;color:var(--gsp-text3);flex-wrap:nowrap;overflow:hidden}
 .gsp-gtrack .gsp-save-meta .gsp-pill{flex:none}
-.gsp-gapchip{margin-right:6px;font-size:11px;color:var(--gsp-text3);border:1px dashed var(--gsp-border2);border-radius:6px;padding:1px 5px;flex:none}
-.gsp-pill.gsp-tag::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;background:currentColor;transform:rotate(45deg);vertical-align:1px}
-.gsp-pill.gsp-remote::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.2px solid currentColor;vertical-align:1px}
-.gsp-pill.gsp-merge::before{content:'';display:inline-block;width:5px;height:5px;margin-right:4px;border-radius:50%;border:1.4px solid currentColor;box-shadow:0 0 0 1.5px var(--gsp-bg),0 0 0 2.6px currentColor;vertical-align:1px}
-.gsp-pill.gsp-here{background:var(--gsp-accent);color:var(--gsp-bg);border-color:transparent}
+.gsp-gapchip{margin-right:8px;font-size:11px;color:var(--gsp-text3);border:1px dashed var(--gsp-border2);border-radius:var(--gsp-radius-control);padding:1px 4px;flex:none}
+.gsp-pill.gsp-tag::before{content:'';width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
+.gsp-pill.gsp-remote::before{content:'';width:5px;height:5px;border-radius:50%;border:1.2px solid currentColor}
+.gsp-pill.gsp-merge::before{content:'';width:5px;height:5px;border-radius:50%;border:1.4px solid currentColor;box-shadow:0 0 0 1.5px var(--gsp-bg),0 0 0 2.6px currentColor}
+.gsp-pill.gsp-here{color:var(--gsp-accent);font-weight:600}
 `
 
     // ── 仓库目录选择器 ─────────────────────────────────────────────────────────
     const GSP_DIR_CSS = `
-.gsp-dirwrap{padding:0 0 6px}
-.gsp-repopath{display:flex;align-items:center;gap:4px;margin:0 2px 6px;padding:3px 8px;border-radius:6px;background:var(--gsp-bg1);border:1px solid var(--gsp-border);font-size:12px;color:var(--gsp-text2);min-width:0}
+.gsp-repopath{display:flex;align-items:center;gap:4px;margin:0 2px 8px;padding:4px 8px;border-radius:var(--gsp-radius-control);background:var(--gsp-surface);border:1px solid var(--gsp-border);font-size:12px;color:var(--gsp-text2);min-width:0}
 .gsp-repopath-label{flex:none;color:var(--gsp-text3)}
 .gsp-repopath-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);color:var(--gsp-text)}
-.gsp-dirpick{border:1px solid var(--gsp-border);border-radius:10px;background:var(--gsp-bg1);padding:8px 10px;margin:0 0 8px;box-sizing:border-box;max-width:100%;min-width:0}
-.gsp-dirpick-compact{margin:0 0 6px}
-.gsp-dir-head{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gsp-text);margin-bottom:4px}
-.gsp-dir-hint{margin:0 0 6px;font-size:11.5px;line-height:1.5;color:var(--gsp-text3)}
-.gsp-dir-cur{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gsp-text3);margin:2px 0 3px;min-width:0}
+.gsp-dirpick{border-radius:var(--gsp-radius-card);background:var(--gsp-surface);padding:12px;margin:0 0 8px;box-sizing:border-box;max-width:100%;min-width:0}
+.gsp-dirpick-compact{margin:0 0 8px}
+.gsp-dir-head{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gsp-text);margin-bottom:4px}
+.gsp-dir-hint{margin:0 0 8px;font-size:11.5px;line-height:1.5;color:var(--gsp-text3)}
+.gsp-dir-cur{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gsp-text3);margin:2px 0 4px;min-width:0}
 .gsp-dir-cur-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono);color:var(--gsp-text2)}
-.gsp-dir-crumb{display:block;font-size:11px;color:var(--gsp-text3);margin-bottom:6px;word-break:break-all}
+.gsp-dir-crumb{display:block;font-size:11px;color:var(--gsp-text3);margin-bottom:8px;word-break:break-all}
 .gsp-dir-note{font-size:11.5px;color:var(--gsp-text3);padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-dir-found{color:var(--gsp-accent)}
-.gsp-dir-list{max-height:240px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:4px 0 6px;min-width:0}
-.gsp-dir-row{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;overflow:hidden}
-.gsp-dir-row:hover{background:var(--gsp-bg2)}
+.gsp-dir-list{max-height:240px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:4px 0 8px;min-width:0}
+.gsp-dir-row{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:4px 8px;border:0;border-radius:var(--gsp-radius-control);background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;overflow:hidden}
+.gsp-dir-row:hover{background:var(--gsp-elevated)}
 .gsp-dir-row.gsp-is-repo{font-weight:600}
-.gsp-dir-icon{width:8px;height:8px;flex:none;border-radius:1.5px;background:var(--gsp-text3);opacity:.7}
-.gsp-dir-row.gsp-is-repo .gsp-dir-icon{background:var(--gsp-accent);opacity:1}
+.gsp-dir-icon{color:var(--gsp-text3)}
+.gsp-dir-row.gsp-is-repo .gsp-dir-icon{color:var(--gsp-accent)}
 .gsp-dir-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-dir-foot{display:flex;justify-content:flex-end;gap:6px;min-width:0}
+.gsp-dir-foot{display:flex;justify-content:flex-end;gap:8px;min-width:0}
 .gsp-dir-row{display:flex;align-items:center;gap:2px;padding:0 2px 0 0;background:transparent;border:0;width:100%;max-width:100%;box-sizing:border-box}
-.gsp-dir-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:6px;background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;overflow:hidden}
-.gsp-dir-row:hover .gsp-dir-main{background:var(--gsp-bg2)}
-.gsp-dir-row.gsp-sel .gsp-dir-main{background:var(--gsp-bg2);box-shadow:inset 0 0 0 1px var(--gsp-accent)}
-.gsp-dir-enter{flex:none;border:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text3);border-radius:6px;font-size:11px;line-height:1.7;padding:0 5px;cursor:pointer;font-family:inherit}
+.gsp-dir-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:4px 8px;border:0;border-radius:var(--gsp-radius-control);background:transparent;color:var(--gsp-text);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;overflow:hidden}
+.gsp-dir-row:hover .gsp-dir-main{background:var(--gsp-elevated)}
+.gsp-dir-row.gsp-sel .gsp-dir-main{background:var(--gsp-elevated);box-shadow:inset 0 0 0 1px var(--gsp-accent)}
+.gsp-dir-enter{display:inline-flex;align-items:center;gap:4px;flex:none;border:0;background:transparent;color:var(--gsp-text2);border-radius:var(--gsp-radius-control);font:inherit;font-size:11px;line-height:20px;padding:0 8px;cursor:pointer}
 .gsp-dir-enter:hover{color:var(--gsp-accent);border-color:var(--gsp-accent)}
-.gsp-dir-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:2px}
-.gsp-mini{padding:2px 6px;font-size:11.5px}
-.gsp-cwd{display:inline-flex;align-items:center;gap:4px;max-width:120px;padding:1px 7px;border-radius:999px;border:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text3);font:inherit;font-size:11px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-cwd:hover{color:var(--gsp-text);border-color:var(--gsp-border2)}
-.gsp-pill.gsp-repo{color:var(--gsp-success);border-color:var(--gsp-success)}
+.gsp-dir-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:2px}
+.gsp-btn.gsp-mini-btn{padding:4px 8px;font-size:11.5px}
+.gsp-cwd{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:144px;height:28px;padding:0 8px;border-radius:var(--gsp-radius-control);border:0;background:var(--gsp-surface);color:var(--gsp-text2);font:inherit;font-size:12px;cursor:pointer}
+.gsp-cwd-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-cwd:hover{color:var(--gsp-text);background:var(--gsp-elevated)}
+.gsp-pill.gsp-repo{color:var(--gsp-success)}
 .gsp-dir-crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `
 
-    // 方案 A：主菜单大厅 / 专页。三档按钮尺寸 + 七种语义色，全部走主题变量。
+    // 工作台与详情视图共用的卡片、按钮和状态色。
     const GSP_HUB_CSS = `
-.gsp-hub{flex:1;min-height:0;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:8px 10px 16px;box-sizing:border-box}
-.gsp-hub>*{flex:none;min-width:0}
-.gsp-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-.gsp-hub-status{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
-.gsp-hub-status strong{font-size:17px;line-height:1.45}
-.gsp-hub-branch,.gsp-hub-diff,.gsp-hub-count,.gsp-hub-latest time{font-family:var(--gsp-mono);font-size:11.5px}
-.gsp-hub-branch{color:var(--gsp-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-hub-diff{display:flex;gap:6px}
-.gsp-hero-clean{color:var(--gsp-success)}
-.gsp-hero-add{color:var(--gsp-add)}
-.gsp-hero-del{color:var(--gsp-del)}
-.gsp-hub-latest{flex-basis:100%;min-width:0;display:flex;align-items:baseline;gap:6px;color:var(--gsp-text3);font-size:12px}
+.gsp-repo-branch{display:flex;align-items:center;flex:1 1 auto;gap:4px;min-width:0}
+.gsp-repo-branch button{flex:0 1 auto;min-width:0;max-width:100%;height:24px;border-radius:var(--gsp-radius-pill)}
+.gsp-branch-pill,.gsp-dock-run,.gsp-text-btn,.gsp-head-tool,.gsp-head-sync{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--gsp-text2);font:inherit;border:0;background:transparent;cursor:pointer}
+.gsp-branch-pill{padding:0 6px;color:color-mix(in srgb, var(--gsp-teal) 65%, var(--gsp-text));background:color-mix(in srgb, var(--gsp-teal) 12%, transparent);font:11px var(--gsp-mono)}
+.gsp-head-tool,.gsp-head-sync{height:28px;min-width:24px;padding:2px 4px;border-radius:7px;flex:none}
+.gsp-head-sync{gap:2px}
+.gsp-head-tool:hover,.gsp-head-sync:hover,.gsp-text-btn:hover,.gsp-branch-pill:hover{background:var(--gsp-elevated);color:var(--gsp-text)}
+.gsp-sync-counts{display:inline-flex;align-items:center;align-self:flex-start;gap:1px;padding:0 2px;font-size:10px;line-height:14px;white-space:nowrap;color:var(--gsp-accent)}
+.gsp-head .gsp-mode{gap:0;padding:2px;border-radius:var(--gsp-radius-pill)}
+.gsp-head .gsp-mode-btn{padding:2px 5px;font-size:11px;line-height:18px;border-radius:var(--gsp-radius-pill)}
+.gsp-popover{position:absolute;inset-inline:8px;top:calc(100% - 1px);z-index:2;max-width:360px;max-height:min(65vh,460px);overflow:auto;overscroll-behavior:contain;padding:8px;background:var(--gsp-surface);border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-card);box-shadow:0 8px 24px var(--gsp-border2)}
+.gsp-popover .gsp-dirpick{margin:0;padding:4px}.gsp-popover .gsp-branch-list{max-height:180px}
+.gsp-branch-heading,.gsp-branch-choice{display:flex;align-items:center;gap:4px}.gsp-branch-heading{justify-content:space-between}.gsp-branch-choice .gsp-branch-row{width:auto;min-width:0;flex:1;justify-content:flex-start}.gsp-branch-choice>.gsp-text-btn{flex:none}
+.gsp-branch-caption{color:var(--gsp-text2);font-size:12px;overflow-wrap:anywhere;padding:4px}
+.gsp-popover summary{cursor:pointer}.gsp-pop-actions,.gsp-dock-chips,.gsp-files-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.gsp-pop-actions{margin-top:8px}
+.gsp-tabs{flex:none;display:flex;gap:4px;margin:8px 12px;padding:3px;border-radius:10px;background:var(--gsp-surface)}
+.gsp-tabs button{flex:1;min-width:0;min-height:28px;padding:2px 4px;border:0;border-radius:7px;font:inherit;font-weight:500;font-size:12px;color:var(--gsp-text2);background:transparent;cursor:pointer}
+.gsp-tabs button[aria-selected="true"]{background:var(--gsp-bg);box-shadow:0 1px 4px var(--gsp-border);color:var(--gsp-text);font-weight:650}
+.gsp-tabs button:hover{color:var(--gsp-text);background:var(--gsp-elevated)}
+.gsp-vault-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 12px 4px;flex-wrap:wrap}
+.gsp-tabs-inner{margin:0}.gsp-tabs-inner button{flex:auto;padding:2px 8px;min-height:24px}
+.gsp-pane{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.gsp-workspace{gap:12px;padding:0 12px 12px}
+.gsp-workspace>*{flex:none;min-width:0}
+.gsp-command-dock{container-type:inline-size;display:flex;flex-direction:column;gap:8px;padding:12px;min-width:0;background:var(--gsp-surface);border-radius:var(--gsp-radius-card)}
+.gsp-dock-heading,.gsp-files-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gsp-dock-heading{justify-content:space-between}.gsp-dock-heading strong,.gsp-files-head strong{font-weight:650;font-size:13px}
+.gsp-text-btn{padding:2px 4px;border-radius:7px;min-height:24px;font-size:12px}
+.gsp-dock-input{display:flex;align-items:center;gap:4px;padding:2px 4px;background:var(--gsp-bg);border:1px solid var(--gsp-border2);border-radius:var(--gsp-radius-control)}
+.gsp-dock-input:focus-within{outline:1px solid var(--gsp-accent)}
+.gsp-dock-input .gsp-input{flex:1;min-width:0;min-height:32px;padding:4px;border:0;background:transparent;outline:none}
+.gsp-dock-input select{max-width:35%;font:inherit;font-size:11px;color:var(--gsp-text2);background:var(--gsp-surface);padding:2px;border:0;border-radius:7px}
+.gsp-dock-chips .gsp-ai-chip{display:inline-flex;align-items:center;gap:4px;margin:0;background:var(--gsp-bg)}
+.gsp-dock-actions{position:relative;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.gsp-hub-primary{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;min-width:0;max-width:100%;padding:4px 10px;border:0;border-radius:var(--gsp-radius-control);font:inherit;font-weight:600;cursor:pointer;background:color-mix(in srgb, var(--gsp-tone) 14%, var(--gsp-surface));color:color-mix(in srgb, var(--gsp-tone) 60%, var(--gsp-text));box-shadow:inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-label-on-color,var(--gsp-bg)) 20%, transparent)}
+.gsp-hub-primary:hover{background:color-mix(in srgb, var(--gsp-tone) 20%, var(--gsp-surface))}
+.gsp-dock-run{min-height:28px;padding:2px 8px;border-radius:var(--gsp-radius-pill);background:var(--gsp-elevated);font-size:12px}
+.gsp-dock-style{min-width:0;max-width:100%}.gsp-dock-style .gsp-style-bar{margin:0}.gsp-dock-style .gsp-style-pill{max-width:124px;font-size:11px}
+.gsp-dock-style .gsp-style-pop{position:absolute;inset-inline:0;top:100%;margin:4px 0 0;z-index:1;box-shadow:0 4px 12px var(--gsp-border2)}
+.gsp-dock-label,.gsp-style-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (min-width:268px){
+  .gsp-dock-actions{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content) minmax(48px,1fr)}
+  .gsp-dock-actions>button{min-width:0}
+  .gsp-dock-style .gsp-style-pill{max-width:min(100%,124px)}
+}
+.gsp-dock-scope,.gsp-dock-status{color:var(--gsp-text2);font-size:11.5px}
+.gsp-command-dock .gsp-nl-prev{margin:0;background:var(--gsp-bg)}
+.gsp-hub-diff,.gsp-hub-latest time{font:11.5px var(--gsp-mono);font-variant-numeric:tabular-nums}
+.gsp-hub-diff{display:flex;gap:4px}
+.gsp-hero-clean{color:var(--gsp-success)}.gsp-hero-add{color:var(--gsp-add)}.gsp-hero-del{color:var(--gsp-del)}
+.gsp-hub-latest{display:flex;align-items:center;width:100%;border:0;background:transparent;text-align:start;padding:4px 0;font:inherit;cursor:pointer;gap:8px;color:var(--gsp-text3);font-size:12px;min-width:0;margin-top:8px}
+.gsp-hub-latest:hover .gsp-hub-subject{color:var(--gsp-accent)}
 .gsp-hub-latest>span:first-child,.gsp-hub-latest time{flex:none}
-.gsp-hub-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text2)}
-.gsp-hub-next{min-width:0}
-.gsp-hub-primary,.gsp-hub-command,.gsp-hub-link{box-sizing:border-box;font:inherit;cursor:pointer;text-align:left}
-.gsp-hub-primary,.gsp-hub-pending{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:9px;padding:13px 14px;line-height:1.4;font-size:14px;font-weight:600}
-.gsp-hub-primary{border:1px solid var(--gsp-tone);background:var(--gsp-tone);color:var(--gsp-bg)}
-@supports (color:contrast-color(white)){.gsp-hub-primary{color:contrast-color(var(--gsp-tone))}}
-.gsp-hub-primary:hover{box-shadow:inset 0 0 0 1px currentColor}
-.gsp-hub-pending{box-sizing:border-box;color:var(--gsp-text);background:var(--gsp-bg2)}
-.gsp-hub-hint,.gsp-hub-scope{font-size:12.5px;line-height:1.5;color:var(--gsp-text2);overflow-wrap:anywhere}
-.gsp-hub-hint{margin-top:5px}
-.gsp-hub-manual{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--gsp-border);padding-top:9px}
-.gsp-hub-scope{flex-basis:100%}
-.gsp-hub-nav{display:flex;flex-direction:column;border:1px solid var(--gsp-border);border-radius:9px;overflow:hidden}
-.gsp-hub-link{display:flex;align-items:center;gap:10px;min-width:0;width:100%;min-height:46px;padding:9px 12px;border:0;background:var(--gsp-bg1);color:var(--gsp-text);line-height:1.45}
-.gsp-hub-link+.gsp-hub-link{border-top:1px solid var(--gsp-border)}
-.gsp-hub-link:hover,.gsp-hub-command:hover{background:var(--gsp-bg2)}
-.gsp-hub-link:focus-visible{outline:2px solid var(--gsp-accent);outline-offset:-2px}
-.gsp-hub-icon,.gsp-tile-go{flex:none;width:20px;text-align:center;font-size:15px;color:var(--gsp-text3)}
-.gsp-hub-label{flex:1;min-width:0;overflow-wrap:anywhere}
-.gsp-hub-count{color:var(--gsp-text2);white-space:nowrap}
-.gsp-hub-command{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--gsp-border);border-radius:8px;background:transparent;color:var(--gsp-text2);font-size:13px}
-.gsp-hub-command>span{font-family:var(--gsp-mono);color:var(--gsp-text3)}
+.gsp-hub-subject{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text2)}
+.gsp-aibar-ctx>.gsp-icon{margin-inline-end:4px}
+.gsp-files-head{padding:4px 0 8px}.gsp-files-head .gsp-toggleset{margin-inline-start:auto}
+.gsp-file-tree{min-width:0}.gsp-files-foot{margin-top:8px;border-top:1px solid var(--gsp-border);padding-top:4px}
 .gsp-tile-main{font-weight:600;font-size:14px;line-height:1.35}
-.gsp-tile-sub{font-size:11.5px;line-height:1.4;color:var(--gsp-text2)}
 .gsp-tone-save{--gsp-tone:var(--gsp-success)}
-.gsp-tone-ai{--gsp-tone:var(--gsp-purple)}
+.gsp-tone-ai{--gsp-tone:var(--gsp-text2)}
 .gsp-tone-primary{--gsp-tone:var(--gsp-accent)}
 .gsp-tone-branch{--gsp-tone:var(--gsp-teal)}
 .gsp-tone-warn{--gsp-tone:var(--gsp-warn)}
 .gsp-tone-danger{--gsp-tone:var(--gsp-danger)}
 .gsp-tone-neutral{--gsp-tone:var(--gsp-text2)}
-.gsp-guard{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;margin-top:2px;border-radius:9px;border:1px solid color-mix(in srgb, var(--gsp-success) 35%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-success) 10%, var(--gsp-bg1));font-size:11.5px;color:var(--gsp-text2)}
-.gsp-guard-x{flex:1;min-width:0}
-.gsp-guard-confirm{display:flex;flex-direction:column;gap:5px;padding:8px;margin-top:2px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gsp-warn) 45%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 10%, var(--gsp-bg1))}
+.gsp-guard{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 -12px -12px;padding:6px 12px;border-radius:0 0 var(--gsp-radius-card) var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-success) 11%, var(--gsp-surface));font-size:12px;color:var(--gsp-text2)}
+.gsp-guard-x{min-width:0;overflow-wrap:anywhere}
+.gsp-guard>.gsp-guard-x{flex:1 1 auto}
+.gsp-guard-confirm{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface))}
 .gsp-guard-confirm .gsp-guard-title{font-weight:600;color:var(--gsp-text)}
 .gsp-guard-safe{color:var(--gsp-success);font-size:11.5px}
-.gsp-guard-actions{display:flex;gap:6px;flex-wrap:wrap}
-.gsp-tray{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid color-mix(in srgb, var(--gsp-purple) 55%, var(--gsp-border));border-radius:12px;background:color-mix(in srgb, var(--gsp-purple) 7%, var(--gsp-bg1));max-height:48vh;overflow:auto;flex:none}
-.gsp-tray-head{display:flex;align-items:center;gap:6px;min-width:0}
-.gsp-tray-title{font-weight:600;color:var(--gsp-purple);font-size:12.5px}
-.gsp-tray-count{padding:0 6px;border-radius:999px;background:color-mix(in srgb, var(--gsp-purple) 16%, var(--gsp-bg1));color:var(--gsp-purple);font-size:11px;line-height:16px}
+.gsp-guard-actions{display:flex;gap:4px;flex-wrap:wrap}
+.gsp-guard .gsp-text-btn{gap:2px;padding-inline:2px}
+.gsp-tray{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--gsp-radius-card);background:var(--gsp-surface);max-height:48vh;overflow:auto;flex:none}
+.gsp-tray-head{display:flex;align-items:center;gap:8px;min-width:0}
+.gsp-tray-title{font-weight:600;color:var(--gsp-text);font-size:13px}
+.gsp-tray-count{padding:0 8px;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, currentColor 12%, transparent);color:var(--gsp-text2);font-size:11px;line-height:16px}
 .gsp-tray-sp{flex:1}
-.gsp-tray-list{display:flex;flex-direction:column;gap:6px}
+.gsp-tray-list{display:flex;flex-direction:column;gap:8px}
 .gsp-review-page>.gsp-tray{flex:1;max-height:none;min-height:0;border:0;border-radius:0;background:var(--gsp-bg)}
 .gsp-review-page>.gsp-tray>.gsp-tray-head{display:none}
-.gsp-tray-card{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border-radius:10px;border:1px solid var(--gsp-border);background:var(--gsp-bg1)}
-.gsp-tray-card.gsp-danger{border-color:color-mix(in srgb, var(--gsp-danger) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-danger) 6%, var(--gsp-bg1))}
-.gsp-prop-head{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.gsp-tray-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;border-inline-start:2px solid var(--gsp-purple);background:var(--gsp-bg)}
+.gsp-review-page .gsp-tray-card{background:var(--gsp-surface)}
+.gsp-tray-card.gsp-danger{border-inline-start-color:var(--gsp-danger);background:color-mix(in srgb, var(--gsp-danger) 6%, var(--gsp-surface))}
+.gsp-prop-head{display:flex;align-items:flex-start;gap:8px;min-width:0}
 .gsp-prop-title{font-weight:600;font-size:13px;color:var(--gsp-text);min-width:0}
 .gsp-prop-sub{font-size:11.5px;color:var(--gsp-text2)}
-.gsp-prop-groups{display:flex;flex-direction:column;gap:6px}
-.gsp-prop-group{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg)}
-.gsp-prop-check{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+.gsp-prop-groups{display:flex;flex-direction:column;gap:8px}
+.gsp-prop-group{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:10px;background:var(--gsp-surface)}
+.gsp-prop-check{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0}
 .gsp-prop-body{display:flex;flex-direction:column;gap:4px;min-width:0}
-.gsp-prop-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gsp-prop-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .gsp-prop-msg{flex:1;min-width:0}
 .gsp-prop-reason{font-size:11.5px;color:var(--gsp-text3)}
-.gsp-prop-files{display:flex;flex-wrap:wrap;gap:3px}
-.gsp-prop-file{padding:0 5px;border-radius:5px;background:var(--gsp-bg2);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-prop-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-prop-files{display:flex;flex-wrap:wrap;gap:4px}
+.gsp-prop-file{padding:0 4px;border-radius:5px;background:var(--gsp-elevated);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-prop-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gsp-prop-ignore{color:var(--gsp-text3)}
-.gsp-prop-exclude{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px dashed color-mix(in srgb, var(--gsp-warn) 50%, var(--gsp-border));border-radius:8px;background:color-mix(in srgb, var(--gsp-warn) 7%, var(--gsp-bg1))}
-.gsp-prop-exclude-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
-.gsp-ai-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gsp-purple) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-purple) 12%, var(--gsp-bg1));color:var(--gsp-purple);font-size:11.5px;font-weight:600}
+.gsp-prop-exclude{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:10px;background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface))}
+.gsp-prop-exclude-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.gsp-ai-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, currentColor 10%, transparent);color:var(--gsp-text2);font-size:12px;font-weight:600}
 .gsp-ai-reason{font-size:11.5px;color:var(--gsp-text2);margin-top:2px}
-.gsp-ai-custom{margin:4px 0;padding:6px 7px;border-radius:7px;border:1px solid color-mix(in srgb, var(--gsp-purple) 35%, var(--gsp-border));background:var(--gsp-bg1);font-family:var(--gsp-mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
-.gsp-cai{display:flex;flex-direction:column;gap:4px;margin-top:5px;padding:6px 7px;border-radius:8px;border:1px solid color-mix(in srgb, var(--gsp-purple) 35%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-purple) 7%, var(--gsp-bg1))}
-.gsp-cai-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gsp-agent-note{display:flex;flex-direction:column;gap:5px;padding:8px 12px;border-bottom:1px solid var(--gsp-border);background:color-mix(in srgb, var(--gsp-accent) 7%, var(--gsp-bg1));font-size:12px;color:var(--gsp-text2);flex:none}
-.gsp-agent-note.gsp-ok{background:color-mix(in srgb, var(--gsp-success) 9%, var(--gsp-bg1));color:var(--gsp-success)}
+.gsp-ai-custom{margin:4px 0;padding:8px;border-radius:var(--gsp-radius-control);background:var(--gsp-elevated);font-family:var(--gsp-mono);font-size:11.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
+.gsp-cai{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;border-radius:10px;border-inline-start:2px solid var(--gsp-purple);background:var(--gsp-surface)}
+.gsp-cai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gsp-agent-note{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-bottom:1px solid var(--gsp-border);background:color-mix(in srgb, var(--gsp-accent) 7%, var(--gsp-surface));font-size:12px;color:var(--gsp-text2);flex:none}
+.gsp-agent-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gsp-agent-note.gsp-ok{background:color-mix(in srgb, var(--gsp-success) 9%, var(--gsp-surface));color:var(--gsp-success)}
 .gsp-agent-note textarea{width:100%;box-sizing:border-box;min-height:54px;resize:vertical;font-family:var(--gsp-mono);font-size:11.5px}
 .gsp-subpage{display:flex;flex-direction:column;flex:1;min-height:0}
-.gsp-subbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--gsp-border);flex:none;min-width:0}
-.gsp-subbar-title{font-weight:600;font-size:14px;color:var(--gsp-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-subbar-sp{flex:1}
-.gsp-files-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none;background:var(--gsp-bg1);font-size:12px}
-.gsp-files-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gsp-batchbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-subbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none;min-width:0}
+.gsp-subbar-title{flex:1;font-weight:600;font-size:14px;color:var(--gsp-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-files-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--gsp-border);flex:none;background:var(--gsp-surface);font-size:12px}
+.gsp-files-ctx:empty{display:none}
+.gsp-batchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gsp-batchbar-n{font-weight:600;color:var(--gsp-text2)}
-.gsp-branch-card{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1);min-width:0}
 .gsp-branch-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
-.gsp-branch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:10px 11px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg1);color:var(--gsp-text);font:inherit;font-size:13px;cursor:pointer;text-align:left;box-sizing:border-box}
-.gsp-branch-row:hover{border-color:var(--gsp-accent)}
+.gsp-branch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:8px 12px;border:0;border-radius:10px;background:var(--gsp-surface);color:var(--gsp-text);font:inherit;cursor:pointer;text-align:left}
+.gsp-branch-row:hover{background:var(--gsp-elevated)}
 .gsp-branch-name{font-family:var(--gsp-mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-branch-go{color:var(--gsp-accent);flex:none;font-size:12px}
-.gsp-set-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1)}
-.gsp-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:11px 0;border:0;border-bottom:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.gsp-set-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--gsp-radius-card);background:var(--gsp-surface)}
+.gsp-set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:12px 0;border:0;border-bottom:1px solid var(--gsp-border);background:transparent;color:var(--gsp-text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .gsp-set-row:last-child{border-bottom:0}
 .gsp-set-row:hover{color:var(--gsp-accent)}
 .gsp-set-hint{font-size:11.5px;color:var(--gsp-text3)}
-.gsp-btn[class*="gsp-tone-"]{border-color:color-mix(in srgb, var(--gsp-tone) 45%, var(--gsp-border));color:var(--gsp-tone)}
-.gsp-btn.gsp-tone-save{background:var(--gsp-success);border-color:var(--gsp-success);color:var(--gsp-bg)}
+.gsp-btn[class*="gsp-tone-"]{border-color:transparent;color:color-mix(in srgb, var(--gsp-tone) 74%, var(--gsp-text));background:color-mix(in srgb, var(--gsp-tone) 10%, var(--gsp-bg))}
+.gsp-btn.gsp-tone-save{background:color-mix(in srgb, var(--gsp-success) 14%, var(--gsp-bg))}
+.gsp-btn[class*="gsp-tone-"]:hover:enabled{background:color-mix(in srgb, var(--gsp-tone) 16%, var(--gsp-surface))}
 .gsp-btn.gsp-btn-view{border-color:var(--gsp-border);color:var(--gsp-text2);background:transparent}
-.gsp-btn.gsp-btn-view:hover{color:var(--gsp-text);border-color:var(--gsp-border2);background:var(--gsp-bg2)}
-.gsp-btn.gsp-btn-view::after{content:' ›';color:var(--gsp-text3)}
-.gsp-nl-title{font-weight:600;font-size:14px;margin-bottom:2px}
-.gsp-nl-sub{font-size:11.5px;color:var(--gsp-text3);margin-bottom:8px}
-.gsp-nl-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.gsp-rescue{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gsp-warn) 55%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-bg1));flex:none}
-.gsp-rescue.gsp-detached{border-color:color-mix(in srgb, var(--gsp-danger) 50%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-danger) 7%, var(--gsp-bg1))}
+.gsp-btn.gsp-btn-view:hover{color:var(--gsp-text);border-color:var(--gsp-border2);background:var(--gsp-elevated)}
+.gsp-rescue{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--gsp-radius-card);border-inline-start:2px solid var(--gsp-warn);background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface));flex:none}
+.gsp-rescue.gsp-detached{border-inline-start-color:var(--gsp-danger);background:color-mix(in srgb, var(--gsp-danger) 8%, var(--gsp-surface))}
 .gsp-rescue-title{font-weight:600;font-size:13px;line-height:1.45;color:var(--gsp-text)}
 .gsp-rescue-body{font-size:11.5px;line-height:1.55;color:var(--gsp-text2)}
-.gsp-rescue-actions{display:flex;flex-wrap:wrap;gap:6px}
-.gsp-safety{display:flex;flex-direction:column;gap:8px;margin:8px 10px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gsp-warn) 55%, var(--gsp-border));background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-bg1));flex:none}
+.gsp-rescue-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gsp-safety{display:flex;flex-direction:column;gap:8px;margin:8px 12px;padding:12px;border-radius:var(--gsp-radius-card);border-inline-start:2px solid var(--gsp-warn);background:color-mix(in srgb, var(--gsp-warn) 8%, var(--gsp-surface));flex:none}
 .gsp-safety-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
-.gsp-safety-row{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:11.5px;color:var(--gsp-text2)}
-.gsp-safety-tag{flex:none;padding:0 5px;border-radius:5px;background:var(--gsp-bg2);color:var(--gsp-text3);font-size:11px;line-height:16px}
+.gsp-safety-row{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:11.5px;color:var(--gsp-text2)}
+.gsp-safety-tag{flex:none;padding:0 8px;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, currentColor 12%, transparent);color:var(--gsp-warn);font-size:11px;line-height:16px}
 .gsp-safety-path{min-width:0;font-family:var(--gsp-mono);color:var(--gsp-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-safety-reason{flex:none;color:var(--gsp-text3)}
-.gsp-safety-actions{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-safety-actions{display:flex;flex-wrap:wrap;gap:8px}
 .gsp-safety-err{color:var(--gsp-danger);font-size:11.5px}
 /* ── 阶段 2：随手问 AI / 提议微调 ─────────────────────────────────────────── */
-.gsp-aibar{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px 10px;border-top:1px solid var(--gsp-border);background:var(--gsp-bg1);flex:none;min-width:0}
-.gsp-aibar-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.gsp-aibar-badge{flex:none;padding:1px 7px;border-radius:999px;border:1px solid color-mix(in srgb, var(--gsp-purple) 45%, var(--gsp-border));color:var(--gsp-purple);font-size:11px;line-height:17px}
+.gsp-aibar{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:8px 12px;border-top:1px solid var(--gsp-border);background:var(--gsp-surface);flex:none;min-width:0}
+.gsp-aibar-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.gsp-aibar-badge{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--gsp-text);font-size:12px;font-weight:600}
 .gsp-aibar-ctx{min-width:0;flex:1;font-size:11px;color:var(--gsp-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-aibar-chips{display:flex;flex-wrap:wrap;gap:6px}
-.gsp-ai-chip{flex:none;max-width:100%;padding:3px 9px;border:1px solid var(--gsp-border);border-radius:999px;background:var(--gsp-bg2);color:var(--gsp-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gsp-ai-chip:hover:not(:disabled){border-color:color-mix(in srgb, var(--gsp-purple) 55%, var(--gsp-border));color:var(--gsp-purple)}
+.gsp-aibar-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gsp-ai-chip{flex:none;max-width:100%;padding:4px 8px;border:0;border-radius:var(--gsp-radius-control);background:var(--gsp-bg);color:var(--gsp-text2);font:inherit;font-size:12px;line-height:16px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-ai-chip:hover:not(:disabled){background:var(--gsp-elevated);color:var(--gsp-text)}
 .gsp-ai-chip:disabled{opacity:.5;cursor:default}
-.gsp-aibar-input{display:flex;align-items:center;gap:6px;min-width:0}
+.gsp-aibar-input{display:flex;align-items:center;gap:8px;min-width:0}
 .gsp-aibar-input .gsp-input{flex:1;min-width:0}
-.gsp-refine{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--gsp-border)}
-.gsp-refine-row{display:flex;flex-wrap:wrap;gap:6px}
+.gsp-refine{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--gsp-border)}
+.gsp-refine-row{display:flex;flex-wrap:wrap;gap:8px}
 .gsp-refine .gsp-input{flex:1;min-width:0}
-.gsp-ai-cta{border-color:color-mix(in srgb, var(--gsp-purple) 60%, var(--gsp-border));color:var(--gsp-purple);background:color-mix(in srgb, var(--gsp-purple) 10%, var(--gsp-bg1))}
-.gsp-ai-cta:hover:not(:disabled){background:color-mix(in srgb, var(--gsp-purple) 18%, var(--gsp-bg1))}
-.gsp-hub .gsp-aibar{margin-top:10px;border-top:0;padding:0;background:transparent}
+.gsp-ai-cta{color:var(--gsp-text);background:var(--gsp-surface)}
+.gsp-ai-cta:hover:not(:disabled){background:var(--gsp-elevated)}
 .gsp-agent-note.gsp-pre{align-items:flex-start}
-.gsp-agent-prompt{width:100%;max-height:180px;overflow:auto;margin:4px 0 0;padding:8px 10px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.gsp-guard-sum{flex:none}
+.gsp-agent-prompt{width:100%;max-height:180px;overflow:auto;margin:4px 0 0;padding:8px 12px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font-family:var(--gsp-mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .gsp-style-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
-.gsp-style-opts{display:flex;flex-wrap:wrap;gap:6px}
-.gsp-style-opt{padding:5px 9px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease}
-.gsp-style-opt:hover:not(:disabled){border-color:var(--gsp-accent);color:var(--gsp-text)}
-.gsp-style-opt.gsp-on{border-color:var(--gsp-accent);background:color-mix(in srgb,var(--gsp-accent) 12%,var(--gsp-bg1));color:var(--gsp-text);font-weight:600}
+.gsp-style-opts{display:flex;flex-wrap:wrap;gap:8px}
+.gsp-style-opt{padding:4px 8px;border:1px solid var(--gsp-border);border-radius:8px;background:var(--gsp-bg);color:var(--gsp-text2);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:border-color .12s ease}
+.gsp-style-opt:hover:not(:disabled){background:var(--gsp-elevated);color:var(--gsp-text)}
+.gsp-style-opt.gsp-on{border-color:var(--gsp-border);background:color-mix(in srgb,var(--gsp-accent) 12%,var(--gsp-bg));color:var(--gsp-text);font-weight:600}
 .gsp-style-ex{font-size:11px;color:var(--gsp-text3);font-family:var(--gsp-mono);overflow-wrap:anywhere}
-.gsp-style-custom{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px dashed var(--gsp-border2);border-radius:8px;background:var(--gsp-bg)}
-.gsp-style-custom-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gsp-style-custom{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:10px;background:var(--gsp-bg)}
+.gsp-style-custom-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gsp-style-custom-row .gsp-input{flex:1;min-width:140px}
-.gsp-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--gsp-text2);min-width:0}
-.gsp-style-pill{padding:2px 8px;border:1px solid var(--gsp-border);border-radius:999px;background:var(--gsp-bg1);color:var(--gsp-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsp-style-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--gsp-text2);min-width:0}
+.gsp-style-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:0;border-radius:var(--gsp-radius-pill);background:color-mix(in srgb, currentColor 10%, transparent);color:var(--gsp-text2);font:inherit;font-size:11.5px;line-height:18px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-style-pill:hover{border-color:var(--gsp-accent);color:var(--gsp-accent)}
-.gsp-style-pop{margin-top:6px;padding:8px;border:1px solid var(--gsp-border);border-radius:9px;background:var(--gsp-bg1)}
+.gsp-style-pop{margin-top:8px;padding:12px;border-radius:10px;background:var(--gsp-elevated)}
 `
 
     // 确认框出现时的边缘流光：短时两轮提示「这里要你确认」，然后自行淡出。
@@ -1945,8 +2001,8 @@ window.__ModuleLoader__.load({
     const GSP_ATTN_CSS = `
 @property --gsp-attn-turn{syntax:"<angle>";inherits:false;initial-value:0deg}
 .gsp-attn{position:relative}
-.gsp-attn::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;background:conic-gradient(from var(--gsp-attn-turn),var(--gsp-accent),var(--gsp-purple),var(--gsp-danger),var(--gsp-warn),var(--gsp-success),var(--gsp-teal),var(--gsp-accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:gsp-attn-ring 1.15s ease-in-out 2}
-@keyframes gsp-attn-ring{0%{opacity:0;--gsp-attn-turn:0deg}12%{opacity:1}72%{opacity:1}100%{opacity:0;--gsp-attn-turn:360deg}}
+.gsp-attn::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;background:conic-gradient(from var(--gsp-attn-turn),transparent 12%,var(--gsp-accent),var(--gsp-purple),var(--gsp-teal),transparent 80%);-webkit-mask:linear-gradient(currentColor 0 0) content-box,linear-gradient(currentColor 0 0);-webkit-mask-composite:xor;mask:linear-gradient(currentColor 0 0) content-box,linear-gradient(currentColor 0 0);mask-composite:exclude;animation:gsp-attn-ring 1.15s ease-in-out 2}
+@keyframes gsp-attn-ring{0%{opacity:0;--gsp-attn-turn:0deg}12%,72%{opacity:.55}100%{opacity:0;--gsp-attn-turn:360deg}}
 /* 确认彩边按产品要求始终播放，不跟随系统“减少动态效果”。 */
 `
 
@@ -2158,55 +2214,56 @@ window.__ModuleLoader__.load({
     // ── 版本树样式（纯 CSS 动效，按产品要求始终播放）──────────────────────────
     const GSP_GRAPH_CSS = `
 .gsp-shield{width:16px;height:16px;flex:none;display:block}
-.gsp-echo{display:flex;align-items:center;gap:6px;margin:6px 8px 0;padding:3px 8px;border-radius:8px;background:var(--gsp-bg2);color:var(--gsp-text2);font-size:11.5px;flex:none}
+.gsp-echo{display:flex;align-items:center;gap:8px;margin:8px 8px 0;padding:4px 8px;border-radius:8px;background:var(--gsp-elevated);color:var(--gsp-text2);font-size:11.5px;flex:none}
 .gsp-echo code{font-family:var(--gsp-mono);color:var(--gsp-text);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-echo-x{border:0;background:transparent;color:var(--gsp-text3);cursor:pointer;font-size:12px;padding:0 2px}
 .gsp-gwrap{display:flex;flex-direction:column;min-height:0;flex:1}
-.gsp-gtoolbar{display:flex;gap:5px;align-items:center;padding:6px 6px 5px;flex-wrap:wrap;flex:none;border-bottom:1px solid var(--gsp-border)}
-.gsp-gsearch{font:12px/1.4 inherit;background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:2px 7px;color:var(--gsp-text);flex:1;min-width:90px}
+.gsp-gtoolbar{display:flex;gap:4px;align-items:center;padding:8px 8px 4px;flex-wrap:wrap;flex:none;border-bottom:1px solid var(--gsp-border)}
+.gsp-searchbox{position:relative;display:flex;align-items:center;flex:1;min-width:96px}
+.gsp-searchbox>.gsp-icon{position:absolute;left:8px;color:var(--gsp-text3)}
+.gsp-gsearch{width:100%;min-width:0;font:inherit;font-size:12px;background:var(--gsp-surface);border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-control);padding:4px 8px 4px 28px;color:var(--gsp-text)}
 .gsp-gsearch:focus{outline:none;border-color:var(--gsp-accent)}
-.gsp-gsel{font:12px/1.4 inherit;background:var(--gsp-bg1);border:1px solid var(--gsp-border);border-radius:6px;padding:2px 4px;color:var(--gsp-text);max-width:110px}
-.gsp-heat{display:flex;align-items:flex-end;gap:2px;height:24px;padding:3px 6px 4px;border-bottom:1px dashed var(--gsp-border);flex:none;overflow:hidden}
+.gsp-gsel{font:inherit;font-size:12px;background:var(--gsp-surface);border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-control);padding:4px;color:var(--gsp-text);max-width:120px}
+.gsp-heat{display:flex;align-items:flex-end;gap:2px;height:24px;padding:4px 8px 4px;border-bottom:1px dashed var(--gsp-border);flex:none;overflow:hidden}
 .gsp-heat-bar{flex:1;min-width:2px;max-width:9px;border-radius:2px 2px 0 0;background:var(--gsp-accent);opacity:.4}
 .gsp-heat-bar.gsp-hot{opacity:.95}
-.gsp-heat-meta{font-size:11px;color:var(--gsp-text3);white-space:nowrap;padding-left:5px;line-height:1.3}
-.gsp-gbody{position:relative;padding:8px 6px 12px 4px;overflow:auto;flex:1;min-height:0}
+.gsp-heat-meta{font-size:11px;color:var(--gsp-text3);white-space:nowrap;padding-left:4px;line-height:1.3}
+.gsp-gbody{position:relative;padding:8px 8px 12px 4px;overflow:auto;flex:1;min-height:0}
 .gsp-gsvg{position:absolute;left:4px;top:8px;pointer-events:none;overflow:visible}
 .gsp-gcards{position:relative}
 .gsp-slot{height:52px;display:flex;align-items:center;min-width:0}
-.gsp-save{border:1px solid var(--gsp-border);border-radius:10px;background:var(--gsp-bg1);padding:4px 8px;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative;overflow:hidden;width:100%;height:46px;justify-content:center;transition:background .12s ease,border-color .12s ease}
-.gsp-save:hover{background:var(--gsp-bg2);border-color:var(--gsp-border2)}
+.gsp-save{border:1px solid var(--gsp-border);border-radius:10px;background:var(--gsp-surface);padding:4px 8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative;overflow:hidden;width:100%;height:46px;justify-content:center;transition:border-color .12s ease}
+.gsp-save:hover{background:var(--gsp-elevated);border-color:var(--gsp-border2)}
 .gsp-save.gsp-wip{border-style:dashed;background:var(--gsp-bg)}
 .gsp-save.gsp-head{border-color:var(--gsp-accent)}
-.gsp-save.gsp-on{border-color:var(--gsp-accent);background:var(--gsp-bg2)}
+.gsp-save.gsp-on{border-color:var(--gsp-accent);background:var(--gsp-elevated)}
 .gsp-save.gsp-focus{animation:gsp-pulse .9s ease-out 2}
 .gsp-save.gsp-anim{animation:gsp-pop .18s ease-out}
-.gsp-save-top{display:flex;align-items:center;gap:5px;min-width:0}
+.gsp-save-top{display:flex;align-items:center;gap:4px;min-width:0}
 .gsp-save-num{font-family:var(--gsp-mono);font-size:11px;color:var(--gsp-text3);flex:none}
 .gsp-save-sub{font-size:12.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gsp-text)}
-.gsp-save-meta{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gsp-text3);min-width:0}
-.gsp-mini{display:flex;height:3px;border-radius:2px;overflow:hidden;background:var(--gsp-bg2);flex:1;min-width:24px;max-width:70px;flex:none}
+.gsp-save-meta{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--gsp-text3);min-width:0}
+.gsp-mini{display:flex;height:3px;border-radius:2px;overflow:hidden;background:var(--gsp-elevated);flex:1;min-width:24px;max-width:70px;flex:none}
 .gsp-mini-a{background:var(--gsp-add)}
 .gsp-mini-d{background:var(--gsp-del)}
-.gsp-pill{font-size:10.5px;line-height:1.5;padding:0 5px;border-radius:8px;border:1px solid var(--gsp-border);color:var(--gsp-text2);white-space:nowrap;flex:none;background:transparent}
-.gsp-pill.gsp-branch{color:var(--gsp-accent);border-color:var(--gsp-accent)}
-.gsp-pill.gsp-tag{color:var(--gsp-warn);border-color:var(--gsp-warn)}
-.gsp-pill.gsp-here{color:var(--gsp-success);border-color:var(--gsp-success);font-weight:600}
+.gsp-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;padding:0 8px;border-radius:var(--gsp-radius-pill);color:var(--gsp-text2);white-space:nowrap;flex:none;background:color-mix(in srgb, currentColor 12%, transparent)}
+.gsp-pill.gsp-branch{color:var(--gsp-accent)}
+.gsp-pill.gsp-tag{color:var(--gsp-warn)}
 .gsp-gapchip{font-size:11px;color:var(--gsp-text3);padding:1px 4px;border-left:2px dashed var(--gsp-border2);margin:0 0 2px 2px}
-.gsp-drawer{border:1px solid var(--gsp-border2);border-radius:10px;background:var(--gsp-bg1);padding:8px 9px;margin:8px 0 10px;flex:none}
-.gsp-drawer-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--gsp-text);margin-bottom:5px}
-.gsp-drawer-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.gsp-dact{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left;padding:3px 7px}
+.gsp-drawer{border:1px solid var(--gsp-border);border-radius:var(--gsp-radius-card);background:var(--gsp-surface);padding:12px;margin:8px 0;flex:none}
+.gsp-drawer-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--gsp-text);margin-bottom:4px}
+.gsp-drawer-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.gsp-dact{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;text-align:left;padding:4px 8px}
 .gsp-dact small{font-size:10px;color:var(--gsp-text3);font-weight:400}
-.gsp-drawer-files{max-height:180px;overflow:auto;margin-top:6px}
-.gsp-cmpbar{display:flex;gap:6px;align-items:center;padding:4px 8px;background:var(--gsp-bg2);border-radius:8px;margin:6px 0;font-size:11.5px;color:var(--gsp-text2);flex-wrap:wrap}
-.gsp-tagbox{display:flex;gap:6px;align-items:center;padding:4px 0;flex-wrap:wrap}
+.gsp-drawer-files{max-height:180px;overflow:auto;margin-top:8px}
+.gsp-cmpbar{display:flex;gap:8px;align-items:center;padding:8px;background:var(--gsp-elevated);border-radius:10px;margin:8px 0;font-size:12px;color:var(--gsp-text2);flex-wrap:wrap}
+.gsp-tagbox{display:flex;gap:8px;align-items:center;padding:4px 0;flex-wrap:wrap}
 .gsp-cats{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:4px 0}
 .gsp-cat{cursor:pointer}
 .gsp-cat:hover{border-color:var(--gsp-accent);color:var(--gsp-accent)}
-.gsp-cat.gsp-on{border-color:var(--gsp-accent);color:var(--gsp-accent);background:var(--gsp-bg2)}
+.gsp-cat.gsp-on{border-color:var(--gsp-accent);color:var(--gsp-accent);background:var(--gsp-elevated)}
 @keyframes gsp-pop{0%{opacity:0;transform:translateY(-4px) scale(.985)}100%{opacity:1;transform:none}}
-@keyframes gsp-pulse{0%{box-shadow:0 0 0 0 rgba(35,134,224,.35)}100%{box-shadow:0 0 0 9px rgba(35,134,224,0)}}
+@keyframes gsp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--gsp-accent) 30%, transparent)}100%{box-shadow:0 0 0 8px transparent}}
 @keyframes gsp-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 .gsp-wip-ring{animation:gsp-breathe 2.6s ease-in-out infinite}
 .gsp-shield{animation:none}
@@ -2246,7 +2303,11 @@ window.__ModuleLoader__.load({
     // ── 版本树纯函数（无副作用，便于单测）────────────────────────────────────────
     const ROW_H = 52
     const LANE_W = 16
-    const LANE_COLORS = ['#3b82f6', '#a371f7', '#f0883e', '#2da44e', '#db61a2', '#1fb6c8', '#d29922', '#8b949e']
+    const LANE_COLORS = [
+      'var(--gsp-accent)', 'var(--gsp-teal)', 'var(--gsp-warn)', 'var(--gsp-success)',
+      'var(--gsp-danger)', 'color-mix(in srgb, var(--gsp-accent) 50%, var(--gsp-teal))',
+      'color-mix(in srgb, var(--gsp-warn) 50%, var(--gsp-danger))', 'var(--gsp-text2)',
+    ]
 
     /** 泳道颜色：只用图形语义色，浅深背景都可读；索引天然回绕。*/
     function laneColor(index) {
@@ -2373,26 +2434,58 @@ window.__ModuleLoader__.load({
 
     /**
      * composer 提示条的响应式档位：右侧栏拉宽 → 输入区变窄 → 提示条不能变成竖排。
-     * 宽 ≥340 显示盾牌+完整文案；≥220 去掉盾牌并缩短文案；更窄只保留图标按钮。
+     * 宽 ≥340 显示增删统计与恢复入口；≥220 缩短摘要；更窄时按钮仅显示图标。
      */
     function bannerLayout(width) {
       const w = Number(width) || 0
-      if (w <= 0) return { tier: 'full', shield: true, short: false, quickLabel: true }
-      if (w >= 340) return { tier: 'full', shield: true, short: false, quickLabel: true }
+      if (w <= 0 || w >= 340) return { tier: 'full', shield: true, short: false, quickLabel: true }
       if (w >= 220) return { tier: 'compact', shield: false, short: true, quickLabel: true }
       return { tier: 'tiny', shield: false, short: true, quickLabel: false }
     }
 
     // ── leaf components ────────────────────────────────────────────────────────
+    const ICON_PATHS = {
+      file: 'M4 1.75h5.25l3.25 3.5v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1ZM9 2v3.5h3M5.75 8.5h4.5M5.75 11h3',
+      folder: 'M1.75 4a1 1 0 0 1 1-1H6l1.5 1.75h5.75a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1Z',
+      history: 'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0ZM8 4.5V8l2.5 1.5',
+      branch: 'M6 3.25a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM6 12.75a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM13 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM4.5 4.75v6.5m7-4.75c0 3-4.25 3-7 3',
+      cloud: 'M5 12.5H4a3 3 0 0 1-.5-6 4.5 4.5 0 0 1 8.5-1 3.5 3.5 0 0 1 .25 6.95H11M8 13.75v-6m-2.25 2.5L8 7.75l2.25 2.5',
+      sync: 'M4.5 13V2.5l-3 3m3-3 3 3M11.5 3v10.5l-3-3m3 3 3-3',
+      stash: 'M2 7.5 4.25 3h7.5L14 7.5v5.25H2ZM2 8h3.5l1 2h3l1-2H14',
+      recovery: 'M2.25 6a6 6 0 1 1 .25 4.5M2 2.5v4h4M8.5 5v3.25l2 1.25',
+      settings: 'M6.8 1.75h2.4l.4 1.65 1.1.65 1.65-.5 1.2 2.1-1.25 1.15v1.4l1.25 1.15-1.2 2.1-1.65-.5-1.1.65-.4 1.65H6.8l-.4-1.65-1.1-.65-1.65.5-1.2-2.1L3.7 8.2V6.8L2.45 5.65l1.2-2.1 1.65.5 1.1-.65ZM10 7.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+      undo: 'm5.75 2.75-3.5 3.5 3.5 3.5M2.5 6.25h6.75a4 4 0 0 1 0 8h-2',
+      sparkles: 'm6.5 3 1.25 3.75L11.5 8l-3.75 1.25L6.5 13 5.25 9.25 1.5 8l3.75-1.25ZM12.5 1.5v4m-2-2h4',
+      chevron: 'm6 3.5 4.5 4.5L6 12.5',
+      arrow: 'M2.5 8h11m-4-4 4 4-4 4',
+      search: 'M11.25 6.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 10l3.75 3.75',
+      refresh: 'M13.5 6a5.75 5.75 0 0 0-10-2M13.5 2.5v3.75H9.75M2.5 10a5.75 5.75 0 0 0 10 2M2.5 13.5V9.75h3.75',
+      plus: 'M3.5 8h9M8 3.5v9',
+      minus: 'M3.5 8h9',
+      diff: 'M3 2h10v12H3ZM5.75 5.5h4.5M8 3.75v3.5M5.75 10.5h4.5',
+      save: 'M2.5 2.25h8.25l2.75 2.5v9H2.5ZM5 2.5V6h5V2.5M5.25 13.5v-5h5.5v5',
+      terminal: 'm2.5 4 4 4-4 4M8.5 12H14',
+      check: 'm2.75 8 3.5 3.5 7-7',
+      close: 'm4 4 8 8m0-8-8 8',
+      shield: 'M8 1.5 2.5 3.75v3.5c0 3.5 2.25 6 5.5 7.25 3.25-1.25 5.5-3.75 5.5-7.25v-3.5Z',
+    }
+
+    function GspIcon({ name, size = 16, direction, className = '', label, style, children }) {
+      return h('svg', {
+        className: 'gsp-icon gsp-icon-' + name + (className ? ' ' + className : ''),
+        width: size, height: size, viewBox: '0 0 16 16', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'data-direction': direction, focusable: false, style,
+        role: label ? 'img' : undefined, 'aria-label': label, 'aria-hidden': label ? undefined : true,
+      }, h('path', { d: ICON_PATHS[name] }), label ? h('title', null, label) : null, children)
+    }
+
     function StatusBadge({ state, t, gitMode }) {
       if (!state || state === 'clean') return null
       const label = gitMode ? state : fmt(t, 'status.' + state)
       return h('span', {
         className: 'gsp-badge',
-        style: {
-          color: STATE_COLOR[state] || 'var(--gsp-text2)',
-          border: '1px solid ' + (STATE_COLOR[state] || 'var(--gsp-border)'),
-        },
+        style: { '--gsp-tone': STATE_COLOR[state] || 'var(--gsp-text2)' },
       }, label)
     }
 
@@ -2444,26 +2537,26 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'gsp-mode', title: hint || (mode === 'plain' ? plainHint : gitHint) },
         h('button', {
           className: 'gsp-mode-btn' + (mode === 'plain' ? ' gsp-on' : ''),
-          title: hint || plainHint,
+          title: (hint ? hint + ' · ' : '') + plainHint, 'aria-label': fmt(t, 'mode.plain'), 'aria-pressed': mode === 'plain',
           onClick: () => onMode('plain'),
-        }, fmt(t, 'mode.plain')),
+        }, fmt(t, 'bench.plain')),
         h('button', {
           className: 'gsp-mode-btn' + (mode === 'git' ? ' gsp-on' : ''),
-          title: hint || gitHint,
+          title: (hint ? hint + ' · ' : '') + gitHint, 'aria-label': fmt(t, 'mode.git'), 'aria-pressed': mode === 'git',
           onClick: () => onMode('git'),
-        }, fmt(t, 'mode.git')))
+        }, 'Git'))
     }
 
     function TreeRow({ node, depth, expanded, lazy, onToggleDir, onOpenFile, t, gitMode, showChangedOnly, picked, onPick }) {
-      const pad = { paddingLeft: (6 + depth * 13) + 'px' }
+      const pad = { paddingLeft: (4 + depth * 16) + 'px' }
       const adds = node.stats && node.stats.adds
       const dels = node.stats && node.stats.dels
       if (node.type === 'dir') {
         const isOpen = expanded.has(node.path)
         const lazyState = lazy.get(node.path)
-        const caret = node.collapsed ? '·' : isOpen ? '▾' : '▸'
         const rowChildren = [
-          h('span', { className: 'gsp-tree-caret', key: 'c' }, caret),
+          h(GspIcon, { key: 'c', name: node.collapsed ? 'folder' : 'chevron',
+            className: 'gsp-tree-caret', direction: !node.collapsed && isOpen ? 'down' : undefined }),
           h('span', { className: 'gsp-tree-name', key: 'n' }, node.name + (node.collapsed && node.fileCount ? ' (' + node.fileCount + ')' : '')),
         ]
         if (node.state && node.state !== 'clean' && node.state !== 'ignored') {
@@ -2473,29 +2566,30 @@ window.__ModuleLoader__.load({
         if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-add', key: 'a' }, '+' + adds))
         if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-del', key: 'd' }, '-' + dels))
         return h('div', null,
-          h('div', {
-            className: 'gsp-tree-row gsp-click',
+          h('button', {
+            type: 'button', 'aria-expanded': isOpen, className: 'gsp-tree-row gsp-click',
             style: pad,
             onClick: () => onToggleDir(node),
           }, rowChildren),
           lazyState && lazyState.loading
-            ? h('div', { className: 'gsp-tree-row gsp-dim', style: { paddingLeft: (19 + depth * 13) + 'px' } }, fmt(t, 'tree.loading'))
+            ? h('div', { className: 'gsp-tree-row gsp-dim', style: { paddingLeft: (20 + depth * 16) + 'px' } }, fmt(t, 'tree.loading'))
             : null)
       }
       const rowChildren = [
         h('input', {
           key: 'k',
           type: 'checkbox',
-          className: 'gsp-check',
+          className: 'gsp-check', 'aria-label': node.path,
           checked: !!(picked && picked.has(node.path)),
           onClick: e => e.stopPropagation(),
           onChange: () => onPick && onPick(node.path),
         }),
-        h('span', { className: 'gsp-tree-caret', key: 'c' }, ''),
-        h('span', {
-          key: 'n',
+        h(GspIcon, { key: 'c', name: 'file', className: 'gsp-tree-caret' }),
+        h('button', {
+          key: 'n', type: 'button', onClick: e => { e.stopPropagation(); onOpenFile(node) },
           className: 'gsp-tree-name' + (node.state === 'clean' || node.ignored ? ' gsp-dim' : ''),
-        }, node.name + (node.renameFrom && !showChangedOnly ? ' ← ' + node.renameFrom.split('/').pop() : '')),
+        }, node.name, node.renameFrom && !showChangedOnly ? h('span', null,
+          ' ', h(GspIcon, { name: 'arrow', direction: 'left', size: 12 }), ' ', node.renameFrom.split('/').pop()) : null),
       ]
       if (node.state !== 'clean') rowChildren.push(h(StatusBadge, { key: 'b', state: node.state, t, gitMode }))
       if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-add', key: 'a' }, '+' + adds))
@@ -2519,7 +2613,7 @@ window.__ModuleLoader__.load({
         } else if (node.collapsed) {
           out.push(h('button', {
             className: 'gsp-dots',
-            style: { paddingLeft: (19 + depth * 13) + 'px' },
+            style: { paddingLeft: (20 + depth * 16) + 'px' },
             onClick: () => ctx2.onToggleDir(node),
           }, fmt(ctx2.t, 'tree.more')))
         } else {
@@ -2614,7 +2708,7 @@ window.__ModuleLoader__.load({
       }, [busy, onApplyConflict, loadConf, onMutated])
 
       const head = [
-        h('button', { className: 'gsp-btn', onClick: onBack, key: 'back' }, '← ' + fmt(t, 'diff.back')),
+        h('button', { className: 'gsp-btn', onClick: onBack, key: 'back' }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), fmt(t, 'diff.back')),
         h('span', { className: 'gsp-diff-path', key: 'path' }, path),
       ]
       if (diff && diff.error === 'ignored') {
@@ -2653,10 +2747,10 @@ window.__ModuleLoader__.load({
             fmt(t, 'conflict.block', { n: (b.id || 0) + 1 }) + ' · L' + b.startLine + '–' + b.endLine),
           h('div', { className: 'gsp-cside' },
             h('span', null, fmt(t, 'conflict.oursLabel') + (b.oursLabel ? '（' + b.oursLabel + '）' : '') + '：'),
-            h('span', { className: 'gsp-cprev' }, b.oursPreview || '⋯')),
+            h('span', { className: 'gsp-cprev' }, b.oursPreview || '…')),
           h('div', { className: 'gsp-cside' },
             h('span', null, fmt(t, 'conflict.theirsLabel') + (b.theirsLabel ? '（' + b.theirsLabel + '）' : '') + '：'),
-            h('span', { className: 'gsp-cprev' }, b.theirsPreview || '⋯')),
+            h('span', { className: 'gsp-cprev' }, b.theirsPreview || '…')),
           h('div', { className: 'gsp-cbtns' },
             h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
             h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
@@ -2665,7 +2759,7 @@ window.__ModuleLoader__.load({
             const d = aiFor(b.id)
             if (!d) return null
             return h('div', { className: 'gsp-cai' },
-              h('span', { className: 'gsp-ai-badge' }, fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
+              h('span', { className: 'gsp-ai-badge' }, h(GspIcon, { name: 'sparkles', size: 14 }), fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
               d.reason ? h('div', { className: 'gsp-ai-reason' }, fmt(t, 'diff.aiReason', { text: d.reason })) : null,
               d.choice === 'custom'
                 ? h('div', null,
@@ -2676,7 +2770,7 @@ window.__ModuleLoader__.load({
                 h('button', {
                   className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
                   onClick: () => applyAI({ id: proposal.id, path, decisions: [d] }),
-                }, fmt(t, 'diff.aiAccept'))))
+                }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAccept'))))
           })())),
         h('div', { className: 'gsp-cbtns' },
           h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
@@ -2684,12 +2778,12 @@ window.__ModuleLoader__.load({
           h('button', {
             className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
             onClick: () => onAgentTask && onAgentTask('smartConflict', { path }),
-          }, tl(t, gitMode, 'diff.aiSuggest')),
+          }, h(GspIcon, { name: 'sparkles', size: 14 }), tl(t, gitMode, 'diff.aiSuggest')),
           proposal && aiDecisions.length > 0
             ? h('button', {
               className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
               onClick: () => applyAI({ id: proposal.id, path, decisions: aiDecisions }),
-            }, fmt(t, 'diff.aiAcceptAll'))
+            }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAcceptAll'))
             : null,
           h(DiagnoseButton, {
             t, api2, className: 'gsp-btn gsp-small gsp-go',
@@ -2723,21 +2817,9 @@ window.__ModuleLoader__.load({
       if (conflicts > 0) { tint = 'var(--gsp-warn)'; key = 'graph.shield.conflict'; n = conflicts }
       else if (files >= 8) { tint = 'var(--gsp-warn)'; key = 'graph.shield.heavy'; n = files }
       else if (changed > 0) { tint = 'var(--gsp-accent)'; key = 'graph.shield.light'; n = changed }
-      const label = fmt(t, key, { n })
-      return h('svg', {
-        className: 'gsp-shield', viewBox: '0 0 24 24', role: 'img', 'aria-label': label,
-      },
-        h('title', null, label),
-        h('path', {
-          d: 'M12 2.6 4.8 5.4v6.1c0 4.6 3 7.9 7.2 9.9 4.2-2 7.2-5.3 7.2-9.9V5.4L12 2.6Z',
-          fill: tint, fillOpacity: 0.16, stroke: tint, strokeWidth: 1.4, strokeLinejoin: 'round',
-        }),
-        conflicts > 0
-          ? h('path', { d: 'M12 8.2v4.4M12 15.7v.1', stroke: tint, strokeWidth: 1.9, strokeLinecap: 'round' })
-          : h('path', {
-            d: changed > 0 ? 'M8.7 12.3l2.2 2.2 4.4-4.7' : 'M9.2 12.4l2 2 3.9-4.1',
-            stroke: tint, strokeWidth: 1.7, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round',
-          }))
+      return h(GspIcon, {
+        name: 'shield', className: 'gsp-shield', label: fmt(t, key, { n }), style: { color: tint },
+      }, h('path', { d: conflicts ? 'M8 5v3.5m0 2v.15' : 'm5.5 8 1.75 1.75 3.25-3.5' }))
     }
 
     // ── 版本树：顶部活跃度条 ────────────────────────────────────────────────────
@@ -2794,7 +2876,7 @@ window.__ModuleLoader__.load({
           here ? h('span', { className: 'gsp-pill gsp-here' }, fmt(t, 'graph.here')) : null,
           row.isMerge ? h('span', { className: 'gsp-pill gsp-merge' }, fmt(t, 'graph.mergeTag')) : null),
         h('div', { className: 'gsp-save-meta' },
-          branches.slice(0, 1).map(r => h('span', { className: 'gsp-pill gsp-branch', key: 'b' + r.name }, r.name)),
+          branches.slice(0, 1).map(r => h('span', { className: 'gsp-pill gsp-branch', key: 'b' + r.name }, h(GspIcon, { name: 'branch', size: 12 }), r.name)),
           tags.slice(0, 2).map(r => h('span', { className: 'gsp-pill gsp-tag', key: 't' + r.name }, r.name)),
           remotes.slice(0, 1).map(r => h('span', { className: 'gsp-pill gsp-remote', key: 'r' + r.name }, r.name)),
           isWip
@@ -2892,7 +2974,7 @@ window.__ModuleLoader__.load({
           canUndo ? h('button', {
             className: 'gsp-btn gsp-dact gsp-tone-warn',
             onClick: () => { setUndoAsk(true); setUndoErr('') },
-          }, fmt(t, 'graph.undo.action'), h('small', null, 'git reset --soft HEAD~1')) : null,
+          }, h('span', null, h(GspIcon, { name: 'undo', size: 14 }), ' ', fmt(t, 'graph.undo.action')), h('small', null, 'git reset --soft HEAD~1')) : null,
           h('button', {
             className: 'gsp-btn gsp-dact',
             onClick: () => onStart('rollback', { hash }),
@@ -2904,7 +2986,7 @@ window.__ModuleLoader__.load({
           h('button', {
             className: 'gsp-btn gsp-dact',
             onClick: () => onSetBase(row),
-          }, tl(t, gitMode, 'graph.drawer.compare'), h('small', null, base ? '…' + base.short : 'git diff')),
+          }, h('span', null, h(GspIcon, { name: 'diff', size: 14 }), ' ', tl(t, gitMode, 'graph.drawer.compare')), h('small', null, base ? '…' + base.short : 'git diff')),
           base && base.hash !== hash ? h('button', {
             className: 'gsp-btn gsp-dact',
             onClick: () => onCompare(row),
@@ -2912,7 +2994,7 @@ window.__ModuleLoader__.load({
           h('button', {
             className: 'gsp-btn gsp-dact gsp-tone-ai',
             onClick: () => onAgentTask && onAgentTask('explainCommit', { hash }),
-          }, tl(t, gitMode, 'save.aiExplain'), h('small', null, 'git show ' + (row.short || '')))),
+          }, h('span', null, h(GspIcon, { name: 'sparkles', size: 14 }), ' ', tl(t, gitMode, 'save.aiExplain')), h('small', null, 'git show ' + (row.short || '')))),
 
         undoAsk && canUndo ? h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
           h('div', { className: 'gsp-card-title' }, fmt(t, 'graph.undo.confirmTitle', { subject: row.subject || fmt(t, 'graph.noSubject') })),
@@ -2956,7 +3038,7 @@ window.__ModuleLoader__.load({
             value: tagName, placeholder: fmt(t, 'graph.tag.ph'),
             onChange: e => setTagName(e.target.value),
           }),
-          h('button', { className: 'gsp-btn gsp-small', onClick: createTag }, fmt(t, 'graph.tag.create'))),
+          h('button', { className: 'gsp-btn gsp-small', onClick: createTag }, h(GspIcon, { name: 'plus', size: 14 }), fmt(t, 'graph.tag.create'))),
         tagErr ? h('div', { className: 'gsp-err' }, tagErr) : h('div', { className: 'gsp-note' }, fmt(t, 'graph.tag.hint')))
     }
 
@@ -3065,7 +3147,7 @@ window.__ModuleLoader__.load({
       return fmt(t, 'graph.undo.failed', { msg: message })
     }
 
-    function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, saving, onMutated, onGoFiles, refreshKey, __initialData, onAgentTask, onAskContext }) {
+    function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, saving, onMutated, onGoFiles, refreshKey, initialOpenHash, __initialData, onAgentTask, onAskContext }) {
       // __initialData 仅供 node:test 直接渲染主视图（真实运行时永远为 null，由 useEffect 拉取）
       const [data, setData] = useState(__initialData || null)
       const [err, setErr] = useState('')
@@ -3077,7 +3159,7 @@ window.__ModuleLoader__.load({
       const [codeBusy, setCodeBusy] = useState(false)
       const [codeErr, setCodeErr] = useState('')
       const [folded, setFolded] = useState(true)
-      const [openHash, setOpenHash] = useState(null)
+      const [openHash, setOpenHash] = useState(initialOpenHash || null)
       const [base, setBase] = useState(null)
       const [cmp, setCmp] = useState(null)
       const [focusHash, setFocusHash] = useState(null)
@@ -3272,7 +3354,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button', className: 'gsp-btn gsp-small gsp-tone-save',
               onClick: () => { setUndoReload(false); if (onMutated) onMutated() },
-            }, fmt(t, 'graph.undo.reload')))) : null,
+            }, h(GspIcon, { name: 'refresh', size: 14 }), fmt(t, 'graph.undo.reload')))) : null,
         h('div', { className: 'gsp-gtoolbar' },
           h('button', {
             className: 'gsp-viewbtn' + (scope === 'all' ? ' gsp-on' : ''),
@@ -3295,12 +3377,15 @@ window.__ModuleLoader__.load({
             className: 'gsp-viewbtn' + (searchMode === 'code' ? ' gsp-on' : ''),
             onClick: () => switchSearchMode('code'),
           }, tl(t, gitMode, 'graph.mode.code')),
-          h('input', {
-            className: 'gsp-gsearch', value: query,
-            placeholder: fmt(t, searchMode === 'code' ? 'graph.searchCodePh' : 'graph.search'),
-            onChange: e => { setQuery(e.target.value); if (searchMode === 'code') setCodeHashes(null) },
-            onKeyDown: e => { if (e.key === 'Enter' && searchMode === 'code') runCodeSearch() },
-          }),
+          h('label', { className: 'gsp-searchbox' },
+            h(GspIcon, { name: 'search', size: 14 }),
+            h('input', {
+              className: 'gsp-gsearch', value: query,
+              'aria-label': fmt(t, searchMode === 'code' ? 'graph.mode.code' : 'graph.mode.message'),
+              placeholder: fmt(t, searchMode === 'code' ? 'graph.searchCodePh' : 'graph.search'),
+              onChange: e => { setQuery(e.target.value); if (searchMode === 'code') setCodeHashes(null) },
+              onKeyDown: e => { if (e.key === 'Enter' && searchMode === 'code') runCodeSearch() },
+            })),
           searchMode === 'code'
             ? h('button', {
               className: 'gsp-viewbtn', disabled: codeBusy || !query.trim(),
@@ -3464,7 +3549,7 @@ window.__ModuleLoader__.load({
           h('pre', { className: 'gsp-guide-format' }, fmt(t, 'remote.guideFormat'))) : null,
         h('div', { className: 'gsp-cbtns' },
           h('button', { className: 'gsp-btn gsp-small gsp-tone-ai', type: 'button', disabled: busy, onClick: teach },
-            busy ? fmt(t, 'remote.tutorBusy') : fmt(t, 'remote.tutor'))),
+            h(GspIcon, { name: 'sparkles', size: 14 }), busy ? fmt(t, 'remote.tutorBusy') : fmt(t, 'remote.tutor'))),
         note ? h('div', { className: 'gsp-note' }, note) : null,
         ask ? h('textarea', { readOnly: true, value: ask, onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } } }) : null)
     }
@@ -3563,8 +3648,8 @@ window.__ModuleLoader__.load({
       }, [api2, busy, payload, t])
       return h('div', { className: 'gsp-diag' },
         h('div', { className: 'gsp-cbtns' },
-          h('button', { className: className || 'gsp-btn gsp-small', disabled: busy, onClick: run },
-            (busy ? '⋯ ' : '') + (label || fmt(t, 'diagnose.button')))),
+          h('button', { className: className || 'gsp-btn gsp-small', disabled: busy, 'aria-busy': busy, onClick: run },
+            busy ? h('span', { className: 'gsp-spinner', 'aria-hidden': true }) : null, label || fmt(t, 'diagnose.button'))),
         note ? h('div', { className: 'gsp-note' }, note) : null,
         prompt ? h('textarea', { readOnly: true, value: prompt, onFocus: e => { try { e.target.select() } catch (err) { /* no-op */ } } }) : null)
     }
@@ -3628,7 +3713,7 @@ window.__ModuleLoader__.load({
       if (!ok) {
         const why = r.error || (out.error && out.error.message) || fmt(t, 'result.failed')
         notes.push(h('div', { className: 'gsp-err', key: 'why' }, unknown ? fmt(t, 'busy.network') : why))
-        if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, '✗ ' + r.failedStep))
+        if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, h(GspIcon, { name: 'close', size: 14 }), r.failedStep))
         if (r.hint && !needs) notes.push(h('div', { className: 'gsp-note', key: 'hint' }, r.hint))
       }
       const rawFromLogs = logs.map(l => (l && (l.stderr || l.stdout)) || '').filter(Boolean).join('\n')
@@ -3636,10 +3721,10 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'gsp-runresult' },
         h('div', { className: 'gsp-runresult-head' },
           h('span', { className: ok ? 'gsp-ok' : 'gsp-bad' }, unknown ? fmt(t, 'busy.unknown')
-            : ok ? '✔ ' + fmt(t, 'result.ok') : '✖ ' + fmt(t, 'result.failed')),
+            : h('span', null, h(GspIcon, { name: ok ? 'check' : 'close', size: 14 }), ' ', fmt(t, ok ? 'result.ok' : 'result.failed'))),
           h('span', { style: { flex: 1 } }),
           !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, 'result.retry')) : null,
-          h('button', { className: 'gsp-btn gsp-small', onClick: onClose }, '×')),
+          h('button', { className: 'gsp-btn gsp-small', onClick: onClose, 'aria-label': fmt(t, 'busy.close') }, h(GspIcon, { name: 'close', size: 14 }))),
         notes,
         needs ? h(ConfigFix, { t, api2, needs, onRetry }) : null,
         !ok ? h(DiagnoseButton, {
@@ -3735,16 +3820,19 @@ window.__ModuleLoader__.load({
         note ? h('div', { className: 'gsp-note' }, note) : null)
     }
 
-    function CommitStyleQuickBar({ t, style, custom, onSaveStyle, extra }) {
+    function CommitStyleQuickBar({ t, style, custom, onSaveStyle, extra, compact }) {
       const [open, setOpen] = useState(false)
-      return h('div', null,
+      const name = styleBadgeLabel(t, style, custom)
+      return h('div', { className: compact ? 'gsp-dock-style' : undefined },
         h('div', { className: 'gsp-style-bar' },
-          h('span', null, fmt(t, 'style.current', { name: styleBadgeLabel(t, style, custom) })),
+          compact ? null : h('span', null, fmt(t, 'style.current', { name })),
           onSaveStyle ? h('button', {
             type: 'button',
             className: 'gsp-style-pill',
-            onClick: () => setOpen(v => !v),
-          }, fmt(t, open ? 'style.done' : 'style.switch')) : null,
+            onClick: () => setOpen(v => !v), 'aria-expanded': open,
+            title: fmt(t, 'bench.style') + ' · ' + name,
+          }, compact ? h('span', { className: 'gsp-style-name' }, name) : fmt(t, open ? 'style.done' : 'style.switch'),
+          compact ? h(GspIcon, { name: 'chevron', direction: 'down', size: 10 }) : null) : null,
           extra || null),
         open && onSaveStyle ? h('div', { className: 'gsp-style-pop' },
           h(CommitStylePicker, {
@@ -3814,6 +3902,10 @@ window.__ModuleLoader__.load({
       rows.push(h('div', { className: 'gsp-card-title', key: 'title' },
         fmt(t, 'confirm.title') + ' · ' + (gitMode && plan.titleGit ? plan.titleGit : (plan.title || actionKey))))
 
+      if (flow.nlQuery && plan.scripts?.length > 1 && onAgentTask) {
+        rows.push(h('button', { key: 'orchestrate', className: 'gsp-text-btn', type: 'button',
+          onClick: () => onAgentTask('nlOrchestrate', { query: flow.nlQuery }) }, fmt(t, 'nl.orchestrate')))
+      }
       if (actionKey === 'switchBranch' && hint) {
         rows.push(h('div', { className: 'gsp-note', key: 'hint' },
           (hint.dirty ? fmt(t, 'branch.dirtyTitle') + ' ' + fmt(t, 'branch.dirtyBody', { n: hint.changed || 0, name: input.branchName || '' }) : fmt(t, 'branch.cleanTitle', { name: input.branchName || '' }))))
@@ -3873,7 +3965,7 @@ window.__ModuleLoader__.load({
               className: 'gsp-viewbtn gsp-tone-ai', type: 'button',
               onClick: () => onAgentTask && onAgentTask('smartSave', {}),
               title: fmt(t, 'action.aiMessageHint'),
-            }, tl(t, gitMode, 'action.aiMessage')) : null)),
+            }, h(GspIcon, { name: 'sparkles', size: 14 }), tl(t, gitMode, 'action.aiMessage')) : null)),
         isSave && onSaveStyle ? h(CommitStyleQuickBar, {
           key: 'style', t, style: commitStyle, custom: commitStyleCustom, onSaveStyle: saveAndRefreshStyle,
         }) : null)
@@ -3993,7 +4085,7 @@ window.__ModuleLoader__.load({
         h('text', { className: 'gsp-sa-cap', x: 48, y: 9 }, fmt(t, 'stash.anim.project')),
         h('text', { className: 'gsp-sa-cap', x: 192, y: 9 }, fmt(t, 'stash.anim.drafts')),
         // 当前项目：一个窗口，带着两块“改动”
-        h('rect', { x: 16, y: 14, width: 64, height: 44, rx: 7, fill: 'var(--gsp-bg1)', stroke: 'var(--gsp-border2)' }),
+        h('rect', { x: 16, y: 14, width: 64, height: 44, rx: 7, fill: 'var(--gsp-surface)', stroke: 'var(--gsp-border2)' }),
         h('line', { x1: 16, y1: 24, x2: 80, y2: 24, stroke: 'var(--gsp-border)' }),
         h('circle', { cx: 22, cy: 19, r: 1.4, fill: 'var(--gsp-text3)' }),
         h('circle', { cx: 27, cy: 19, r: 1.4, fill: 'var(--gsp-text3)' }),
@@ -4003,12 +4095,12 @@ window.__ModuleLoader__.load({
           h('circle', { cx: 80, cy: 15, r: 7.5, fill: 'var(--gsp-success)' }),
           h('path', { d: 'M76.6 15.2l2.4 2.4 4.6-4.8', fill: 'none', stroke: 'var(--gsp-bg)', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),
         // 草稿箱：盖 + 箱体 + 提手
-        h('rect', { x: 158, y: 30, width: 68, height: 33, rx: 6, fill: 'var(--gsp-bg1)', stroke: 'var(--gsp-border2)' }),
-        h('rect', { x: 152, y: 19, width: 80, height: 11, rx: 5, fill: 'var(--gsp-bg2)', stroke: 'var(--gsp-border2)' }),
+        h('rect', { x: 158, y: 30, width: 68, height: 33, rx: 6, fill: 'var(--gsp-surface)', stroke: 'var(--gsp-border2)' }),
+        h('rect', { x: 152, y: 19, width: 80, height: 11, rx: 5, fill: 'var(--gsp-elevated)', stroke: 'var(--gsp-border2)' }),
         h('rect', { x: 184, y: 23, width: 16, height: 3, rx: 1.5, fill: 'var(--gsp-text3)' }),
         // 色块放在箱子之后，收起时可见地停在箱内
         h('rect', { className: 'gsp-sa-chip', x: 28, y: 31, width: 24, height: 7, rx: 3.5, fill: 'var(--gsp-accent)', style: chipStyle(142, 9) }),
-        h('rect', { className: 'gsp-sa-chip gsp-sa-chip2', x: 28, y: 42, width: 16, height: 7, rx: 3.5, fill: 'var(--gsp-purple)', style: chipStyle(166, 5) }),
+        h('rect', { className: 'gsp-sa-chip gsp-sa-chip2', x: 28, y: 42, width: 16, height: 7, rx: 3.5, fill: 'var(--gsp-teal)', style: chipStyle(166, 5) }),
         h('text', { className: 'gsp-sa-status gsp-sa-clean', x: 120, y: 78 }, fmt(t, 'stash.anim.clean')),
         h('text', { className: 'gsp-sa-status gsp-sa-back', x: 120, y: 78 }, fmt(t, 'stash.anim.back')))
     }
@@ -4139,7 +4231,7 @@ window.__ModuleLoader__.load({
         const d = detail.detail || {}
         return h('div', { className: 'gsp-body' },
           h('div', { className: 'gsp-diff-head' },
-            h('button', { className: 'gsp-btn', onClick: () => { setDetail(null); load() } }, '← ' + fmt(t, 'stash.back')),
+            h('button', { className: 'gsp-btn', onClick: () => { setDetail(null); load() } }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), fmt(t, 'stash.back')),
             h('span', { className: 'gsp-diff-path' }, detail.ref)),
           !detail.loading && d.files && d.files.length > 0
             ? d.files.map(f => h('div', { className: 'gsp-hist-file', key: f.path },
@@ -4168,7 +4260,7 @@ window.__ModuleLoader__.load({
     }
 
     /** 恢复点面板：列出安全回退点，可看内容、一键找回。*/
-    function RecoveryPanel({ api2, t, gitMode, onMutated }) {
+    function RecoveryPanel({ api2, t, gitMode, onMutated, refreshKey }) {
       const [list, setList] = useState(null)
       const [busyId, setBusyId] = useState('')
       const [detail, setDetail] = useState(null)
@@ -4176,7 +4268,7 @@ window.__ModuleLoader__.load({
         const out = await api2('recoveries')
         setList((out && out.list) || [])
       }, [api2])
-      useEffect(() => { load() }, [load])
+      useEffect(() => { load() }, [load, refreshKey])
       if (!list) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
       if (list.length === 0) {
         return h('div', { className: 'gsp-empty' },
@@ -4199,7 +4291,7 @@ window.__ModuleLoader__.load({
         h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'recovery.title')),
         list.slice().reverse().map(r => h('div', { className: 'gsp-hist-item', key: r.id },
           h('div', { className: 'gsp-hist-row' },
-            h('span', { className: 'gsp-hist-hash' }, '⎇'),
+            h(GspIcon, { name: 'recovery', className: 'gsp-recovery-icon' }),
             h('span', { className: 'gsp-hist-subj' }, r.label || tl(t, gitMode, 'recovery.title')),
             h('span', { className: 'gsp-pill gsp-src' + (r.source === 'agent' ? ' gsp-src-agent' : '') },
               fmt(t, 'recovery.source.' + (r.source === 'agent' ? 'agent' : r.source === 'auto' ? 'auto' : 'manual'))),
@@ -4303,7 +4395,7 @@ window.__ModuleLoader__.load({
             }
           },
         },
-        h('span', { className: 'gsp-dir-icon' }),
+        h(GspIcon, { name: 'folder', className: 'gsp-dir-icon' }),
         h('span', { className: 'gsp-dir-name' }, d.name),
         d.isRepo ? h('span', { className: 'gsp-pill gsp-repo' }, fmt(t, 'dir.repo')) : null),
         h('button', {
@@ -4340,7 +4432,7 @@ window.__ModuleLoader__.load({
           h('strong', null, fmt(t, 'dir.title')),
           h('span', { style: { flex: 1 } }),
           b && b.parent
-            ? h('button', { className: 'gsp-btn gsp-mini', onClick: () => load(b.parent) }, '↑ ' + fmt(t, 'dir.up'))
+            ? h('button', { className: 'gsp-btn gsp-mini-btn', onClick: () => load(b.parent) }, h(GspIcon, { name: 'arrow', direction: 'up', size: 14 }), fmt(t, 'dir.up'))
             : null),
         currentLine,
         h('p', { className: 'gsp-dir-hint' }, b && b.isRepo ? fmt(t, 'dir.current') + '：' + (b.rel.length ? b.rel.join('/') : fmt(t, 'dir.root')) : fmt(t, 'dir.hint')),
@@ -4368,7 +4460,7 @@ window.__ModuleLoader__.load({
     }
 
     // ── main panel ─────────────────────────────────────────────────────────────
-    // ── 方案 A：主菜单大厅 + 专页 ────────────────────────────────────────────────
+    // ── 工作台与详情视图 ────────────────────────────────────────────────────────
     function repoShortPath(p) {
       const parts = String(p || '').replace(/\\/g, '/').split('/').filter(Boolean)
       return parts.length <= 2 ? parts.join('/') : parts.slice(-2).join('/')
@@ -4380,8 +4472,7 @@ window.__ModuleLoader__.load({
       try { return new Date(ms).toLocaleString() } catch { return '' }
     }
 
-    function AgentGuard({ t, recovery, onRestore, defaultOpen, onSummarize }) {
-      const [open, setOpen] = useState(!!defaultOpen)
+    function AgentGuard({ t, recovery, summary, onRestore, open, onOpenChange, onSummarize }) {
       const label = (recovery && recovery.label) || ''
       const when = recoveryClock(recovery && recovery.createdAt)
       if (!recovery) return null
@@ -4393,22 +4484,18 @@ window.__ModuleLoader__.load({
           h('div', { className: 'gsp-guard-actions' },
             h('button', {
               className: 'gsp-btn gsp-small gsp-tone-warn',
-              onClick: () => { setOpen(false); onRestore && onRestore(recovery) },
+              onClick: () => { onOpenChange(false); onRestore && onRestore(recovery) },
             }, fmt(t, 'home.guard.confirm')),
-            h('button', { className: 'gsp-btn gsp-small', onClick: () => setOpen(false) }, fmt(t, 'home.guard.cancel'))))
+            h('button', { className: 'gsp-btn gsp-small', autoFocus: true, onClick: () => onOpenChange(false) }, fmt(t, 'home.guard.cancel'))))
       }
       return h('div', { className: 'gsp-guard' },
-        h('span', { className: 'gsp-guard-x' }, fmt(t, 'home.guard.title', { time: when })),
-        onSummarize
-          ? h('button', {
-            className: 'gsp-btn gsp-small gsp-tone-ai gsp-guard-sum', type: 'button',
-            onClick: () => onSummarize(),
-          }, fmt(t, 'home.guard.summarize'))
-          : null,
-        h('button', {
-          className: 'gsp-btn gsp-small gsp-tone-save', type: 'button',
-          onClick: () => setOpen(true),
-        }, fmt(t, 'home.guard.restore')))
+        h('span', { className: 'gsp-guard-x', title: fmt(t, 'home.guard.title', { time: when }) },
+          h(GspIcon, { name: 'shield', size: 14 }), ' ', fmt(t, summary?.untrackedDirs ? 'bench.guardItems' : 'bench.guard', { n: summary?.changed || 0 })),
+        h('div', { className: 'gsp-guard-actions' },
+          h('button', { className: 'gsp-text-btn', type: 'button', onClick: () => onOpenChange(true) },
+            h(GspIcon, { name: 'undo', size: 12 }), fmt(t, 'bench.undo')),
+          onSummarize ? h('button', { className: 'gsp-text-btn', type: 'button', onClick: onSummarize },
+            h(GspIcon, { name: 'sparkles', size: 12 }), fmt(t, 'bench.summarize')) : null))
     }
 
     // ── 阶段 1：存档前安检卡 ───────────────────────────────────────────────────
@@ -4479,7 +4566,7 @@ window.__ModuleLoader__.load({
       const [text, setText] = useState('')
       const chips = AIBAR_CHIPS[view] || AIBAR_CHIPS.home
       const parts = []
-      if (branch) parts.push('⑂ ' + branch)
+      if (branch) parts.push(branch)
       if (Number(selectedCount) > 0) parts.push(fmt(t, 'aibar.ctx.files', { n: Number(selectedCount) }))
       if (view === 'diff') parts.push(fmt(t, 'aibar.ctx.diff'))
       if (view === 'branches') parts.push(fmt(t, 'aibar.ctx.branches'))
@@ -4494,8 +4581,9 @@ window.__ModuleLoader__.load({
       }
       return h('div', { className: 'gsp-aibar' },
         h('div', { className: 'gsp-aibar-top' },
-          h('span', { className: 'gsp-aibar-badge' }, fmt(t, 'aibar.title')),
-          h('span', { className: 'gsp-aibar-ctx', title: parts.join(' · ') }, parts.join(' · ') || '—')),
+          h('span', { className: 'gsp-aibar-badge' }, h(GspIcon, { name: 'sparkles', size: 14 }), fmt(t, 'aibar.title')),
+          h('span', { className: 'gsp-aibar-ctx', title: parts.join(' · ') },
+            branch ? h(GspIcon, { name: 'branch', size: 12 }) : null, parts.join(' · ') || '—')),
         h('div', { className: 'gsp-aibar-chips' }, chips.map(key => h('button', {
           key, type: 'button', className: 'gsp-ai-chip', disabled: !canAsk,
           onClick: () => send(fmt(t, key)),
@@ -4592,13 +4680,13 @@ window.__ModuleLoader__.load({
       'hub.review': '查看存档方案',
       'hub.review.git': '审阅提交分组',
       'hub.groups': 'AI 已整理出 {n} 组改动，等待你确认。',
-      'hub.sending': '正在发送分组请求…',
-      'hub.waiting': '等待 AI 给出分组方案…',
+      'hub.sending': '正在发送智能存档请求…',
+      'hub.waiting': '等待 AI 给出存档方案…',
       'hub.delayed': 'AI 暂未返回方案',
       'hub.waitHint': '可以在当前对话查看进度，也可以手动存档。',
-      'hub.failed': 'AI 分组请求未完成',
-      'hub.offline': '当前会话无法使用 AI 分组，可手动存档。',
-      'hub.retry': '重新请求分组',
+      'hub.failed': 'AI 智能存档请求未完成',
+      'hub.offline': '当前会话无法使用 AI 智能存档，可手动存档。',
+      'hub.retry': '重试智能存档',
       'hub.history': '查看存档历史',
       'hub.sync': '查看同步计划',
       'hub.ahead': '本地有 {n} 笔存档待推送。',
@@ -4627,13 +4715,13 @@ window.__ModuleLoader__.load({
       'hub.review': 'Review save proposal',
       'hub.review.git': 'Review commit groups',
       'hub.groups': 'File groups ready for review: {n}.',
-      'hub.sending': 'Sending the grouping request…',
+      'hub.sending': 'Requesting an AI save proposal…',
       'hub.waiting': 'Waiting for the AI proposal…',
       'hub.delayed': 'The AI proposal is taking longer',
       'hub.waitHint': 'Check this chat for progress or save manually.',
-      'hub.failed': 'The AI grouping request did not finish',
-      'hub.offline': 'AI grouping is unavailable in this chat. You can save manually.',
-      'hub.retry': 'Request groups again',
+      'hub.failed': 'The AI smart save request did not finish',
+      'hub.offline': 'AI smart save is unavailable in this chat. You can save manually.',
+      'hub.retry': 'Retry smart save',
       'hub.history': 'View save history',
       'hub.sync': 'Review sync plan',
       'hub.ahead': 'Local saves to push: {n}.',
@@ -4758,7 +4846,7 @@ window.__ModuleLoader__.load({
       'remote.guideStep2': '② 仓库名随便填，选择「空仓库」——不要勾选自动创建 README / .gitignore。',
       'remote.guideStep3': '③ 创建后复制页面上的 HTTPS 地址，粘贴到上面的输入框，保存即可。',
       'remote.guideFormat': '格式示例：https://github.com/用户名/仓库名.git',
-      'remote.tutor': '✨ 让 AI 教我获取并绑定',
+      'remote.tutor': '让 AI 教我获取并绑定',
       'remote.tutorBusy': '正在准备教程…',
       'remote.tutorPrompt': '我想把这个仓库发布到云端，但我是 Git 新手。当前仓库路径：{cwd}；当前分支：{branch}。请用最简单的小白语言分步骤教我：1) 如何在 GitHub/Gitee 新建一个空仓库并复制 HTTPS 地址；2) 如何在 Git Save Point 里填写并绑定远程；3) 首次推送时如果要求输入账号、密码或 Token，应该怎么处理。每一步都给出具体点击位置和命令。',
       'remote.tutorSent': '已把教程请求发给当前 AI 会话，请稍候查看回复。',
@@ -4781,7 +4869,7 @@ window.__ModuleLoader__.load({
       'remote.guideStep2': '2. Name it anything and choose an empty repository — do not add a README or .gitignore.',
       'remote.guideStep3': '3. Copy the HTTPS URL shown on that page, paste it above and save.',
       'remote.guideFormat': 'Example: https://github.com/username/repo.git',
-      'remote.tutor': '✨ Let AI teach me',
+      'remote.tutor': 'Let AI teach me',
       'remote.tutorBusy': 'Preparing the tutorial…',
       'remote.tutorPrompt': 'I want to publish this repository to the cloud, but I am new to Git. Repository path: {cwd}; current branch: {branch}. Please teach me step by step in the simplest beginner language: 1) how to create an empty repository on GitHub/Gitee and copy its HTTPS URL; 2) how to fill it in and link the remote in Git Save Point; 3) what to do when the first push asks for a username, password or token. Give exact clicks and commands for every step.',
       'remote.tutorSent': 'The tutorial request was sent to the current AI session. Check the reply shortly.',
@@ -4830,8 +4918,8 @@ window.__ModuleLoader__.load({
       'proposal.refine.send': '发给 AI 微调',
       'proposal.refine.waiting': '已发给 AI，等待更新方案…',
       'proposal.refine.explainQ': '请解释这个冲突的原因，并给出保守的处理建议：{path}',
-      'nl.orchestrate': '✨ 交给 AI 拆解并生成确认卡',
-      'home.guard.summarize': '✨ 总结刚才改了啥',
+      'nl.orchestrate': '交给 AI 拆解并生成确认卡',
+      'home.guard.summarize': '总结刚才改了啥',
       'agent.previewReady': '当前没有可注入的 AI 会话，已生成可复制的 Prompt：',
       'agent.previewFailed': '生成 Prompt 失败：{reason}',
       'agent.copy': '复制 Prompt',
@@ -4874,13 +4962,84 @@ window.__ModuleLoader__.load({
       'proposal.refine.send': 'Refine with AI',
       'proposal.refine.waiting': 'Sent to the AI; waiting for an updated proposal…',
       'proposal.refine.explainQ': 'Explain why this conflict happened and suggest a conservative fix: {path}',
-      'nl.orchestrate': '✨ Let AI split this into confirmation cards',
-      'home.guard.summarize': '✨ Summarize this turn',
+      'nl.orchestrate': 'Let AI split this into confirmation cards',
+      'home.guard.summarize': 'Summarize this turn',
       'agent.previewReady': 'No injectable AI chat right now. Here is a copyable prompt:',
       'agent.previewFailed': 'Could not build the prompt: {reason}',
       'agent.copy': 'Copy prompt',
       'agent.previewCopied': 'Prompt copied',
       'agent.copyFail': 'Copy failed; select the text manually.',
+    })
+
+    Object.assign(DICTS.zh, {
+      'bench.workspace': '工作区',
+      'bench.history': '时光机',
+      'bench.vault': '保险箱',
+      'bench.stash': '草稿箱',
+      'bench.recovery': '安全恢复点',
+      'bench.tabs': '工作台视图',
+      'bench.back': '返回{name}',
+      'bench.branches': '分支快切',
+      'bench.detached': '游离 HEAD',
+      'bench.plain': '自然',
+      'bench.dock': '智能存档面板',
+      'bench.input': '写存档说明、输入指令或问 AI…',
+      'bench.route': '输入用途',
+      'bench.auto': '自动识别',
+      'bench.message': '存档说明',
+      'bench.command': '操作指令',
+      'bench.ask': '问 AI',
+      'bench.save': '按说明存档',
+      'bench.save.git': '提交说明',
+      'bench.run': '执行指令',
+      'bench.split': DICTS.zh['home.save.ai'],
+      'bench.options': '存档选项',
+      'bench.review': '审阅 AI 方案 ({n})',
+      'bench.explain': '解释这轮改了啥',
+      'bench.guard': 'AI 改码后 · {n} 个文件有改动',
+      'bench.guardItems': 'AI 改码后 · {n} 项改动',
+      'bench.summarize': '总结改动',
+      'bench.undo': '退回改码前',
+      'bench.style': '提交风格',
+      'bench.sync': '云端同步',
+      'bench.files': '文件',
+      'bench.oneConflict': '处理第一个冲突',
+      'bench.proposals': 'AI 方案审阅',
+    })
+    Object.assign(DICTS.en, {
+      'bench.workspace': 'Workspace',
+      'bench.history': 'Time machine',
+      'bench.vault': 'Vault',
+      'bench.stash': 'Drafts',
+      'bench.recovery': 'Recovery points',
+      'bench.tabs': 'Workbench views',
+      'bench.back': 'Back to {name}',
+      'bench.branches': 'Switch branches',
+      'bench.detached': 'Detached HEAD',
+      'bench.plain': 'Plain',
+      'bench.dock': 'Smart save panel',
+      'bench.input': 'Write a save message, enter a command, or ask AI…',
+      'bench.route': 'Use this input as',
+      'bench.auto': 'Auto',
+      'bench.message': 'Save message',
+      'bench.command': 'Command',
+      'bench.ask': 'Ask AI',
+      'bench.save': 'Save with message',
+      'bench.save.git': 'Commit with message',
+      'bench.run': 'Run command',
+      'bench.split': DICTS.en['home.save.ai'],
+      'bench.options': 'Save options',
+      'bench.review': 'Review AI proposals ({n})',
+      'bench.explain': 'Explain these changes',
+      'bench.guard': 'After AI edits · {n} changed files',
+      'bench.guardItems': 'After AI edits · {n} changed items',
+      'bench.summarize': 'Summarize changes',
+      'bench.undo': 'Undo AI edits',
+      'bench.style': 'Commit style',
+      'bench.sync': 'Cloud sync',
+      'bench.files': 'Files',
+      'bench.oneConflict': 'Resolve first conflict',
+      'bench.proposals': 'AI proposal review',
     })
 
     function saveScope(t, summary) {
@@ -4889,146 +5048,239 @@ window.__ModuleLoader__.load({
         : fmt(t, summary.untrackedDirs ? 'hub.scope.items' : 'hub.scope.all', { n: summary.changed || 0 })
     }
 
-    function HomeHub({
-      t, gitMode, snap, aiAvailable, aiUnavailableReason, task, proposal, latestCommit, feedback, confirming, saving, preparing,
-      onQuickSave, onStart, onView, onAgentTask, onReviewProposal, latestAgentRecovery, onRestoreRecovery, onDiagnose, onAskContext, onAiTask,
-      commitStyle, commitStyleCustom, onSaveStyle,
-    }) {
+    const PRIMARY_VIEWS = ['workspace', 'history', 'vault']
+    const VAULT_VIEWS = ['stash', 'recovery']
+
+    function dockRoute(text) {
+      const value = text.trim().replace(/^(?:请(?:帮我)?|帮我|please\s+|help me\s+)\s*/i, '')
+      if (!value) return 'quick'
+      if (/^(?:[^\s:(]+(?:\([^)]*\))?!?:\s|[✨🐛🧪🧹])/u.test(value)) return 'message'
+      if (/[?？]$/.test(value) || /^(?:what|why|how|which|can|could|would|is|are|should|explain|summari[sz]e|review|show me|tell me)\b/i.test(value) ||
+          /^(?:解释|分析|总结|为什么|怎么|如何|哪些|是否|能否|看看|审查|告诉我)|(?:改了啥|有哪些风险|该怎么做)$/.test(value)) return 'ask'
+      if (/^(?:先)?(?:存[个一下档]|保存|提交|暂存|收进|搁置|取回|找回|撤销|回退|回档|恢复|还原|切到|切换|换分支|合并|合入|同步|上传|推送|拉取|(?:开|建|创|新建|另建|删).{0,24}(?:分支|副本|新档)|把.{1,24}(?:存档|提交|推送|切到|合并|收起))/.test(value) ||
+          /^(?:git|save|commit|stash|sync|push|pull|switch|checkout|merge|revert|undo|restore|branch|(?:new|create|open|delete)\s+(?:[\w-]+\s+){0,4}branch)\b/i.test(value)) return 'command'
+      return 'message'
+    }
+
+    // The host recognizes one intent at a time. Keep compound requests intact for AI.
+    function dockCommand(text, result) {
+      if (!result?.ok) return { issue: 'nl.failed' }
+      if (result.complex || /&&|\|\||[;\n]|然后|接着|再(?:推送|切换|提交|合并|同步|存档)|\bthen\b/i.test(text)) return { issue: 'nl.complex' }
+      if (!result.classified || !result.plan) return { issue: 'nl.unknown' }
+      const input = { ...result.classified.params, ...result.plan.input }
+      if (/^(?:(?:请(?:帮我)?|帮我)?删(?:除|掉)?(?:本地)?分支|(?:please\s+)?(?:delete|remove)\s+(?:(?:the|local)\s+)*branch\b)/i.test(text)) {
+        return { action: 'branchDelete', input: { branchName: input.branchName || '' } }
+      }
+      if (/^git\s/.test(text)) {
+        const branch = /^git (switch -c|checkout -b|branch -d|switch|checkout) ([\w][\w./-]*)$/.exec(text)
+        if (branch) {
+          const actions = { 'switch -c': 'branch', 'checkout -b': 'branch', 'branch -d': 'branchDelete', switch: 'switchBranch', checkout: 'switchBranch' }
+          return { action: actions[branch[1]], input: { branchName: branch[2] } }
+        }
+        // Do not turn an unrecognized Git flag or a chain into a different Git action.
+        const scripts = result.plan.scripts || []
+        if (scripts.length !== 1 || scripts[0] !== text) return { issue: 'nl.unknown' }
+      }
+      return { action: result.classified.action, input }
+    }
+
+    function SegmentedTabs({ items, active, onChange, t, label, id }) {
+      const selectKey = (event, index) => {
+        const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+          : delta ? (index + delta + items.length) % items.length : -1
+        if (next < 0) return
+        event.preventDefault()
+        event.currentTarget.parentElement.children[next].focus()
+        onChange(items[next])
+      }
+      return h('div', { className: 'gsp-tabs' + (items === VAULT_VIEWS ? ' gsp-tabs-inner' : ''), role: 'tablist', 'aria-label': label },
+        items.map((item, i) => h('button', { type: 'button', role: 'tab', key: item, id: id + '-' + item,
+          'aria-selected': item === active, 'aria-controls': id + '-panel', tabIndex: item === active ? 0 : -1,
+          onKeyDown: e => selectKey(e, i), onClick: () => onChange(item),
+        }, fmt(t, 'bench.' + item))))
+    }
+
+    function BranchPopover({ t, gitMode, snap, onStart, onAskContext }) {
+      const current = snap.branch
+      const others = (snap.branches || []).filter(b => !b.current && b.name !== current)
+      const actionLabel = (key, name) => tl(t, gitMode, 'home.branch.' + key) + ' · ' + name
+      return h('div', { className: 'gsp-popover', role: 'dialog', tabIndex: -1, 'aria-label': fmt(t, 'bench.branches') },
+        h('div', { className: 'gsp-branch-heading' },
+          h('span', { className: 'gsp-branch-caption' }, fmt(t, 'home.branch.current'), ' · ', current || fmt(t, 'bench.detached')),
+          h('button', { type: 'button', className: 'gsp-text-btn', onClick: () => onStart('branch', {}) },
+            h(GspIcon, { name: 'plus', size: 12 }), tl(t, gitMode, 'home.branch.new'))),
+        h('div', { className: 'gsp-branch-list' }, others.length ? others.map(b => h('div', { key: b.name, className: 'gsp-branch-choice' },
+          h('button', { type: 'button', className: 'gsp-branch-row', 'aria-label': actionLabel('switch', b.name),
+            onClick: () => onStart('switchBranch', { branchName: b.name }) },
+            h(GspIcon, { name: 'branch', size: 14 }), h('span', { className: 'gsp-branch-name' }, b.name)),
+          ['merge', 'delete'].map(key => h('button', { key, type: 'button', className: 'gsp-text-btn', 'aria-label': actionLabel(key, b.name),
+            onClick: () => onStart(key === 'merge' ? 'merge' : 'branchDelete', { branchName: b.name }) }, tl(t, gitMode, 'home.branch.' + key)))))
+          : h('div', { className: 'gsp-note' }, fmt(t, 'home.branch.none'))),
+        h('details', null, h('summary', { className: 'gsp-branch-caption' }, fmt(t, 'bench.ask')),
+          h(ContextualAiBar, { t, gitMode, view: 'branches', branch: current, onAsk: onAskContext })))
+    }
+
+    function CompactHeader({ t, gitMode, snap, menu, onMenu, onSettings, onStart, onMode, globalMode, preparing, repoPicker, onAskContext }) {
+      const bar = useRef(null)
+      useEffect(() => {
+        if (!menu || !bar.current) return
+        const el = bar.current
+        const popup = el.querySelector('[role="dialog"]')
+        const first = popup?.querySelector('button:not(:disabled)') || popup
+        first?.focus()
+        const outside = e => { if (!el.contains(e.target)) onMenu(null) }
+        const escape = e => {
+          if (e.key !== 'Escape' || e.defaultPrevented) return
+          onMenu(null)
+          el.querySelector('[data-menu="' + menu + '"]')?.focus()
+        }
+        document.addEventListener('pointerdown', outside)
+        document.addEventListener('keydown', escape)
+        return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+      }, [menu, onMenu])
+      const toggle = key => onMenu(menu === key ? null : key)
+      const start = (action, input) => { onMenu(null); return onStart(action, input) }
+      const repo = snap?.repo
+      const branch = snap?.branch || fmt(t, 'bench.detached')
+      const { ahead = 0, behind = 0 } = snap?.aheadBehind || {}
+      const counts = fmt(t, 'home.sync.badge', { a: ahead, b: behind })
+      const sync = preparing === 'sync' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'home.sync')
+      return h('header', { className: 'gsp-head', ref: bar,
+        onBlur: e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) onMenu(null) },
+      }, h(Shield, { snap, t }),
+      repo ? h('div', { className: 'gsp-repo-branch' },
+        h('button', { type: 'button', className: 'gsp-cwd', 'data-menu': 'repo', title: fmt(t, 'dir.changeRepo') + ' · ' + snap.root,
+          'aria-haspopup': 'dialog', 'aria-expanded': menu === 'repo', onClick: () => toggle('repo'),
+        }, h('span', { className: 'gsp-cwd-name' }, repoShortPath(snap.root).split('/').pop() || fmt(t, 'dir.changeRepo')),
+        h(GspIcon, { name: 'chevron', direction: 'down', size: 10 })),
+        h('button', { type: 'button', className: 'gsp-branch-pill', 'data-menu': 'branches', title: fmt(t, 'bench.branches') + ' · ' + branch,
+          'aria-haspopup': 'dialog', 'aria-expanded': menu === 'branches', onClick: () => toggle('branches'),
+        }, h(GspIcon, { name: 'branch', size: 12 }), h('span', { className: 'gsp-cwd-name' }, branch)))
+        : h('span', { className: 'gsp-head-sub' }, fmt(t, 'tab.title')),
+      repo ? h('button', { type: 'button', className: 'gsp-head-sync', disabled: preparing === 'sync',
+        title: sync + ' · ' + (snap.aheadBehind ? counts : fmt(t, 'sync.noUpstream')), 'aria-label': sync + (snap.aheadBehind ? ' · ' + counts : ''),
+        onClick: () => start('sync', {}),
+      }, h(GspIcon, { name: 'cloud' }), snap.aheadBehind ? h('span', { className: 'gsp-sync-counts', 'aria-hidden': true },
+        h(GspIcon, { name: 'arrow', direction: 'up', size: 9 }), ahead, h(GspIcon, { name: 'arrow', direction: 'down', size: 9 }), behind) : null) : null,
+      h(ModeSwitch, { t, mode: gitMode ? 'git' : 'plain', onMode, hint: fmt(t, globalMode ? 'mode.globalHint' : 'mode.pageHint') }),
+      repo ? h('button', { className: 'gsp-head-tool', type: 'button', title: fmt(t, 'home.settings'), 'aria-label': fmt(t, 'home.settings'),
+        onClick: onSettings }, h(GspIcon, { name: 'settings' })) : null,
+      repo && menu === 'repo' ? h('div', { className: 'gsp-popover', role: 'dialog', tabIndex: -1, 'aria-label': fmt(t, 'dir.changeRepo') }, repoPicker) : null,
+      repo && menu === 'branches' ? h(BranchPopover, { t, gitMode, snap, onStart: start,
+        onAskContext: (q, where) => { onMenu(null); return onAskContext(q, where) } }) : null)
+    }
+
+    function CommandDock({ id, t, gitMode, snap, api2, draft, onDraft, saving, preparing, confirming,
+      aiAvailable, aiUnavailableReason, task, proposal, proposals, onReview, onQuickSave, onSaveMessage, onStart,
+      onAgentTask, onAskContext, onAiTask, onConflict, selectedCount, commitStyle, commitStyleCustom, onSaveStyle, guard }) {
+      const [busy, setBusy] = useState(false)
+      const [fallback, setFallback] = useState(null)
+      const revision = useRef(0)
+      useEffect(() => () => { revision.current++ }, [])
+      const { text, mode } = draft
+      const value = text.trim()
+      const questions = [...AIBAR_CHIPS.home, ...AIBAR_CHIPS.files].map(key => fmt(t, key))
+      const phrases = ['save', 'branch', 'sync', 'stash'].map(key => fmt(t, 'home.nl.quick.' + key))
+      const autoRoute = questions.includes(value) ? 'ask' : phrases.includes(value) ? 'command' : dockRoute(value)
+      const route = value && mode !== 'auto' ? mode : autoRoute
+      const change = (next, intent = mode) => {
+        revision.current++
+        setBusy(false)
+        setFallback(null)
+        onDraft({ text: next, mode: intent })
+      }
       const summary = snap.summary || {}
-      const stats = snap.stats || {}
-      const { ahead = 0, behind = 0 } = snap.aheadBehind || {}
-      const changed = summary.changed || 0
-      const latest = latestCommit || snap.head
-      const dirty = changed > 0
-      const conflicts = summary.conflicts || 0
-      const go = view => () => onView(view)
-      const sync = () => onStart('sync', {})
-      const group = () => onAgentTask('smartSave', {})
-      const quick = saving ? fmt(t, 'busy.save') : tl(t, gitMode, 'hub.quick')
-      const scope = saveScope(t, summary)
-      const phase = task && task.phase
-      const pending = ['sending', 'waiting', 'delayed'].includes(phase)
-      // The smart-save entry stays in one place while its action and explanation change.
-      let aiAction, aiDetail, aiSuffix
-      if (saving || preparing || confirming) {
-        aiDetail = fmt(t, saving ? 'busy.save' : preparing ? 'busy.plan' : 'hub.aiConfirm')
-      } else if (conflicts) {
-        aiDetail = fmt(t, 'hub.aiConflict')
-      } else if (proposal) {
-        aiAction = () => onReviewProposal(proposal)
-        aiSuffix = tl(t, gitMode, 'hub.review')
-        aiDetail = fmt(t, 'hub.groups', { n: (proposal.groups || []).length })
-      } else if (pending) {
-        aiDetail = fmt(t, 'hub.' + phase) + ' ' + fmt(t, 'hub.waitHint')
-        if (phase === 'delayed' && dirty && aiAvailable) {
-          aiAction = group
-          aiSuffix = fmt(t, 'hub.retry')
-        }
-      } else if (!dirty) {
-        aiDetail = fmt(t, 'hub.aiClean')
-      } else if (!aiAvailable) {
-        aiDetail = aiUnavailableReason || fmt(t, 'hub.offline')
-      } else {
-        aiAction = group
-        if (phase === 'failed') {
-          aiSuffix = fmt(t, 'hub.retry')
-          aiDetail = task.text || fmt(t, 'hub.failed')
-        } else {
-          aiDetail = tl(t, gitMode, summary.untrackedDirs ? 'hub.suggestItems' : 'hub.suggest', { n: changed }) + ' · ' + fmt(t, 'hub.suggestHint')
-        }
+      const dirty = !!summary.changed
+      const conflicts = !!summary.conflicts
+      const phase = task?.phase
+      const waiting = phase === 'waiting' || phase === 'sending'
+      const blocked = !!(saving || preparing || confirming)
+      const canSave = dirty && !conflicts && !blocked
+      const canSmartSave = !blocked && !conflicts && (proposal || (dirty && aiAvailable && !waiting))
+      let aiDetail = ''
+      if (blocked) aiDetail = fmt(t, saving ? 'busy.save' : preparing ? 'busy.plan' : 'hub.aiConfirm')
+      else if (conflicts) aiDetail = fmt(t, 'hub.aiConflict')
+      else if (proposal) aiDetail = fmt(t, 'hub.groups', { n: (proposal.groups || []).length })
+      else if (waiting || phase === 'delayed') aiDetail = fmt(t, 'hub.' + phase) + ' ' + fmt(t, 'hub.waitHint')
+      else if (phase === 'failed') aiDetail = task.text || fmt(t, 'hub.failed')
+      else if (!dirty) aiDetail = fmt(t, 'hub.aiClean')
+      else if (!aiAvailable) aiDetail = aiUnavailableReason || fmt(t, 'hub.offline')
+      const smartSaveName = fmt(t, 'bench.split')
+      const smartSaveLabel = proposal ? tl(t, gitMode, 'hub.review') : phase === 'delayed' || phase === 'failed'
+        ? fmt(t, 'hub.retry') : smartSaveName
+      const ask = question => onAskContext(question, selectedCount || AIBAR_CHIPS.files.some(key => fmt(t, key) === question) ? 'files' : 'home')
+      const preview = async () => {
+        const id = ++revision.current
+        setBusy(true)
+        setFallback(null)
+        try {
+          const out = await api2('nlIntent', { text: value })
+          if (revision.current !== id) return
+          const command = dockCommand(value, out)
+          if (command.issue) {
+            setFallback({ text: value, key: command.issue })
+            return
+          }
+          // A recognized intent goes straight to the normal editable confirmation.
+          await onStart(command.action, command.input, value)
+        } finally { if (revision.current === id) setBusy(false) }
       }
-      let title, act, tone = 'primary', quickPrimary = false
-      if (conflicts) {
-        title = fmt(t, 'home.conflict.btn', { n: conflicts })
-        act = go('files')
-        tone = 'warn'
-      } else if (!dirty && !proposal) {
-        title = fmt(t, ahead ? 'hub.sync' : 'hub.history')
-        act = ahead ? sync : go('history')
-      } else if (!proposal && !pending && (!aiAvailable || phase === 'failed')) {
-        title = quick
-        act = onQuickSave
-        tone = 'save'
-        quickPrimary = true
+      const run = () => {
+        if (busy || blocked) return
+        if (route === 'ask') return ask(value)
+        if (route === 'command') return preview()
+        if (!canSave) return
+        return route === 'quick' ? onQuickSave() : onSaveMessage(value)
       }
-      const nav = [
-        ['files', '☰', changed, go('files')],
-        ['history', '◷', '', go('history')],
-        ['branches', '⑂', '', go('branches')],
-        ['sync', '⇅', ahead || behind ? fmt(t, 'home.sync.badge', { a: ahead, b: behind }) : '', sync],
-        ['stash', '▤', '', go('stash')],
-        ['recovery', '↺', '', go('recovery')],
-      ]
-      const changedKey = summary.untrackedDirs ? 'hub.changedItems' : 'hub.changed'
-      const status = fmt(t, conflicts ? 'home.hero.conflicts' : dirty ? changedKey : 'hub.clean', { n: conflicts || changed })
-      const headMode = (snap.headState && snap.headState.mode) || 'attached'
-      const rescueMode = headMode !== 'attached' ? headMode : ''
-      const rescueBranch = () => onStart('branch', { branchName: 'rescue-' + Date.now().toString(36) })
-      const diagnoseRescue = () => onDiagnose && onDiagnose(rescueMode || 'detached')
-      const syncPlain = !snap.aheadBehind
-        ? fmt(t, 'sync.noUpstream')
-        : ahead && behind
-          ? fmt(t, 'sync.plain.both', { a: ahead, b: behind })
-          : ahead
-            ? fmt(t, 'sync.plain.ahead', { a: ahead })
-            : behind
-              ? fmt(t, 'sync.plain.behind', { b: behind })
-              : fmt(t, 'sync.plain.clean')
-      return h('div', { className: 'gsp-hub' },
-        rescueMode ? h(RescueBar, {
-          t, gitMode, mode: rescueMode,
-          onBranch: rescueBranch,
-          onContinue: () => onStart('continueMidway', { mode: rescueMode }),
-          onAbort: () => onStart('abortMidway', { mode: rescueMode }),
-          onDiagnose: diagnoseRescue,
-        }) : null,
-        h('div', { className: 'gsp-hero' },
-          h('div', { className: 'gsp-hub-status' },
-            h('strong', { className: conflicts ? 'gsp-warn' : dirty ? '' : 'gsp-hero-clean' }, status),
-            snap.branch ? h('span', { className: 'gsp-hub-branch', title: snap.branch }, '⑂ ' + snap.branch) : null),
-          dirty && (stats.adds || stats.dels) ? h('div', { className: 'gsp-hub-diff' },
-            h('span', { className: 'gsp-hero-add' }, '+' + (stats.adds || 0)),
-            h('span', { className: 'gsp-hero-del' }, '−' + (stats.dels || 0))) : null,
-          latest && latest.subject ? h('div', { className: 'gsp-hub-latest' },
-            h('span', null, fmt(t, 'hub.latest')),
-            h('span', { className: 'gsp-hub-subject', title: latest.subject }, latest.subject),
-            latest.date ? h('time', { dateTime: latest.date, title: latest.date }, shortDate(latest.date)) : null) : null),
-        h('div', { className: 'gsp-hub-next gsp-tone-ai' },
-          h('button', { className: aiAction && !act && !feedback ? 'gsp-hub-primary' : 'gsp-btn',
-            type: 'button', disabled: !aiAction, onClick: aiAction,
-            'aria-busy': !proposal && (phase === 'sending' || phase === 'waiting') },
-          fmt(t, 'home.save.ai'), aiSuffix ? ' · ' + aiSuffix : null),
-          h('div', { className: 'gsp-hub-hint', role: 'status' }, aiDetail),
-          onSaveStyle ? h(CommitStyleQuickBar, {
-            t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
-          }) : null),
-        feedback || h('div', { className: 'gsp-hub-next gsp-tone-' + tone },
-          act ? h('button', { className: 'gsp-hub-primary', type: 'button', onClick: act,
-            disabled: (quickPrimary && saving) || (act === sync && preparing === 'sync'),
-          }, act === sync && preparing === 'sync' ? fmt(t, 'busy.plan') : title) : null,
-          act === sync ? h('div', { className: 'gsp-hub-hint' }, syncPlain) : null,
-          dirty && !conflicts ? h('div', { className: 'gsp-hub-manual' },
-            h('div', { className: 'gsp-hub-scope' }, scope),
-            !quickPrimary ? h('button', { className: 'gsp-btn gsp-small', title: scope, disabled: saving, 'aria-busy': !!saving, onClick: onQuickSave }, quick) : null,
-            h('button', { className: 'gsp-btn gsp-small gsp-btn-view', disabled: saving || preparing === 'save', onClick: () => onStart('save', {}) },
-              preparing === 'save' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'hub.custom'))) : null),
-        dirty && latestAgentRecovery ? h(AgentGuard, {
-          t, recovery: latestAgentRecovery, onRestore: onRestoreRecovery,
-          onSummarize: onAiTask ? () => onAiTask('summarizeAgentTurn', {}) : null,
-        }) : null,
-        h('nav', { className: 'gsp-hub-nav', 'aria-label': fmt(t, 'hub.nav') },
-          nav.map(([key, icon, badge, onClick]) => h('button', { className: 'gsp-hub-link gsp-tile-view', type: 'button', key, onClick,
-            disabled: key === 'sync' && preparing === 'sync' },
-            h('span', { className: 'gsp-hub-icon', 'aria-hidden': true }, icon),
-            h('span', { className: 'gsp-hub-label' }, key === 'sync' && preparing === 'sync' ? fmt(t, 'busy.plan') : tl(t, gitMode, 'home.' + key)),
-            badge !== '' ? h('span', { className: 'gsp-hub-count' }, badge) : null,
-            h('span', { className: 'gsp-tile-go', 'aria-hidden': true }, '›')))),
-        h('button', { className: 'gsp-hub-command', onClick: go('nl') },
-          h('span', { 'aria-hidden': true }, '›_'), fmt(t, 'hub.nl')),
-        h(ContextualAiBar, {
-          t, gitMode, view: 'home', branch: snap.branch,
-          proposal, onAsk: onAskContext,
-        }))
+      const runLabel = saving ? fmt(t, 'busy.save') : busy ? fmt(t, 'nl.preview') : tl(t, gitMode,
+        { quick: 'hub.quick', message: 'bench.save', command: 'bench.run', ask: 'bench.ask' }[route])
+      const chip = (label, action, icon) => h('button', { type: 'button', className: 'gsp-ai-chip', onClick: action },
+        h(GspIcon, { name: icon, size: 12 }), label)
+      const freeAsk = () => ask(fmt(t, 'bench.explain'))
+      return h('section', { className: 'gsp-command-dock', 'aria-label': fmt(t, 'bench.dock') },
+        h('div', { className: 'gsp-dock-heading' },
+          h('strong', null, fmt(t, 'bench.dock')),
+          selectedCount ? h('span', { className: 'gsp-dock-scope' }, fmt(t, 'aibar.ctx.files', { n: selectedCount })) : null,
+          h('button', { type: 'button', className: 'gsp-text-btn', disabled: !canSave,
+            onClick: () => onStart('save', route === 'message' ? { message: value } : {}) }, fmt(t, 'bench.options'))),
+        h('div', { className: 'gsp-dock-input' },
+          h('input', { className: 'gsp-input', value: text, list: id, placeholder: fmt(t, 'bench.input'), 'aria-label': fmt(t, 'bench.input'),
+            onChange: e => change(e.target.value), onKeyDown: e => {
+              if (e.key === 'Enter' && !e.nativeEvent?.isComposing && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); run() }
+            } }),
+          h('datalist', { id }, [...phrases, ...questions].map(phrase => h('option', { key: phrase, value: phrase }))),
+          value ? h('select', { value: mode, 'aria-label': fmt(t, 'bench.route'), title: fmt(t, 'bench.route'),
+            onChange: e => change(text, e.target.value) }, ['auto', 'message', 'command', 'ask'].map(key =>
+            h('option', { key, value: key }, fmt(t, 'bench.' + key)))) : null),
+        h('div', { className: 'gsp-dock-chips' },
+          conflicts ? chip(fmt(t, 'bench.oneConflict'), onConflict, 'diff') : chip(fmt(t, 'bench.explain'), freeAsk, 'sparkles'),
+          dirty && aiAvailable ? chip(tl(t, gitMode, 'home.ai.review'), () => onAgentTask('reviewChanges', {}), 'search')
+            : chip(fmt(t, 'home.nl.quick.branch'), () => onStart('branch', {}), 'branch'),
+          conflicts ? chip(fmt(t, 'aibar.chip.files.risk'), () => ask(fmt(t, 'aibar.chip.files.risk')), 'sparkles') : null),
+        h('div', { className: 'gsp-dock-actions' },
+          h('button', { type: 'button', className: 'gsp-hub-primary gsp-tone-primary', disabled: !canSmartSave,
+            'aria-busy': !proposal && waiting, 'aria-label': smartSaveLabel === smartSaveName ? smartSaveLabel : smartSaveName + ' · ' + smartSaveLabel,
+            title: smartSaveLabel + ' · ' + (aiDetail || fmt(t, 'hub.suggestHint')),
+            onClick: proposal ? () => onReview(proposal) : () => onAgentTask('smartSave', {}) },
+          h(GspIcon, { name: 'sparkles', size: 16 }), h('span', { className: 'gsp-dock-label' }, smartSaveLabel)),
+          h('button', { type: 'button', className: 'gsp-dock-run', onClick: run,
+            disabled: blocked || busy || ((route === 'quick' || route === 'message') && !canSave),
+            'aria-busy': !!saving || busy, title: route === 'quick' || route === 'message' ? saveScope(t, summary) : runLabel },
+          h(GspIcon, { name: route === 'ask' ? 'sparkles' : route === 'command' ? 'terminal' : 'save', size: 14 }), h('span', { className: 'gsp-dock-label' }, runLabel)),
+          h(CommitStyleQuickBar, { t, style: commitStyle, custom: commitStyleCustom, onSaveStyle, compact: true })),
+        dirty ? h('div', { className: 'gsp-dock-scope' }, saveScope(t, summary)) : null,
+        aiDetail ? h('div', { className: 'gsp-dock-status', role: 'status' }, aiDetail) : null,
+        proposals.length && (proposals.length > 1 || !proposal || !canSmartSave) ? h('button', {
+          type: 'button', className: 'gsp-text-btn', onClick: () => onReview(),
+        }, fmt(t, 'bench.review', { n: proposals.length })) : null,
+        fallback ? h('div', { className: 'gsp-nl-prev', role: 'status' },
+          h('div', null, fmt(t, fallback.key)),
+          h('div', { className: 'gsp-pop-actions' },
+            h(DiagnoseButton, { t, api2, label: fmt(t, 'nl.askAi'), payload: { kind: 'nl', text: fallback.text } }),
+            h('button', { className: 'gsp-btn gsp-small', onClick: () => onAiTask('nlOrchestrate', { query: fallback.text }) }, fmt(t, 'nl.orchestrate')),
+            h('button', { className: 'gsp-text-btn', onClick: () => setFallback(null) }, fmt(t, 'nl.cancel')))) : null,
+        guard)
     }
 
     function CommitProposalCard({ p, t, gitMode, onApply, onDismiss, onAppendGitignore, onRefine, onExplain, commitStyle, commitStyleCustom, onSaveStyle }) {
@@ -5071,10 +5323,10 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'gsp-tray-card gsp-attn' },
         h('div', { className: 'gsp-prop-head' },
           h('div', { style: { minWidth: 0 } },
-            h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.commits.title')),
+            h('div', { className: 'gsp-prop-title' }, h(GspIcon, { name: 'sparkles', size: 14 }), ' ', fmt(t, 'proposal.commits.title')),
             h('div', { className: 'gsp-prop-sub' }, groups.length > 1 ? fmt(t, 'proposal.commits.split', { n: groups.length }) : fmt(t, 'proposal.commits.single'))),
           h('span', { style: { flex: 1 } }),
-          h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+          h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
 
         p.summary ? h('div', { className: 'gsp-prop-sub' }, p.summary) : null,
         onSaveStyle ? h(CommitStyleQuickBar, {
@@ -5092,7 +5344,7 @@ window.__ModuleLoader__.load({
                 instruction: fmt(t, 'style.reapplyPrompt'),
               })
             },
-          }, fmt(t, 'style.reapply')) : null,
+          }, h(GspIcon, { name: 'sparkles', size: 14 }), fmt(t, 'style.reapply')) : null,
         }) : null,
         h('div', { className: 'gsp-prop-groups' }, groups.map((g, i) => h('div', { className: 'gsp-prop-group', key: g.id || i },
           h('label', { className: 'gsp-prop-check' },
@@ -5147,7 +5399,7 @@ window.__ModuleLoader__.load({
           h('button', {
             className: 'gsp-btn gsp-tone-save', disabled: busy || count === 0,
             onClick: () => submit(groups.map((g, i) => i).filter(i => picked[i])),
-          }, busy ? fmt(t, 'busy.save') : fmt(t, 'proposal.commits.apply', { n: count }))))
+          }, h(GspIcon, { name: 'check', size: 14 }), busy ? fmt(t, 'busy.save') : fmt(t, 'proposal.commits.apply', { n: count }))))
     }
 
     function AgentProposalTray({
@@ -5159,7 +5411,7 @@ window.__ModuleLoader__.load({
       if (list.length === 0) return null
       return h('div', { className: 'gsp-tray' },
         h('div', { className: 'gsp-tray-head' },
-          h('span', { className: 'gsp-tray-title' }, fmt(t, 'proposal.title')),
+          h('span', { className: 'gsp-tray-title' }, h(GspIcon, { name: 'sparkles', size: 14 }), ' ', fmt(t, 'proposal.title')),
           h('span', { className: 'gsp-tray-count' }, fmt(t, 'proposal.count', { n: list.length })),
           h('span', { className: 'gsp-tray-sp' })),
         h('div', { className: 'gsp-tray-list' }, list.map(p => {
@@ -5176,10 +5428,10 @@ window.__ModuleLoader__.load({
             return h('div', { className: 'gsp-tray-card gsp-attn', key: p.id },
               h('div', { className: 'gsp-prop-head' },
                 h('div', { style: { minWidth: 0 } },
-                  h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.conflict.title')),
+                  h('div', { className: 'gsp-prop-title' }, h(GspIcon, { name: 'sparkles', size: 14 }), ' ', fmt(t, 'proposal.conflict.title')),
                   h('div', { className: 'gsp-prop-sub' }, p.summary || fmt(t, 'proposal.conflict.count', { n: p.count || decisions.length }))),
                 h('span', { style: { flex: 1 } }),
-                h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+                h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
               h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.conflict.path', { path: p.path || '' })),
               h('div', { className: 'gsp-prop-files' }, decisions.map(d => h('span', { className: 'gsp-prop-file', key: String(d.blockId) },
                 '#' + (Number(d.blockId) + 1) + ' ' + tl(t, gitMode, 'diff.choice.' + d.choice)))),
@@ -5188,21 +5440,21 @@ window.__ModuleLoader__.load({
                 chips: CONFLICT_REFINE_CHIPS, onRefine, onExplain: onExplainProposal,
               }),
               h('div', { className: 'gsp-prop-actions' },
-                h('button', { className: 'gsp-btn gsp-small gsp-btn-view', onClick: () => onOpenDiff(p.path) }, tl(t, gitMode, 'proposal.conflict.view')),
+                h('button', { className: 'gsp-btn gsp-small gsp-btn-view', onClick: () => onOpenDiff(p.path) }, h(GspIcon, { name: 'diff', size: 14 }), tl(t, gitMode, 'proposal.conflict.view')),
                 h('button', {
                   className: 'gsp-btn gsp-small gsp-tone-save',
                   onClick: () => onApplyConflict({ id: p.id, path: p.path, decisions }),
-                }, tl(t, gitMode, 'proposal.conflict.apply')),
+                }, h(GspIcon, { name: 'check', size: 14 }), tl(t, gitMode, 'proposal.conflict.apply')),
                 h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
           }
           const scripts = (p.plan && p.plan.scripts) || []
           return h('div', { className: 'gsp-tray-card gsp-attn' + (p.danger ? ' gsp-danger' : ''), key: p.id },
             h('div', { className: 'gsp-prop-head' },
               h('div', { style: { minWidth: 0 } },
-                h('div', { className: 'gsp-prop-title' }, fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
+                h('div', { className: 'gsp-prop-title' }, h(GspIcon, { name: 'sparkles', size: 14 }), ' ', fmt(t, 'proposal.action.title') + ' · ' + ((p.plan && (gitMode && p.plan.titleGit ? p.plan.titleGit : p.plan.title)) || p.actionKey || '')),
                 h('div', { className: 'gsp-prop-sub' }, p.reason ? fmt(t, 'proposal.action.reason', { text: p.reason }) : '')),
               h('span', { style: { flex: 1 } }),
-              h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.close'))),
+              h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
             scripts.length > 0
               ? h('div', { className: 'gsp-prop-body' },
                 h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.action.cmd')),
@@ -5213,24 +5465,23 @@ window.__ModuleLoader__.load({
               h('button', {
                 className: 'gsp-btn gsp-small gsp-tone-ai',
                 onClick: () => p.needInput ? onOpenAction(p) : onApplyAction(p),
-              }, tl(t, gitMode, p.needInput ? 'proposal.action.needInput' : 'proposal.action.apply')),
+              }, h(GspIcon, { name: p.needInput ? 'chevron' : 'check', size: 14 }), tl(t, gitMode, p.needInput ? 'proposal.action.needInput' : 'proposal.action.apply')),
               h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.action.ignore'))))
         })))
     }
 
-    function SubpageBar({ t, title, onBack, right }) {
+    function DetailBar({ backLabel, title, onBack, right }) {
       return h('div', { className: 'gsp-subbar' },
-        h('button', { className: 'gsp-btn gsp-ghost', onClick: onBack }, '← ' + fmt(t, 'home.back')),
-        h('span', { className: 'gsp-subbar-title' }, title),
-        h('span', { className: 'gsp-subbar-sp' }),
-        right || null)
+        h('button', { type: 'button', className: 'gsp-text-btn', onClick: onBack }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), backLabel),
+        h('strong', { className: 'gsp-subbar-title' }, title), right)
     }
 
-    function FilesPanel({ t, gitMode, snap, showChangedOnly, onToggleChanged, selected, treeCtx, onQuickSave, saving, onStart, onView, onAgentTask, aiAvailable, onStashUnselected, onAskContext }) {
+    function FilesPanel({ id, t, gitMode, snap, showChangedOnly, onToggleChanged, selected, treeCtx, onStart, onOpenStash, onStashUnselected, latest, onOpenLatest }) {
       const hasSel = !!(selected && selected.size > 0)
       const summary = (snap && snap.summary) || {}
       const restCount = Math.max(0, (summary.changed || 0) - (selected ? selected.size : 0))
       const root = (snap && snap.tree) || { children: [] }
+      const count = showChangedOnly ? summary.changed || 0 : root.summary?.files
       const shown = showChangedOnly ? pruneChanged(root) : root
       const rows = shown && shown.children && shown.children.length > 0
         ? shown.children.map(c => renderTreeNode(c, 0, treeCtx))
@@ -5239,15 +5490,19 @@ window.__ModuleLoader__.load({
       const toggle = h('div', { className: 'gsp-toggleset' },
         h('button', {
           className: 'gsp-viewbtn' + (showChangedOnly ? ' gsp-on' : ''),
-          onClick: () => onToggleChanged(true),
+          'aria-pressed': showChangedOnly, onClick: () => onToggleChanged(true),
         }, tl(t, gitMode, 'tree.viewChanged')),
         h('button', {
           className: 'gsp-viewbtn' + (!showChangedOnly ? ' gsp-on' : ''),
-          onClick: () => onToggleChanged(false),
+          'aria-pressed': !showChangedOnly, onClick: () => onToggleChanged(false),
         }, tl(t, gitMode, 'tree.viewAll')))
 
-      return h('div', { className: 'gsp-subpage' },
-        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.files'), onBack: () => onView('home'), right: toggle }),
+      return h('section', { className: 'gsp-files', id },
+        h('div', { className: 'gsp-files-head' },
+          h('strong', null, fmt(t, 'bench.files')),
+          Number.isFinite(count) ? h('span', { className: 'gsp-chip' }, count) : null,
+          h('span', { className: 'gsp-hub-diff' }, h('span', { className: 'gsp-hero-add' }, '+' + (snap.stats?.adds || 0)),
+            h('span', { className: 'gsp-hero-del' }, '−' + (snap.stats?.dels || 0))), toggle),
         h('div', { className: 'gsp-files-ctx' },
           hasSel
             ? h('div', { className: 'gsp-batchbar' },
@@ -5257,159 +5512,17 @@ window.__ModuleLoader__.load({
               h('button', { className: 'gsp-btn gsp-tone-warn', onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
               h('button', { className: 'gsp-btn gsp-tone-danger', onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
               restCount > 0 && onStashUnselected ? h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null)
-            : h('div', { className: 'gsp-files-hint' },
-              h('button', {
-                className: 'gsp-btn gsp-small gsp-tone-save', disabled: saving || !summary.changed || !!summary.conflicts, 'aria-busy': !!saving,
-                onClick: onQuickSave || undefined,
-                title: saveScope(t, summary),
-              }, saving ? fmt(t, 'busy.save') : tl(t, gitMode, 'hub.quick')),
-              aiAvailable ? h('button', {
-                className: 'gsp-btn gsp-small gsp-tone-ai', disabled: !summary.changed,
-                onClick: () => onAgentTask('reviewChanges', {}),
-              }, tl(t, gitMode, 'home.ai.review')) : null,
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onView('stash') }, tl(t, gitMode, 'home.files.smallStash')),
-              onStashUnselected ? h('button', { className: 'gsp-btn gsp-small', disabled: !summary.changed, onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null,
-              h('span', { className: 'gsp-note', style: { padding: 0, border: 0 } }, fmt(t, 'home.files.ctx')))),
-        h('div', { className: 'gsp-body' }, rows),
-        h(ContextualAiBar, {
-          t, gitMode, view: 'files', branch: snap && snap.branch,
-          selectedCount: selected ? selected.size : 0, onAsk: onAskContext,
-        }))
+            : null),
+        h('div', { className: 'gsp-file-tree' }, rows),
+        h('div', { className: 'gsp-files-foot' },
+          h('button', { className: 'gsp-text-btn', onClick: onOpenStash }, h(GspIcon, { name: 'stash', size: 12 }), tl(t, gitMode, 'home.files.smallStash')),
+          !hasSel && onStashUnselected && summary.changed > 0 ? h('button', { className: 'gsp-text-btn', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null),
+        latest?.subject ? h('button', { type: 'button', className: 'gsp-hub-latest', onClick: () => onOpenLatest(latest.hash) }, h('span', null, fmt(t, 'hub.latest')),
+          h('span', { className: 'gsp-hub-subject', title: latest.subject }, latest.subject),
+          latest.date ? h('time', { dateTime: latest.date, title: latest.date }, shortDate(latest.date)) : null, h(GspIcon, { name: 'chevron', size: 12 })) : null)
     }
 
-    function BranchesPanel({ t, gitMode, snap, onStart, onView, onAskContext }) {
-      const branches = (snap && snap.branches) || []
-      const current = (snap && snap.branch) || (branches.filter(b => b.current)[0] || {}).name || ''
-      const others = branches.filter(b => b.name !== current)
-      const first = (others[0] || {}).name || ''
-      return h('div', { className: 'gsp-subpage' },
-        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.branches'), onBack: () => onView('home') }),
-        h('div', { className: 'gsp-body' },
-          h('div', { className: 'gsp-branch-card' },
-            h('span', { className: 'gsp-tile-sub' }, fmt(t, 'home.branch.current')),
-            h('span', { className: 'gsp-branch-name' }, current),
-            h('span', { className: 'gsp-badge' }, '✓')),
-          h('div', { className: 'gsp-sec-h' }, fmt(t, 'home.branch.others')),
-          others.length
-            ? h('div', { className: 'gsp-branch-list' }, others.map(b => h('button', {
-              key: b.name, className: 'gsp-branch-row',
-              onClick: () => onStart('switchBranch', { branchName: b.name }),
-            },
-            h('span', { className: 'gsp-branch-name' }, b.name),
-            h('span', { className: 'gsp-branch-go' }, tl(t, gitMode, 'home.branch.switch')))))
-            : h('div', { className: 'gsp-empty' }, fmt(t, 'home.branch.none')),
-          h('div', { className: 'gsp-actions' },
-            h('button', { className: 'gsp-btn gsp-tone-save', onClick: () => onStart('branch', {}) }, tl(t, gitMode, 'home.branch.new')),
-            h('button', { className: 'gsp-btn gsp-tone-primary', onClick: () => onStart('merge', { branchName: first }) }, tl(t, gitMode, 'home.branch.merge')),
-            h('button', {
-              className: 'gsp-btn gsp-tone-danger', disabled: !others.length,
-              onClick: () => onStart('branchDelete', { branchName: first }),
-            }, tl(t, gitMode, 'home.branch.delete')))),
-        h(ContextualAiBar, {
-          t, gitMode, view: 'branches', branch: current, onAsk: onAskContext,
-        }))
-    }
-
-    function NlPanel({ t, gitMode, api2, onStart, onView, onAgentTask }) {
-      const [nl, setNl] = useState('')
-      const [nlPrev, setNlPrev] = useState(null)
-      const [nlBusy, setNlBusy] = useState(false)
-
-      const runNl = async (text0) => {
-        const text = String(text0 == null ? nl : text0).trim()
-        if (!text || nlBusy) return
-        setNlBusy(true)
-        const out = await api2('nlIntent', { text })
-        setNlBusy(false)
-        if (!out || !out.ok) { setNlPrev({ text, error: (out && out.error && out.error.message) || fmt(t, 'nl.failed'), canAskAi: true }); return }
-        if (!out.classified || !out.plan) {
-          setNlPrev({ text, error: fmt(t, out.complex ? 'nl.complex' : 'nl.unknown'), complex: !!out.complex, canAskAi: true })
-          return
-        }
-        setNlPrev({
-          text,
-          actionKey: out.classified.action,
-          plan: out.plan,
-          danger: out.danger,
-          needInput: !out.plan.ok,
-          missing: (out.plan && out.plan.missing) || [],
-        })
-      }
-
-      const bar = h('div', { className: 'gsp-nl' },
-        h('input', {
-          value: nl,
-          placeholder: fmt(t, 'nl.placeholder'),
-          onChange: e => setNl(e.target.value),
-          onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); runNl() } },
-          'aria-label': fmt(t, 'home.page.nl'),
-        }),
-        h('button', { className: 'gsp-btn', disabled: nlBusy || !String(nl || '').trim(), onClick: () => runNl() },
-          nlBusy ? '⋯' : fmt(t, 'nl.preview')))
-
-      const chips = ['save', 'branch', 'sync', 'stash'].map(k => {
-        const phrase = fmt(t, 'home.nl.quick.' + k)
-        return h('button', {
-          key: k, className: 'gsp-pill gsp-quick',
-          onClick: () => { setNl(phrase); runNl(phrase) },
-        }, phrase)
-      })
-
-      const card = nlPrev ? h('div', { className: 'gsp-nl-prev' },
-        nlPrev.error
-          ? [
-            h('div', { className: nlPrev.complex ? 'gsp-note' : 'gsp-err', key: 'e' }, nlPrev.error),
-            nlPrev.canAskAi && nlPrev.text ? h(DiagnoseButton, {
-              key: 'ai', t, api2,
-              label: fmt(t, 'nl.askAi'),
-              className: 'gsp-btn gsp-go',
-              payload: { kind: 'nl', text: nlPrev.text },
-            }) : null,
-            nlPrev.canAskAi && nlPrev.text && onAgentTask ? h('button', {
-              key: 'orchestrate', type: 'button', className: 'gsp-btn gsp-go gsp-ai-cta',
-              disabled: nlBusy,
-              onClick: () => onAgentTask('nlOrchestrate', { query: nlPrev.text }),
-            }, fmt(t, 'nl.orchestrate')) : null,
-            h('div', { className: 'gsp-cbtns', key: 'x' },
-              h('button', { className: 'gsp-btn', onClick: () => setNlPrev(null) }, fmt(t, 'nl.cancel'))),
-          ]
-          : [
-            h('div', { className: 'gsp-card-title', key: 't' },
-              gitMode && nlPrev.plan && nlPrev.plan.titleGit ? nlPrev.plan.titleGit : ((nlPrev.plan && nlPrev.plan.title) || nlPrev.actionKey)),
-            ((nlPrev.plan && nlPrev.plan.scripts) || []).map((sc, i) => h('code', { key: 's' + i }, '$ ' + sc)),
-            nlPrev.needInput ? h('div', { className: 'gsp-note', key: 'ni' }, fmt(t, 'nl.needInput')) : null,
-            nlPrev.danger ? h('div', { className: 'gsp-err', key: 'dg' }, nlPrev.danger.why) : null,
-            ((nlPrev.plan && nlPrev.plan.scripts) || []).length > 1 && onAgentTask
-              ? h('button', {
-                key: 'orchestrate', type: 'button', className: 'gsp-btn gsp-go gsp-ai-cta',
-                disabled: nlBusy,
-                onClick: () => onAgentTask('nlOrchestrate', { query: nlPrev.text }),
-              }, fmt(t, 'nl.orchestrate'))
-              : null,
-            h('div', { className: 'gsp-cbtns', key: 'b' },
-              h('button', {
-                className: 'gsp-btn gsp-go',
-                onClick: () => {
-                  const payload = nlPrev
-                  setNlPrev(null)
-                  setNl('')
-                  onStart(payload.actionKey, (payload.plan && payload.plan.input) || {})
-                },
-              }, fmt(t, 'nl.run')),
-              h('button', { className: 'gsp-btn', onClick: () => { setNlPrev(null); setNl('') } }, fmt(t, 'nl.cancel'))),
-          ]) : null
-
-      return h('div', { className: 'gsp-subpage' },
-        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.nl'), onBack: () => onView('home') }),
-        h('div', { className: 'gsp-body' },
-          h('div', { className: 'gsp-nl-title' }, tl(t, gitMode, 'home.ai')),
-          h('div', { className: 'gsp-nl-sub' }, tl(t, gitMode, 'home.ai.sub')),
-          bar,
-          h('div', { className: 'gsp-nl-quick' }, chips),
-          card))
-    }
-
-    function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, commitStyle, commitStyleCustom, onSaveStyle, onOpenRepo, onStart, onView }) {
+    function SettingsPanel({ t, gitMode, autoCp, onToggleAutoCp, commitStyle, commitStyleCustom, onSaveStyle, onOpenRepo, onStart, onBack, backLabel, onRefresh, refreshing }) {
       const entry = (label, hint, onClick, tone) => h('button', {
         className: 'gsp-set-row' + (tone ? ' gsp-tone-' + tone : ''),
         onClick,
@@ -5417,10 +5530,11 @@ window.__ModuleLoader__.load({
       h('span', null,
         h('span', { className: 'gsp-tile-main', style: { fontSize: 13 } }, label),
         h('div', { className: 'gsp-set-hint' }, hint)),
-      h('span', { className: 'gsp-branch-go' }, '›'))
+      h(GspIcon, { name: 'chevron', className: 'gsp-branch-go', size: 14 }))
 
       return h('div', { className: 'gsp-subpage' },
-        h(SubpageBar, { t, title: tl(t, gitMode, 'home.page.settings'), onBack: () => onView('home') }),
+        h(DetailBar, { title: tl(t, gitMode, 'home.page.settings'), backLabel, onBack,
+          right: h('button', { className: 'gsp-text-btn', disabled: refreshing, onClick: onRefresh, title: fmt(t, 'common.refresh'), 'aria-label': fmt(t, 'common.refresh') }, h(GspIcon, { name: 'refresh', size: 14 })) }),
         h('div', { className: 'gsp-body' },
           h('div', { className: 'gsp-set-card' },
             h('label', { className: 'gsp-set-row', style: { cursor: 'pointer' } },
@@ -5454,12 +5568,23 @@ window.__ModuleLoader__.load({
         pageModeOverride: null,
       }))
       const [showChangedOnly, setShowChangedOnly] = useState(true)
-      const [view, setViewState] = useState('home')
+      const [section, setSection] = useState('workspace')
+      const [historyHash, setHistoryHash] = useState(null)
+      const [detail, setDetail] = useState(null)
+      const [vault, setVault] = useState('stash')
+      const [menu, setMenu] = useState(null)
+      const [draft, setDraft] = useState({ text: '', mode: 'auto' })
+      const view = detail || section
+      const [guardId, setGuardId] = useState(null)
       const gitMode = resolveMode(modeState) === 'git'
       // 所有页面跳转都走这里：进入任何新页面都丢掉上一页的临时模式。
-      const setView = useCallback((next) => {
+      const setView = useCallback((next, hash = null) => {
+        if (next === 'history') setHistoryHash(hash)
+        setGuardId(null)
         setModeState(state => resetPageMode(state))
-        setViewState(next)
+        setMenu(null)
+        if (PRIMARY_VIEWS.includes(next)) { setSection(next); setDetail(null) }
+        else setDetail(next)
       }, [])
       const [reviewId, setReviewId] = useState(null)
       const [diffPath, setDiffPath] = useState(null)
@@ -5469,10 +5594,9 @@ window.__ModuleLoader__.load({
       const [lazy, setLazy] = useState(() => new Map())
       const [selected, setSelected] = useState(() => new Set())
       const [flow, setFlow] = useState(null)
-      const [stashRefresh, setStashRefresh] = useState(0)
+      const [vaultRefresh, setVaultRefresh] = useState(0)
       const [result, setResult] = useState(null)
       const [agentNote, setAgentNote] = useState(null)
-      const [showDir, setShowDir] = useState(false)
       const selectedRef = useRef(selected)
       selectedRef.current = selected
 
@@ -5485,27 +5609,17 @@ window.__ModuleLoader__.load({
         if (isGlobal) saveModePreference(mode)
         setModeState(state => pickMode(state, mode, isGlobal))
       }
-      const modeBar = (extra) => h('div', { className: 'gsp-modebar' },
-        h(ModeSwitch, {
-          mode: gitMode ? 'git' : 'plain',
-          onMode: switchMode,
-          t,
-          hint: fmt(t, view === 'settings' ? 'mode.globalHint' : 'mode.pageHint'),
-        }),
-        extra || null)
-      useEffect(() => {
-        if (st.openHome) {
-          setView('home')
-          setFlow(null)
-          setResult(null)
-        }
-      }, [st, st.openHome])
-
       // 仓库换了才清缓存：8 秒轮询的新快照（timestamp 变化）不再打断展开状态。
-      const prevRoot = useRef(rootKey)
+      const scope = JSON.stringify([sessionId, rootKey])
+      const prevRoot = useRef(scope)
       useEffect(() => {
-        if (prevRoot.current === rootKey) return
-        prevRoot.current = rootKey
+        if (prevRoot.current === scope) return
+        prevRoot.current = scope
+        setDraft({ text: '', mode: 'auto' })
+        setReviewId(null)
+        setVault('stash')
+        setSafety(null)
+        setSafetyError('')
         setExpanded(new Set())
         setLazy(new Map())
         setSelected(new Set())
@@ -5513,8 +5627,24 @@ window.__ModuleLoader__.load({
         setAgentNote(null)
         setFlow(null)
         setResult(null)
-        setView('home')
-      }, [rootKey])
+        setView('workspace')
+      }, [scope, setView])
+
+      const recoveryId = snap?.summary?.changed > 0 ? st.latestAgentRecovery?.id : null
+      useEffect(() => { setGuardId(null) }, [sessionId, rootKey, recoveryId])
+      const openHome = st.openHome
+      useEffect(() => {
+        if (!openHome) return
+        if (st.openHome === openHome) st.openHome = null
+        if (openHome.root !== rootKey) return
+        setView('workspace')
+        if (openHome.review && openHome.root === rootKey && st.proposals?.length) { setReviewId(null); setView('proposals') }
+        setFlow(null)
+        setResult(null)
+        if (openHome.root === rootKey && openHome.recoveryId && openHome.recoveryId === recoveryId) {
+          setGuardId(recoveryId)
+        }
+      }, [st, openHome, rootKey, recoveryId, setView])
 
       // 切换 worktree/staged 时重新取 diff：不再永久卡在"加载中…"。
       useEffect(() => {
@@ -5602,8 +5732,8 @@ window.__ModuleLoader__.load({
         setFlow(null)
         setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
         if (out && out.ok && out.result && out.result.ok) {
-          if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop') {
-            setStashRefresh(n => n + 1)
+          if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop' || actionKey === 'checkpoint') {
+            setVaultRefresh(n => n + 1)
           }
           if (out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
           onMutated()
@@ -5611,9 +5741,13 @@ window.__ModuleLoader__.load({
           if (cmds.length) setEcho(cmds[cmds.length - 1])
         }
         else refreshSnapshot(sessionId, 'after-execute')
+        if (actionKey === 'save' && out?.result?.ok && input.message) {
+          setDraft(prev => prev.text.trim() === input.message ? { text: '', mode: 'auto' } : prev)
+        }
+        return out
       }, [api2, sessionId, onMutated, st])
 
-      const prepareAction = useCallback(async (actionKey, input) => {
+      const prepareAction = useCallback(async (actionKey, input, nlQuery) => {
         const root = st.snap?.root
         setResult(null)
         const out = await api2('plan', { actionKey, input })
@@ -5634,22 +5768,22 @@ window.__ModuleLoader__.load({
           hint = (hOut && hOut.hint) || null
           if (!input.mode) input.mode = hint && hint.dirty ? 'stash' : 'carry'
         }
-        if (IMMEDIATE.has(actionKey) && !out.needInput && !out.danger) {
+        if (!nlQuery && IMMEDIATE.has(actionKey) && !out.needInput && !out.danger) {
           await executeAction(actionKey, input)
           return
         }
         setFlow({
-          actionKey, input, plan: out.plan, danger: out.danger, tutor: out.tutor,
+          actionKey, input, nlQuery, plan: out.plan, danger: out.danger, tutor: out.tutor,
           needInput: out.needInput, missing: out.missing || [], busy: false, hint,
         })
       }, [api2, executeAction, st])
 
-      const startAction = useCallback((actionKey, values = {}) => {
+      const startAction = useCallback((actionKey, values = {}, nlQuery) => {
         const input = { ...values }
         if (!input.paths && ['revert', 'discard', 'restore', 'unstage', 'stage'].includes(actionKey)) {
           input.paths = [...selectedRef.current]
         }
-        return trackRequest(st, 'prepareAction', { actionKey, input }, 'busy.plan', () => prepareAction(actionKey, input))
+        return trackRequest(st, 'prepareAction', { actionKey, input }, 'busy.plan', () => prepareAction(actionKey, input, nlQuery))
       }, [st, prepareAction])
 
       const [echo, setEcho] = useState(null)
@@ -5663,16 +5797,25 @@ window.__ModuleLoader__.load({
       const [safety, setSafety] = useState(null)
       const [safetyBusy, setSafetyBusy] = useState(false)
       const [safetyError, setSafetyError] = useState('')
+      const paneRef = useRef(null)
+      useEffect(() => {
+        if (paneRef.current) paneRef.current.scrollTop = 0
+      }, [view, vault, scope, flow?.actionKey, safety])
+      useEffect(() => {
+        if (guardId) paneRef.current?.querySelector('.gsp-guard-confirm')?.scrollIntoView({ block: 'nearest' })
+      }, [guardId])
       const runSave = useCallback((input) => executeAction('save', input || {}), [executeAction])
       const checkSafety = useCallback(async (input) => {
         let out
+        const root = st.snap?.root
         try { out = await api2('preSaveCheck', {}) } catch { out = null }
+        if (st.snap?.root !== root) return null
         // 安检本身失败时不挡路：用户的首要目标还是把存档完成。
         if (!out || !out.ok || out.safe !== false) return runSave(input)
         setSafety({ warnings: out.warnings || [], input: input || {} })
         setSafetyError('')
         return null
-      }, [api2, runSave])
+      }, [api2, runSave, st])
       const forceSave = useCallback(() => {
         const pending = safety && safety.input
         setSafety(null)
@@ -5681,11 +5824,13 @@ window.__ModuleLoader__.load({
       }, [safety, runSave])
       const ignoreAndSave = useCallback(async () => {
         if (!safety) return null
+        const root = st.snap?.root
         setSafetyBusy(true)
         setSafetyError('')
         const patterns = [...new Set((safety.warnings || []).map(w => ignorePatternFor(w.path)))]
         const out = await api2('appendGitignore', { patterns })
         setSafetyBusy(false)
+        if (st.snap?.root !== root) return null
         if (!out || !out.ok) {
           setSafetyError(fmt(t, 'safety.failed', { msg: (out && (out.message || out.error)) || 'unknown' }))
           return null
@@ -5694,7 +5839,7 @@ window.__ModuleLoader__.load({
         const pending = safety.input
         setSafety(null)
         return runSave(pending || {})
-      }, [api2, safety, runSave, sessionId, t])
+      }, [api2, safety, runSave, sessionId, st, t])
       const onQuickSave = useCallback(() => checkSafety({}), [checkSafety])
 
       // ── Agent 协同：派发任务、提议队列动作、恢复点护栏 ─────────────────────
@@ -5722,7 +5867,7 @@ window.__ModuleLoader__.load({
           st.saveTask = current
           setFlow(null)
           setResult(null)
-          setView('home')
+          setView('workspace')
           notify(st)
         }
         setAgentNote(null)
@@ -5841,7 +5986,8 @@ window.__ModuleLoader__.load({
         const out = await api2('dismissProposal', { id })
         if (out && Array.isArray(out.proposals)) {
           st.proposals = out.proposals
-          if (id === reviewId) setView(v => v === 'proposals' ? 'home' : v)
+          if (id === reviewId) setReviewId(null)
+          if (!out.proposals.length) setDetail(current => current === 'proposals' ? null : current)
           notify(st)
         }
         refreshSnapshot(sessionId, 'proposal-dismiss')
@@ -5865,7 +6011,7 @@ window.__ModuleLoader__.load({
         }
         refreshSnapshot(sessionId, 'proposal-commits')
         setResult(outcome(out, 'applyCommitProposal', payload))
-        if (out?.ok && !out.remaining?.length) setView('home')
+        if (out?.ok && !out.remaining?.length && !st.proposals.length) setDetail(current => current === 'proposals' ? null : current)
         return out
       }, [api2, sessionId, st, t])
 
@@ -5992,7 +6138,7 @@ window.__ModuleLoader__.load({
           if (out?.ok) setResult(prev => missingReceipt(prev) ? null : prev)
         } }, fmt(t, 'busy.check')) : null,
       !active ? h('button', { type: 'button', className: 'gsp-btn gsp-small', 'aria-label': fmt(t, 'busy.close'),
-        onClick: () => { st.notice = null; notify(st) } }, '×') : null) : null
+        onClick: () => { st.notice = null; notify(st) } }, h(GspIcon, { name: 'close', size: 14 })) : null) : null
       const toggleAutoCp = async (next) => {
         const out = await api2('config', { autoCheckpointBeforeAgent: next === undefined ? !autoCp : !!next })
         if (out && out.config) { st.config = out.config; notify(st) }
@@ -6005,54 +6151,24 @@ window.__ModuleLoader__.load({
         return out
       }, [api2, st])
 
-      const head = h('div', { className: 'gsp-head' },
-        h(Shield, { snap, t }),
-        h('span', { className: 'gsp-head-title' }, fmt(t, 'tab.title')),
-        h('span', { style: { flex: 1 } }),
-        snap && snap.repo
-          ? h('button', {
-            className: 'gsp-cwd',
-            title: (snap.root || '') + '  ·  ' + fmt(t, 'dir.changeRepo'),
-            onClick: () => setShowDir(v => !v),
-          }, repoShortPath(snap.root).split('/').pop() || fmt(t, 'dir.changeRepo'), h('span', { className: 'gsp-cwd-caret' }, '\u25be'))
-          : null,
-        snap?.repo ? h('button', {
-          className: 'gsp-btn gsp-ghost', title: fmt(t, 'home.settings'),
-          'aria-label': fmt(t, 'home.settings'), onClick: () => setView('settings'),
-        }, '⚙') : null)
-
-      if (!snap) {
-        return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
-          h('div', { className: 'gsp-loading', style: { flex: 1 } }, fmt(t, 'common.loading')), modeBar())
-      }
-      if (!snap.repo) {
-        return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress,
-          h('div', { className: 'gsp-body' }, h(NotRepoGuide, { t, api2, refresh, apply: out => applySnapshot(sessionId, out && out.snapshot, out && out.version, out && out.config) })),
-          modeBar())
-      }
-
-      const dirPanel = showDir
-        ? h('div', { className: 'gsp-dirwrap' }, h(RepoPicker, {
-          t,
-          api2,
-          compact: true,
-          onDone: (out) => {
-            if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
-            if (out && out.ok !== false && out.cwd) {
-              setResult({
-                ok: true,
-                result: { ok: true, repo: out.cwd },
-                logs: [{ cmd: 'git-save-point repo', code: 0, stdout: fmt(t, 'dir.managing') + '：' + out.cwd }],
-              })
-            }
-            setShowDir(false)
-            setView('home')
-            setDiffPath(null)
-            setSelected(new Set())
-            refresh()
-          },
-        }))
-        : null
+      const head = h(CompactHeader, {
+        t, gitMode, snap, menu, onMenu: setMenu, preparing, globalMode: view === 'settings', onMode: switchMode,
+        onSettings: () => setView('settings'), onStart: startAction, onAskContext: askContext,
+        repoPicker: menu === 'repo' ? h(RepoPicker, { t, api2, compact: true, onDone: out => {
+          if (out?.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
+          setView('workspace')
+          setDiffPath(null)
+          setSelected(new Set())
+          if (out?.cwd && out.ok !== false) setResult({ ok: true, result: { ok: true, repo: out.cwd },
+            logs: [{ cmd: 'git-save-point repo', code: 0, stdout: fmt(t, 'dir.managing') + ' · ' + out.cwd }] })
+          refresh()
+        } }) : null,
+      })
+      if (!snap) return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
+        h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
+      if (!snap.repo) return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress,
+        h('div', { className: 'gsp-body' }, h(NotRepoGuide, { t, api2, refresh,
+          apply: out => applySnapshot(sessionId, out?.snapshot, out?.version, out?.config) })))
 
       const openProposalDiff = (path) => {
         if (!path) return
@@ -6067,7 +6183,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'gsp-agent-note-head' },
             h('span', null, agentNote.text),
             h('button', { type: 'button', className: 'gsp-btn gsp-ghost gsp-small', 'aria-label': fmt(t, 'proposal.close'),
-              onClick: () => setAgentNote(null) }, '×')),
+              onClick: () => setAgentNote(null) }, h(GspIcon, { name: 'close', size: 14 }))),
           agentNote.prompt
             ? h('div', { className: 'gsp-agent-prompt-wrap' },
               h('pre', { className: 'gsp-agent-prompt' }, agentNote.prompt),
@@ -6083,7 +6199,7 @@ window.__ModuleLoader__.load({
       const commitProposal = (preferredId && commitProposals.find(p => p.requestId === preferredId)) ||
         ((!task || task.phase === 'failed') && commitProposals.at(-1)) || null
       const tray = h(AgentProposalTray, {
-        t, gitMode, proposals: view === 'proposals' ? proposals.filter(p => p.id === reviewId) : proposals.filter(p => p.kind !== 'commits'),
+        t, gitMode, proposals: reviewId ? [...proposals.filter(p => p.id === reviewId), ...proposals.filter(p => p.id !== reviewId)] : proposals,
         onDismiss: dismissProposal,
         onApplyCommits: applyCommits,
         onApplyConflict: applyConflict,
@@ -6100,7 +6216,7 @@ window.__ModuleLoader__.load({
         // 换一个操作就换 key，让流光重新播放一次（同一操作 busy 变化不重播）。
         key: String(flow.actionKey || '') + ':' + String(flow.proposalId || ''),
         flow: flow.proposalId && pending.some(op => op.action === 'applyActionProposal') ? { ...flow, busy: true } : flow,
-        t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: runAgentTask,
+        t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: (kind, extra) => kind === 'nlOrchestrate' ? aiTask(kind, extra) : runAgentTask(kind, extra),
         commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
         onCancel: () => setFlow(null),
         onConfirm: () => flow.proposalId
@@ -6116,74 +6232,71 @@ window.__ModuleLoader__.load({
           ? () => { setResult(null); return executeAction(result._actionKey, result._input || {}, result._afterRemote) }
           : null,
       }) : null
+      const id = 'gsp-workbench-' + encodeURIComponent(sessionId || 'default')
+      const back = () => setView(section)
+      const backLabel = fmt(t, 'bench.back', { name: fmt(t, 'bench.' + section) })
+      const review = proposal => { setReviewId(proposal?.id || null); setView('proposals') }
+      const openStash = () => { setVault('stash'); setView('vault') }
+      const conflicts = snap.summary?.conflicts || 0
+      const headMode = snap.headState?.mode
+      const openConflict = () => {
+        const file = snap.entries?.find(e => e.state === 'conflict')
+        setShowChangedOnly(true)
+        if (file) { setDiffMode('worktree'); openFile(file) }
+        else if (typeof document !== 'undefined') document.getElementById(id + '-files')?.scrollIntoView({ block: 'start' })
+      }
+      const alerts = view === 'workspace' ? [
+        RESCUE_MODE[headMode] ? h(RescueBar, { key: 'rescue', t, gitMode, mode: headMode,
+          onBranch: () => startAction('branch', { branchName: 'rescue-' + Date.now().toString(36) }),
+          onContinue: () => startAction('continueMidway', { mode: headMode }),
+          onAbort: () => startAction('abortMidway', { mode: headMode }), onDiagnose: () => diagnoseRescue(headMode) }) : null,
+        conflicts ? h('div', { key: 'conflicts', className: 'gsp-rescue gsp-conflict-alert', role: 'alert' },
+          h('strong', null, fmt(t, 'home.conflict.title')),
+          h('button', { className: 'gsp-text-btn', type: 'button', onClick: openConflict }, tl(t, gitMode, 'home.conflict.btn', { n: conflicts }))) : null,
+      ] : null
       let body
-      if (view === 'files') {
-        body = h(FilesPanel, {
-          t, gitMode, snap, showChangedOnly, onToggleChanged: setShowChangedOnly,
-          selected, treeCtx, onQuickSave, saving, onStart: startAction, onView: setView,
-          onAgentTask: runAgentTask, aiAvailable: canSend, onStashUnselected: stashUnselected,
-          onAskContext: askContext,
-        })
+      if (view === 'history') {
+        body = h(CommitGraph, { api2, t, gitMode, snap, initialOpenHash: historyHash, refreshKey: snap.timestamp, onStart: startAction,
+          onQuickSave, saving, onMutated, onAgentTask: runAgentTask, onAskContext: askContext,
+          onGoFiles: () => { setView('workspace'); setDiffPath(null) } })
+      } else if (view === 'vault') {
+        body = h('div', { className: 'gsp-subpage' },
+          h('div', { className: 'gsp-vault-head' },
+            h(SegmentedTabs, { items: VAULT_VIEWS, t, label: fmt(t, 'bench.vault'), id: id + '-vault', active: vault, onChange: setVault }),
+            vault === 'recovery' ? h('button', { className: 'gsp-text-btn', onClick: () => executeAction('checkpoint', {}) },
+              h(GspIcon, { name: 'plus', size: 14 }), fmt(t, 'home.recovery.add')) : null),
+          h('div', { className: 'gsp-subpage', role: 'tabpanel', id: id + '-vault-panel', 'aria-labelledby': id + '-vault-' + vault },
+            vault === 'stash' ? h(StashPanel, { api2, t, gitMode, snap, refreshKey: vaultRefresh, onStart: startAction })
+              : h(RecoveryPanel, { api2, t, gitMode, onMutated, refreshKey: vaultRefresh })))
       } else if (view === 'proposals') {
         body = h('div', { className: 'gsp-subpage gsp-review-page' },
-          h(SubpageBar, { t, title: fmt(t, 'proposal.commits.title'), onBack: () => setView('home') }),
-          proposals.some(p => p.id === reviewId) ? tray : h('p', { className: 'gsp-note' }, fmt(t, 'agent.proposalClosed')))
-      } else if (view === 'history') {
-        body = h('div', { className: 'gsp-subpage' },
-          h(SubpageBar, {
-            t, title: tl(t, gitMode, 'home.page.history'), onBack: () => setView('home'),
-          }),
-          h('div', { style: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } },
-            h(CommitGraph, {
-              api2, t, gitMode, snap, refreshKey: snap && snap.timestamp,
-              onStart: startAction, onQuickSave, saving, onMutated, onAgentTask: runAgentTask,
-              onAskContext: askContext,
-              onGoFiles: () => { setView('files'); setDiffPath(null) },
-            })))
-      } else if (view === 'branches') {
-        body = h(BranchesPanel, { t, gitMode, snap, onStart: startAction, onView: setView, onAskContext: askContext })
-      } else if (view === 'nl') {
-        body = h(NlPanel, { t, gitMode, api2, onStart: startAction, onView: setView, onAgentTask: aiTask })
-      } else if (view === 'stash') {
-        body = h('div', { className: 'gsp-subpage' },
-          h(SubpageBar, {
-            t, title: tl(t, gitMode, 'home.page.stash'), onBack: () => setView('home'),
-          }),
-          h(StashPanel, { api2, t, gitMode, snap, refreshKey: stashRefresh, onStart: startAction }))
-      } else if (view === 'recovery') {
-        body = h('div', { className: 'gsp-subpage' },
-          h(SubpageBar, {
-            t, title: tl(t, gitMode, 'home.page.recovery'), onBack: () => setView('home'),
-            right: h('button', { className: 'gsp-btn gsp-small gsp-tone-save', onClick: () => executeAction('checkpoint', {}) }, '+ ' + fmt(t, 'home.recovery.add')),
-          }),
-          h(RecoveryPanel, { api2, t, gitMode, onMutated }))
+          h(DetailBar, { title: fmt(t, 'bench.proposals'), onBack: back, backLabel }),
+          proposals.length ? tray : h('p', { className: 'gsp-note' }, fmt(t, 'agent.proposalClosed')))
       } else if (view === 'settings') {
-        body = h('div', { className: 'gsp-subpage' }, h(SettingsPanel, {
-          t, gitMode, autoCp, onToggleAutoCp: toggleAutoCp,
-          commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
-          onOpenRepo: () => { setShowDir(true); setView('home') },
-          onStart: startAction, onView: setView,
-        }))
+        body = h(SettingsPanel, { t, gitMode, autoCp, onToggleAutoCp: toggleAutoCp, backLabel, onBack: back,
+          commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle, onStart: startAction,
+          onRefresh: refresh, refreshing: pending.some(op => op.action === 'refresh'), onOpenRepo: () => setMenu('repo') })
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
-          diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
+          key: diffPath, diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
           api2, onMutated, onAgentTask: runAgentTask, onApplyConflict: applyConflict,
-          proposal: proposals.filter(p => p.kind === 'conflict' && p.path === diffPath)[0] || null,
-          onAskContext: askContext, branch: st.snap?.branch,
-          onBack: () => { setView('files'); setDiffPath(null) },
+          proposal: proposals.find(p => p.kind === 'conflict' && p.path === diffPath) || null,
+          onAskContext: askContext, branch: snap.branch,
+          onBack: () => { setView('workspace'); setDiffPath(null) },
         })
       } else {
-        body = h(HomeHub, {
-          t, gitMode, snap, autoCp, saving, preparing, onQuickSave, onStart: startAction, onView: setView,
-          onAgentTask: runAgentTask, latestAgentRecovery, onRestoreRecovery: restoreAgentRecovery,
-          aiAvailable, aiUnavailableReason: fmt(t, canSend ? 'agent.noTool' : 'agent.noSession'),
-          task, proposal: commitProposal, latestCommit: st.latestCommit, feedback: card || resultCard, confirming: !!flow,
-          onReviewProposal: p => { setReviewId(p.id); setResult(null); setView('proposals') },
-          onDiagnose: diagnoseRescue,
-          onAskContext: askContext,
-          onAiTask: aiTask,
-          commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
-        })
+        body = [
+          h(CommandDock, { key: scope, id: id + '-prompts', t, gitMode, snap, api2, draft, onDraft: setDraft, saving, preparing, confirming: !!(flow || safety),
+            onQuickSave, onSaveMessage: message => checkSafety({ message }), onStart: startAction, aiAvailable,
+            aiUnavailableReason: fmt(t, canSend ? 'agent.noTool' : 'agent.noSession'), task, proposal: commitProposal, proposals,
+            onReview: review, onAgentTask: runAgentTask, onAskContext: askContext, onAiTask: aiTask,
+            selectedCount: selected.size, onConflict: openConflict, commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
+            guard: recoveryId ? h(AgentGuard, { t, recovery: latestAgentRecovery, summary: snap.summary, open: guardId === recoveryId,
+              onOpenChange: open => setGuardId(open ? recoveryId : null), onRestore: restoreAgentRecovery,
+              onSummarize: () => aiTask('summarizeAgentTurn', {}) }) : null }),
+          h(FilesPanel, { key: 'files', id: id + '-files', t, gitMode, snap, showChangedOnly, onToggleChanged: setShowChangedOnly,
+            selected, treeCtx, onStart: startAction, onOpenStash: openStash, onStashUnselected: stashUnselected, latest: snap.head || st.latestCommit, onOpenLatest: hash => setView('history', hash) }),
+        ]
       }
 
       const echoBar = echo && !gitMode ? h('div', { className: 'gsp-echo' },
@@ -6192,18 +6305,20 @@ window.__ModuleLoader__.load({
         h('span', { style: { flex: 1 } }),
         h('button', { className: 'gsp-echo-x', onClick: () => setEcho(null) }, fmt(t, 'graph.echoClose'))) : null
 
-      return h('div', { className: 'gsp-root' },
-        h(GSPStyles), head, dirPanel,
-        h(SafetyCard, {
-          t, gitMode, safety, busy: safetyBusy, error: safetyError,
-          onIgnore: ignoreAndSave, onForce: forceSave,
-          onCancel: () => { setSafety(null); setSafetyError('') },
-        }),
-        progress, agentNoteBar, view === 'proposals' ? null : tray,
-        view === 'home' ? null : card, view === 'home' ? null : resultCard, echoBar, body,
-        modeBar(view === 'settings'
-          ? h('button', { className: 'gsp-btn', disabled: pending.some(op => op.action === 'refresh'), onClick: refresh }, fmt(t, 'common.refresh'))
-          : null))
+      return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
+        h(SegmentedTabs, { items: PRIMARY_VIEWS, active: section, onChange: next => {
+          if (view !== next) setView(next)
+        }, t, label: fmt(t, 'bench.tabs'), id }),
+        h('div', { className: 'gsp-pane' + (view === 'workspace' ? ' gsp-workspace' : ''), role: 'tabpanel',
+          ref: paneRef, id: id + '-panel', 'aria-labelledby': id + '-' + section, 'data-view': view },
+          alerts,
+          h(SafetyCard, { t, gitMode, safety, busy: safetyBusy, error: safetyError, onIgnore: ignoreAndSave, onForce: forceSave,
+            onCancel: () => { setSafety(null); setSafetyError('') } }),
+          progress, agentNoteBar, card, resultCard, echoBar,
+          view !== 'proposals' && view !== 'workspace' && proposals.length ? h('button', {
+            className: 'gsp-text-btn', onClick: () => review(),
+          }, fmt(t, 'bench.review', { n: proposals.length })) : null,
+          body))
     }
 
     function GitSavePointTitle(props) {
@@ -6219,26 +6334,28 @@ window.__ModuleLoader__.load({
       const st = useSavePointStore(sessionId)
       const [width, setWidth] = useState(0)
       const boxRef = useRef(null)
-      useEffect(() => {
-        const el = boxRef.current
-        if (!el || typeof ResizeObserver === 'undefined') return undefined
-        const ro = new ResizeObserver(list => {
-          const w = list && list[0] && list[0].contentRect ? list[0].contentRect.width : 0
-          if (w > 0) setWidth(w)
-        })
-        ro.observe(el)
-        return () => ro.disconnect()
-      }, [])
       const snap = st.snap
-      if (!snap || !snap.repo) return null
-      const changed = (snap.summary && snap.summary.changed) || 0
-      const proposalCount = Array.isArray(st.proposals) ? st.proposals.length : 0
+      const changed = snap?.summary?.changed || 0
+      const proposalCount = st.proposals?.length || 0
       const saving = activeRequests(st).some(op => op.label === 'busy.save')
-      const notice = st.notice?.root === snap.root ? st.notice : null
+      const notice = st.notice?.root === snap?.root ? st.notice : null
       const saved = notice?.key === 'busy.saved'
       const saveFailed = notice?.failed && notice.label === 'busy.save'
-      if (changed === 0 && proposalCount === 0 && !saving && !saved && !saveFailed) return null
-      const proposalMode = proposalCount > 0
+      const visible = !!(snap?.repo && (changed || proposalCount || saving || saved || saveFailed))
+      useEffect(() => {
+        const el = boxRef.current
+        if (!visible || !el) return
+        const measure = () => {
+          const w = el.getBoundingClientRect().width
+          if (w > 0) setWidth(w)
+        }
+        measure()
+        if (typeof ResizeObserver === 'undefined') return
+        const ro = new ResizeObserver(measure)
+        ro.observe(el)
+        return () => ro.disconnect()
+      }, [visible])
+      if (!visible) return null
       const api2 = makeApi(sessionId)
       const quick = async (e) => {
         if (e && e.stopPropagation) e.stopPropagation()
@@ -6248,37 +6365,50 @@ window.__ModuleLoader__.load({
         refreshSnapshot(sessionId, 'banner-quicksave')
         if (!out || !out.ok || !(out.result && out.result.ok)) open()
       }
-      const open = (e) => {
+      const open = (e, recoveryId) => {
         if (e && e.stopPropagation) e.stopPropagation()
-        st.openHome++
+        st.openHome = { root: snap.root, recoveryId, review: !recoveryId && proposalCount > 0 }
         notify(st)
         const ctx = ctxRef.current
         try { ctx && ctx.sidebarRight && ctx.sidebarRight.openTab(TAB_KIND) } catch { /* host version drift */ }
       }
       const L = bannerLayout(width)
-      const full = proposalMode
+      const full = proposalCount
         ? fmt(t, 'banner.proposals', { n: proposalCount })
-        : fmt(t, 'banner.pending', { n: changed })
-      const short = proposalMode
-        ? fmt(t, 'banner.proposalsShort', { n: proposalCount })
-        : fmt(t, 'banner.pendingShort', { n: changed })
+        : fmt(t, changed === 1 ? 'banner.pendingOne' : 'banner.pending', { n: changed })
+      const status = saving ? fmt(t, 'busy.save') : saved ? fmt(t, 'busy.saved')
+        : saveFailed ? fmt(t, notice.uncertain ? 'busy.unknown' : 'busy.saveFailed') : ''
+      const summary = L.short ? fmt(t, proposalCount ? 'banner.proposalsShort' : 'banner.pendingShort', { n: proposalCount || changed }) : full
+      const stats = !status && !proposalCount && snap.stats
+      const added = '+' + (snap.stats?.adds || 0)
+      const deleted = '−' + (snap.stats?.dels || 0)
+      const quickLabel = fmt(t, 'graph.quickSave')
+      const expandLabel = fmt(t, 'banner.view')
+      const recovery = st.latestAgentRecovery
       return h('div', {
-        className: 'gsp-banner', 'data-tier': L.tier, ref: boxRef, onClick: open, role: 'button', tabIndex: 0,
-        title: full,
+        className: 'gsp-banner', 'data-tier': L.tier, ref: boxRef, onClick: open,
+        role: 'group', 'aria-label': fmt(t, 'tab.title'),
       },
         h(GSPStyles),
-        L.shield ? h(Shield, { snap, t }) : null,
-        h('span', { role: 'status', className: 'gsp-banner-title' }, saving ? fmt(t, 'busy.save')
-          : saved ? fmt(t, 'busy.saved') : saveFailed ? fmt(t, notice.uncertain ? 'busy.unknown' : 'busy.saveFailed') : L.short ? short : full),
+        h('span', { className: 'gsp-banner-dot' + (saveFailed ? ' gsp-bad' : ''), 'aria-hidden': true }),
+        h('span', { className: 'gsp-banner-title', role: 'status', title: stats ? full + ' · ' + added + ' ' + deleted : status || full },
+          !status && proposalCount > 0 ? h(GspIcon, { name: 'sparkles', size: 12 }) : null,
+          status || summary,
+          stats && !L.short ? h('span', null, ' · ',
+            h('span', { className: 'gsp-hero-add' }, added), ' ',
+            h('span', { className: 'gsp-hero-del' }, deleted)) : null),
         h('span', { className: 'gsp-banner-acts' },
-          changed > 0 && !proposalMode && !(saveFailed && notice.uncertain) ? h('button', {
-            className: 'gsp-banner-btn', type: 'button', disabled: saving, 'aria-busy': saving,
-            onClick: quick, title: saveScope(t, snap.summary || {}), 'aria-label': saveScope(t, snap.summary || {}),
-          }, L.quickLabel ? fmt(t, 'graph.quickSave') : '💾') : null,
+          L.shield && changed > 0 && recovery ? h('button', {
+            className: 'gsp-banner-btn', type: 'button', disabled: saving,
+            onClick: e => open(e, recovery.id),
+          }, fmt(t, 'banner.undo')) : null,
+          changed > 0 && !proposalCount && !(saveFailed && notice.uncertain) ? h('button', {
+            className: 'gsp-banner-btn gsp-primary', type: 'button', disabled: saving, 'aria-busy': saving,
+            onClick: quick, title: saveScope(t, snap.summary || {}), 'aria-label': quickLabel,
+          }, L.quickLabel ? quickLabel : h(GspIcon, { name: 'save', size: 14 })) : null,
           h('button', {
-            className: 'gsp-banner-btn gsp-primary', type: 'button',
-            onClick: open,
-          }, fmt(t, 'banner.view'))))
+            className: 'gsp-banner-btn', type: 'button', onClick: open, title: expandLabel, 'aria-label': expandLabel,
+          }, L.quickLabel ? expandLabel : h(GspIcon, { name: 'chevron', size: 14 }))))
     }
 
     // ── module wiring ──────────────────────────────────────────────────────────
@@ -6339,10 +6469,10 @@ window.__ModuleLoader__.load({
         laneColor, lanePath, heatScale, unwrapGraphPayload, reachableCommits, collapseRuns, visibleLayout,
         CONFLICT_LINE_RE, isConflictLine, DiffLines,
         GSP_CSS, GSP_GRAPH_CSS, GSP_P3_CSS, GSP_MAP_CSS, GSP_HUB_CSS, GSPStyles,
-        ROW_H, LANE_W, LANE_COLORS, bannerLayout,
+        ROW_H, LANE_W, LANE_COLORS, bannerLayout, GspIcon,
         Shield, SaveCard, HeatStrip, CommitGraph, graphKnob, SaveDrawer, ComparePanel, DiffView, RepoPicker, NotRepoGuide, SAVE_CATS,
         undoErrorText,
-        HomeHub, SubpageBar, FilesPanel, BranchesPanel, NlPanel, SettingsPanel, GitSavePointPanel,
+        CompactHeader, BranchPopover, SegmentedTabs, CommandDock, dockRoute, dockCommand, FilesPanel, SettingsPanel, GitSavePointPanel,
         StashIntroAnim, StashGuide, StashComposer, StashDrafts, StashPanel, stashChangedEntries, stashPicked, stashInputFor,
         COMMIT_STYLE_LIST, CommitStylePicker, CommitStyleQuickBar, ActionCard, SafetyCard,
         AgentProposalTray, CommitProposalCard, AgentGuard, triggerAgentTask, PendingBanner,
