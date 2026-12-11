@@ -1546,6 +1546,75 @@ export function apply(ctx, config = {}) {
           warning: refreshFailed ? '已撤回，刷新历史失败' : null,
         }
       }
+      case 'amendPreview': {
+        // 只读预演：面板据此决定按哪种方式并入，宿主不提前改写任何状态。
+        const out = await service.amendPreview({
+          repo: body.repo,
+          branch: body.branch,
+          head: body.head,
+          message: body.message,
+        })
+        if (out && out.ok === true) return { ...out, cwd }
+        const plain = (out && out.plain) || '无法预演并入，请重新打开面板。'
+        return {
+          ok: false, cwd,
+          error: (out && out.error) || 'amend-preview-failed',
+          message: plain, plain,
+        }
+      }
+      case 'amendLastSave': {
+        // 并入会改写 HEAD：有文件改动时先拍恢复点，纯改说明不动工作区则不拍。
+        // 执行时把预演范围交给服务端复核；范围变了会拒绝，避免新改动绕过恢复点。
+        const input = {
+          repo: body.repo,
+          branch: body.branch,
+          head: body.head,
+          message: body.message,
+        }
+        const preview = await service.amendPreview(input)
+        if (!preview || preview.ok !== true) {
+          const plain = (preview && preview.plain) || '无法预演并入，已停止并入。'
+          return {
+            ok: false, cwd,
+            error: (preview && preview.error) || 'amend-preview-failed',
+            message: plain, plain,
+          }
+        }
+        if (preview.scope === 'nothing') {
+          const plain = '没有可并入的改动。'
+          return { ok: false, cwd, error: 'nothing-to-amend', message: plain, plain }
+        }
+        let recoveryId = null
+        if (preview.scope !== 'message') {
+          const protect = await GINTENT.makeRecovery(executor, {
+            label: '并入存档前：' + String(body.head || '').slice(0, 7),
+          })
+          if (!protect || protect.ok !== true) {
+            const plain = '无法创建并入前的保护点，已停止并入。'
+            return { ok: false, cwd, error: 'recovery-failed', message: plain, plain }
+          }
+          recoveryId = protect.recoveryId || (protect.recovery && protect.recovery.id) || null
+        }
+        const amended = await service.amendLastSave({ ...input, expectedScope: preview.scope })
+        if (!amended || amended.ok !== true) {
+          const plain = (amended && amended.plain) || '并入失败。'
+          return {
+            ok: false, cwd,
+            error: (amended && amended.error) || 'amend-failed',
+            message: plain, plain,
+          }
+        }
+        hub.bump('amend-last-save')
+        let snapshot = null
+        try { snapshot = await service.snapshot() } catch {}
+        return {
+          ok: true, cwd,
+          amended: amended.amended,
+          snapshot,
+          version: hub.version(),
+          recoveryId,
+        }
+      }
       case 'createTag': {
         const tag = await service.createTag(String(body.hash ?? ''), String(body.name ?? ''))
         hub.bump('tag')
