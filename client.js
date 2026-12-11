@@ -2079,6 +2079,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.undo.err.reset': 'Git 撤回失败，仓库状态未变',
         'graph.undo.err.notrepo': '当前目录不是 Git 仓库',
         'graph.undo.err.generic': '撤回失败，请重试',
+        'graph.amend.action': '并入这笔存档',
+        'graph.amend.action.git': 'git commit --amend',
+        'graph.amend.ask': '把当前改动并入 #{n}？不会产生新的存档。',
+        'graph.amend.keepHint': '留空则保留原说明',
+        'graph.amend.placeholder': '可选：新的存档说明',
+        'graph.amend.scope.staged': '将并入已暂存的 {n} 个文件',
+        'graph.amend.scope.all': '将并入全部 {n} 处改动（含未暂存与未跟踪文件）',
+        'graph.amend.scope.message': '不改动文件，仅修改提交说明',
+        'graph.amend.scope.nothing': '没有可并入的改动',
+        'graph.amend.stale': '记录有变化，请重新打开',
+        'graph.amend.confirm': '确认并入',
+        'graph.amend.cancel': '取消',
+        'graph.amend.busy': '正在并入…',
+        'graph.amend.done': '已并入存档 #{n}',
         'graph.cmp.title': '穿越对比',
         'graph.cmp.base': '基准',
         'graph.cmp.target': '对比',
@@ -2178,6 +2192,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.undo.err.reset': 'Git undo failed; the repository was left unchanged',
         'graph.undo.err.notrepo': 'This folder is not a Git repository',
         'graph.undo.err.generic': 'Undo failed — please try again',
+        'graph.amend.action': 'Amend this save',
+        'graph.amend.action.git': 'git commit --amend',
+        'graph.amend.ask': 'Fold current changes into #{n}? No new save is created.',
+        'graph.amend.keepHint': 'Leave empty to keep the current message',
+        'graph.amend.placeholder': 'Optional: new save message',
+        'graph.amend.scope.staged': 'Will fold {n} staged file(s)',
+        'graph.amend.scope.all': 'Will fold all {n} change(s), including unstaged and untracked files',
+        'graph.amend.scope.message': 'No file changes — message only',
+        'graph.amend.scope.nothing': 'Nothing to fold',
+        'graph.amend.stale': 'This record changed — reopen this card',
+        'graph.amend.confirm': 'Amend',
+        'graph.amend.cancel': 'Cancel',
+        'graph.amend.busy': 'Amending…',
+        'graph.amend.done': 'Amended save #{n}',
         'graph.cmp.title': 'Time-travel compare',
         'graph.cmp.base': 'base',
         'graph.cmp.target': 'target',
@@ -2907,7 +2935,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     // ── 版本树：存档操作抽屉 ────────────────────────────────────────────────────
     function SaveDrawer({
       api2, t, gitMode, row, total, currentSaveNumber, snap, base, onStart, onMutated,
-      onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask, onUndoLastSave,
+      onSetBase, onCompare, onTag, onClose, onRestored, onAgentTask, onUndoLastSave, onAmendLastSave,
     }) {
       const [files, setFiles] = useState(null)
       const [openFile, setOpenFile] = useState(null)
@@ -2917,6 +2945,22 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [undoAsk, setUndoAsk] = useState(false)
       const [undoBusy, setUndoBusy] = useState(false)
       const [undoErr, setUndoErr] = useState('')
+      const [amendAsk, setAmendAsk] = useState(false)
+      const [amendMsg, setAmendMsg] = useState('')
+      const [amendScope, setAmendScope] = useState(null)
+      const [amendScopeErr, setAmendScopeErr] = useState('')
+      const [amendBusy, setAmendBusy] = useState(false)
+      const [amendErr, setAmendErr] = useState('')
+      const [amendSafety, setAmendSafety] = useState(null)
+      const [amendSafetyBusy, setAmendSafetyBusy] = useState(false)
+      const [amendSafetyErr, setAmendSafetyErr] = useState('')
+      const amendLock = useRef(false)
+      const amendPreviewSeq = useRef(0)
+      const amendTimer = useRef(null)
+      // 抽屉卸载时别让残留的去抖定时器再写状态（真实 React 生效；测试的假 hooks 忽略）。
+      useEffect(() => () => {
+        if (amendTimer.current) { clearTimeout(amendTimer.current); amendTimer.current = null }
+      }, [])
       const hash = row.hash
       // 只对当前分支 HEAD、普通单亲提交开放；其余状态由宿主二次校验兜底。
       const canUndo = !!(
@@ -2924,6 +2968,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         snap.branch && !snap.detached &&
         !snap.emptyRepo && (!snap.headState || snap.headState.mode === 'attached') &&
         Array.isArray(row.parents) && row.parents.length === 1
+      )
+      // 并入允许根提交（没有父提交），因此只要求父提交数 <= 1。
+      const canAmend = !!(
+        snap && snap.head && String(snap.head.hash || '').toLowerCase() === String(hash || '').toLowerCase() &&
+        snap.branch && !snap.detached &&
+        !snap.emptyRepo && (!snap.headState || snap.headState.mode === 'attached') &&
+        Array.isArray(row.parents) && row.parents.length <= 1
       )
       useEffect(() => {
         let alive = true
@@ -2969,6 +3020,130 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }
         // 成功后旧抽屉会被父级卸载；这里只负责失败提示和防重复点击。
       }
+      const loadAmendScope = async (message) => {
+        const seq = ++amendPreviewSeq.current
+        setAmendScope(null)
+        setAmendScopeErr('')
+        let out = null
+        try {
+          out = await api2('amendPreview', {
+            repo: (snap && snap.root) || '',
+            branch: (snap && snap.branch) || '',
+            head: hash,
+            message: message || '',
+          })
+        } catch (e) {
+          if (seq === amendPreviewSeq.current) setAmendScopeErr(fmt(t, 'common.error'))
+          return
+        }
+        if (seq !== amendPreviewSeq.current) return
+        if (!out || !out.ok) {
+          setAmendScopeErr((out && (out.plain || out.message)) || fmt(t, 'common.error'))
+          return
+        }
+        setAmendScope(out)
+      }
+      const openAmend = () => {
+        if (!canAmend) return
+        if (amendTimer.current) { clearTimeout(amendTimer.current); amendTimer.current = null }
+        amendPreviewSeq.current++
+        setAmendAsk(true)
+        setAmendMsg('')
+        setAmendErr('')
+        setAmendSafety(null)
+        setAmendSafetyErr('')
+        loadAmendScope('')
+      }
+      const closeAmend = () => {
+        if (amendBusy) return
+        if (amendTimer.current) { clearTimeout(amendTimer.current); amendTimer.current = null }
+        amendPreviewSeq.current++
+        setAmendAsk(false)
+        setAmendErr('')
+        setAmendScope(null)
+        setAmendScopeErr('')
+        setAmendSafety(null)
+        setAmendSafetyErr('')
+      }
+      // 改动说明会影响并入范围（只改说明时文件不必动），因此输入后重新预演。
+      const changeAmendMsg = (value) => {
+        setAmendMsg(value)
+        if (amendTimer.current) clearTimeout(amendTimer.current)
+        amendTimer.current = setTimeout(() => {
+          amendTimer.current = null
+          loadAmendScope(value)
+        }, 250)
+      }
+      const runAmend = async (message) => {
+        amendLock.current = true
+        setAmendBusy(true)
+        setAmendErr('')
+        if (typeof onAmendLastSave !== 'function') {
+          setAmendBusy(false)
+          amendLock.current = false
+          setAmendErr(fmt(t, 'common.error'))
+          return
+        }
+        let out = null
+        try {
+          out = await onAmendLastSave(row, message)
+        } catch (e) {
+          out = { ok: false, error: 'amend-failed', message: e && e.message }
+        }
+        setAmendBusy(false)
+        if (!out || !out.ok) {
+          amendLock.current = false
+          setAmendErr(amendErrorText(t, out))
+          return
+        }
+        // 成功后父级会关闭抽屉并提示结果。
+      }
+      const confirmAmend = async () => {
+        if (amendBusy || amendLock.current || !canAmend) return
+        if (!amendScope || amendScope.scope === 'nothing') return
+        amendLock.current = true
+        setAmendBusy(true)
+        setAmendErr('')
+        let check = null
+        try { check = await api2('preSaveCheck', {}) } catch (e) { check = null }
+        if (check && check.ok && check.safe === false) {
+          setAmendBusy(false)
+          amendLock.current = false
+          setAmendSafety({ warnings: check.warnings || [], pendingMsg: amendMsg })
+          return
+        }
+        await runAmend(amendMsg)
+      }
+      const forceAmend = () => {
+        if (amendLock.current || amendBusy || amendSafetyBusy) return
+        const message = amendSafety ? amendSafety.pendingMsg : amendMsg
+        setAmendSafety(null)
+        setAmendSafetyErr('')
+        amendLock.current = true
+        runAmend(message)
+      }
+      const ignoreAmend = async () => {
+        if (amendLock.current || amendBusy || amendSafetyBusy) return
+        // 先同步占锁：写 .gitignore 是异步的，等它返回再占锁挡不住同一帧的第二次点击。
+        amendLock.current = true
+        const info = amendSafety || { warnings: [], pendingMsg: amendMsg }
+        const patterns = [...new Set((info.warnings || []).map(w => ignorePatternFor(w.path)))]
+        setAmendSafetyBusy(true)
+        setAmendSafetyErr('')
+        let out = null
+        try { out = await api2('appendGitignore', { patterns }) } catch (e) { out = null }
+        setAmendSafetyBusy(false)
+        if (!out || !out.ok) {
+          amendLock.current = false
+          setAmendSafetyErr(fmt(t, 'safety.failed', {
+            msg: (out && (out.message || (out.error && out.error.message))) || fmt(t, 'common.error'),
+          }))
+          return
+        }
+        setAmendSafety(null)
+        amendLock.current = true
+        runAmend(info.pendingMsg)
+      }
       return h('div', { className: 'gsp-drawer' },
         h('div', { className: 'gsp-drawer-h' },
           h('span', null, num + ' · ' + (row.subject || fmt(t, 'graph.noSubject'))),
@@ -2985,6 +3160,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             className: 'gsp-btn gsp-dact gsp-tone-warn',
             onClick: () => { setUndoAsk(true); setUndoErr('') },
           }, h('span', null, h(GspIcon, { name: 'undo', size: 14 }), ' ', fmt(t, 'graph.undo.action')), h('small', null, 'git reset --soft HEAD~1')) : null,
+          canAmend ? h('button', {
+            className: 'gsp-btn gsp-dact gsp-tone-warn',
+            onClick: openAmend,
+          }, h('span', null, h(GspIcon, { name: 'save', size: 14 }), ' ', fmt(t, 'graph.amend.action')), h('small', null, fmt(t, 'graph.amend.action.git'))) : null,
           h('div', { className: 'gsp-load-actions', role: 'group', 'aria-label': fmt(t, 'graph.drawer.load') },
             h('button', {
               className: 'gsp-btn gsp-dact',
@@ -3025,6 +3204,36 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', disabled: undoBusy,
               onClick: () => { setUndoAsk(false); setUndoErr('') },
             }, fmt(t, 'graph.undo.cancel')))) : null,
+
+        amendAsk && !amendSafety ? h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
+          h('div', { className: 'gsp-card-title' }, fmt(t, 'graph.amend.ask', { n: num.replace('#', '') })),
+          amendScope ? h('div', { className: 'gsp-rescue-body' }, amendScopeText(t, amendScope)) : null,
+          !amendScope && !amendScopeErr ? h('div', { className: 'gsp-note' }, fmt(t, 'common.loading')) : null,
+          amendScopeErr ? h('div', { className: 'gsp-safety-err' }, amendScopeErr) : null,
+          !canAmend ? h('div', { className: 'gsp-safety-err' }, fmt(t, 'graph.amend.stale')) : null,
+          h('input', {
+            className: 'gsp-input', style: { marginTop: 8 },
+            value: amendMsg,
+            placeholder: fmt(t, 'graph.amend.placeholder'),
+            onChange: e => changeAmendMsg(e.target.value),
+          }),
+          h('div', { className: 'gsp-note' }, fmt(t, 'graph.amend.keepHint')),
+          amendErr ? h('div', { className: 'gsp-safety-err' }, amendErr) : null,
+          h('div', { className: 'gsp-safety-actions' },
+            h('button', {
+              type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn',
+              disabled: amendBusy || !canAmend || !amendScope || amendScope.scope === 'nothing',
+              onClick: confirmAmend,
+            }, amendBusy ? fmt(t, 'graph.amend.busy') : fmt(t, 'graph.amend.confirm')),
+            h('button', {
+              type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', disabled: amendBusy,
+              onClick: closeAmend,
+            }, fmt(t, 'graph.amend.cancel')))) : null,
+
+        amendSafety ? h(SafetyCard, {
+          t, gitMode, safety: amendSafety, busy: amendSafetyBusy, error: amendSafetyErr,
+          onIgnore: ignoreAmend, onForce: forceAmend, onCancel: closeAmend,
+        }) : null,
 
         h('div', { className: 'gsp-drawer-h', style: { marginTop: 8 } }, tl(t, gitMode, 'graph.drawer.files')),
         files === null
@@ -3163,6 +3372,31 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       return fmt(t, 'graph.undo.failed', { msg: message })
     }
 
+    /** 并入范围 → 一句人话；数量取后端预演结果。 */
+    function amendScopeText(t, scope) {
+      const out = scope || {}
+      if (out.scope === 'staged') return fmt(t, 'graph.amend.scope.staged', { n: (out.stagedFiles || []).length })
+      if (out.scope === 'all') return fmt(t, 'graph.amend.scope.all', { n: (out.changedFiles || []).length })
+      if (out.scope === 'message') return fmt(t, 'graph.amend.scope.message')
+      return fmt(t, 'graph.amend.scope.nothing')
+    }
+
+    /** 并入失败：宿主给的 plain 最具体，优先展示，不做二次包装。 */
+    function amendErrorText(t, out) {
+      if (out && out.plain) return String(out.plain)
+      const raw = out && out.error
+      const code = raw && typeof raw === 'object' ? (raw.code || '') : String(raw || '')
+      const map = {
+        stale: 'graph.undo.err.stale',
+        pushed: 'graph.undo.err.pushed',
+        'in-progress': 'graph.undo.err.in-progress',
+        detached: 'graph.undo.err.detached',
+        'not-repo': 'graph.undo.err.notrepo',
+      }
+      if (map[code]) return fmt(t, map[code])
+      return (out && (out.message || (raw && raw.message))) || fmt(t, 'graph.undo.err.generic')
+    }
+
     function CommitGraph({ api2, t, gitMode, snap, onStart, onQuickSave, saving, onMutated, onGoFiles, refreshKey, initialOpenHash, __initialData, onAgentTask, onAskContext }) {
       // __initialData 仅供 node:test 直接渲染主视图（真实运行时永远为 null，由 useEffect 拉取）
       const [data, setData] = useState(__initialData || null)
@@ -3290,6 +3524,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setUndoReload(false)
         setFocusHash(out.snapshot.head && out.snapshot.head.hash)
         setToast(fmt(t, 'graph.undo.done'))
+        if (onMutated) onMutated()
+        return out
+      }
+      // 并入当前分支 HEAD：成功后关闭旧抽屉并刷新历史，不产生新的存档号。
+      const amendSave = async (row, message) => {
+        if (!snap || !snap.root || !snap.branch || snap.detached) {
+          return { ok: false, error: 'stale' }
+        }
+        const out = await api2('amendLastSave', {
+          repo: snap.root, branch: snap.branch, head: row.hash, message: message || '',
+        })
+        if (!out || !out.ok) return out || { ok: false, error: 'amend-failed' }
+        setOpenHash(null)
+        setToast(fmt(t, 'graph.amend.done', { n: saveNumber(row, total) }))
         if (onMutated) onMutated()
         return out
       }
@@ -3431,6 +3679,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             onRestored: restoreDone,
             onAgentTask,
             onUndoLastSave: undoHead,
+            onAmendLastSave: amendSave,
           })
           : null,
         cmp ? h(ComparePanel, { api2, t, cmp, onClear: () => setCmp(null) }) : null,
