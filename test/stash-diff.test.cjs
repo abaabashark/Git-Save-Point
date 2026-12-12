@@ -1,0 +1,81 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const H = require('./helpers.cjs')
+const { createGitExecutor } = require('../lib/git-exec.cjs')
+const { createGitSavePointService } = require('../lib/service.cjs')
+const { buildActionPlan, executePlan } = require('../lib/intent.cjs')
+
+function setup(t) {
+  const cwd = H.makeRepo()
+  t.after(() => H.cleanup(cwd))
+  const executor = createGitExecutor({ cwd })
+  const service = createGitSavePointService({ executor })
+  const git = (...args) => H.gitSync(cwd, args)
+  const write = (p, text) => H.writeFile(cwd, p, text)
+  const read = p => fs.readFileSync(path.join(cwd, p), 'utf8')
+  const commit = () => { git('add', '-A'); git('commit', '-qm', 'base') }
+  async function run(action, input) {
+    const plan = await buildActionPlan(executor, action, input)
+    const out = await executePlan(executor, plan, { confirmed: true })
+    assert.equal(out.ok, true, JSON.stringify(out))
+  }
+  return { git, write, read, service, commit, run }
+}
+
+test('37 草稿差异按真实路径归属，跳过无文本块的文件，保留形似文件头的内容行', async t => {
+  const { git, write, service, commit } = setup(t)
+  write('a', '-- 内容\n')
+  write('b', 'before\n')
+  write('old', 'unchanged\n')
+  commit()
+  write('a', '++ 内容\n')
+  write('b', 'after\n')
+  write('c.bin', Buffer.from([0, 1]))
+  write('empty', '')
+  git('mv', 'old', 'renamed')
+  write('新目录/有 空格.txt', 'new\n')
+  git('stash', 'push', '-qu')
+  git('config', 'diff.renames', 'false')
+  const oid = git('rev-parse', 'refs/stash').trim()
+  const detail = await service.stashDetail('stash@{0}', oid)
+  assert.ok(!detail.error, detail.plain)
+  assert.equal(detail.files.length, 6)
+  assert.deepEqual(detail.indexFiles.map(f => [f.renameFrom, f.path]), [['old', 'renamed']])
+  assert.deepEqual(detail.hunks.map(h => h.lines), [
+    ['--- 内容', '+++ 内容'], ['-before', '+after'], ['+new'],
+  ])
+  assert.deepEqual(detail.hunks.map(h => h.path), ['a', 'b', '新目录/有 空格.txt'])
+})
+
+test('37 只收 a，未选 b 的暂存版和工作版在草稿创建、预览和放回后均保留', async t => {
+  const { git, write, read, service, commit, run } = setup(t)
+  write('a', 'a base\n')
+  write('b', 'b base\n')
+  commit()
+  write('a', 'a work\n')
+  write('b', 'b staged\n')
+  git('add', 'b')
+  write('b', 'b work\n')
+  const before = git('ls-files', '-s', '-z')
+  await run('stash', { paths: ['a'], message: 'a only' })
+  const oid = git('rev-parse', 'refs/stash').trim()
+  assert.equal(git('show', oid + ':a'), 'a work\n')
+  assert.equal(git('show', oid + ':b'), 'b base\n')
+  assert.equal(git('show', oid + '^2:b'), 'b base\n')
+  const detail = await service.stashDetail('stash@{0}', oid)
+  assert.ok(!detail.error, detail.plain)
+  assert.deepEqual(detail.files.map(f => f.path), ['a'])
+  assert.deepEqual(detail.indexFiles, [])
+  assert.equal(read('a'), 'a base\n')
+  assert.equal(read('b'), 'b work\n')
+  assert.equal(git('ls-files', '-s', '-z'), before)
+  await run('stashPop', { ref: 'stash@{0}', oid })
+  assert.equal(read('a'), 'a work\n')
+  assert.equal(read('b'), 'b work\n')
+  assert.equal(git('ls-files', '-s', '-z'), before)
+  assert.equal(git('stash', 'list'), '')
+})

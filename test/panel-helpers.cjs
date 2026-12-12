@@ -7,19 +7,20 @@ process.env.GIT_SAVE_POINT_NO_WATCH = '1'
 
 // Render the real panel with stateful hooks, skipping only polling and DOM effects.
 // Forward all requests to the registered plugin route for this temporary repository.
-async function panel(ctx, root, lang, drawer = false) {
-  let route, def, slots, cursor, mountRecovery
+async function panel(ctx, root, lang, drawer = false, options = {}) {
+  let route, def, slots, cursor, mountEffects, tool
   const requests = [], actions = []
   const host = await import('../index.js')
   host.apply({
     workingDirectory: { defaultDirectory: root }, sessions: { get: () => undefined },
+    tools: { register(value) { tool = value } },
     connection: { fetch: { register(spec) { route = spec } } },
     effect(fn) { ctx.after(fn()) },
   })
   const bridge = (_, init) => {
     const body = JSON.parse(init.body)
     actions.push(body.action)
-    const res = route.fetch({ json: async () => body })
+    const res = options.intercept?.(body) ?? route.fetch({ json: async () => body })
     requests.push(res)
     return res
   }
@@ -27,7 +28,7 @@ async function panel(ctx, root, lang, drawer = false) {
   let mountingDrawer = drawer
   const React = {
     createElement: (type, props, ...children) => ({ type, props, children }),
-    useEffect(fn) { if (mountingDrawer || mountRecovery) fn() }, useCallback: fn => fn, useMemo: fn => fn(),
+    useEffect(fn) { if (mountingDrawer || mountEffects) fn() }, useCallback: fn => fn, useMemo: fn => fn(),
     useState(init) {
       const current = slots, i = cursor++
       if (!(i in current)) current[i] = typeof init === 'function' ? init() : init
@@ -42,9 +43,13 @@ async function panel(ctx, root, lang, drawer = false) {
   const T = def.factory(req).__test
   const t = key => T.DICTS[lang][key] ?? key
   const id = 'panel-test'
-  const snap = await route.fetch({ json: async () => ({ action: 'snapshot' }) })
-  const snapshot = (await snap.json()).snapshot
-  T.storeFor(id).snap = snapshot
+  if (options.proposal) {
+    const queued = await tool.execute(options.proposal, { sessionId: id })
+    assert.ok(queued.ok, queued.message)
+  }
+  const snap = await route.fetch({ json: async () => ({ action: 'snapshot', sessionId: id }) })
+  const { snapshot, proposals } = await snap.json()
+  Object.assign(T.storeFor(id), { snap: snapshot, proposals })
   const view = drawer
     ? { type: T.SaveDrawer, props: { t, row: snapshot.head, total: 1, snap: snapshot, api2: T.makeApi(id) } }
     : { type: T.GitSavePointPanel, props: { t, gspSessionId: id } }
@@ -55,7 +60,7 @@ async function panel(ctx, root, lang, drawer = false) {
       if (!n || typeof n !== 'object') return typeof n === 'string' ? n : ''
       if (typeof n.type === 'function') {
         k += '/' + n.type.name
-        mountRecovery = n.type.name === 'RecoveryPanel' && !states.has(k)
+        mountEffects = ['RecoveryPanel', 'StashPanel', 'CommitGraph', 'SaveDrawer'].includes(n.type.name) && !states.has(k)
         if (!states.has(k)) states.set(k, [])
         slots = states.get(k)
         cursor = 0
@@ -80,7 +85,7 @@ async function panel(ctx, root, lang, drawer = false) {
     await settle()
   }
   return {
-    t, settle, render, actions, button: text => find(n => n.type === 'button' && n.text === text).props,
+    t, settle, render, actions, find, button: text => find(n => n.type === 'button' && n.text === text).props,
     expand: dir => find(n => n.type === 'button' && n.props?.['aria-expanded'] === false && n.text.startsWith(dir)).props.onClick(),
     pick: file => find(n => n.type === 'input' && n.props?.['aria-label'] === file).props.onChange(),
     drawerText: () => find(n => n.props?.className === 'gsp-drawer').text,

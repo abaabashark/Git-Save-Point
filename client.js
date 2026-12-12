@@ -162,6 +162,27 @@ window.__ModuleLoader__.load({
         'params.needBranch': '请填写分支名',
         'params.needBranchPick': '请先选择分支',
         'params.force': '强制覆盖远程（--force-with-lease）',
+        'sync.target': '远程目标分支',
+        'sync.plan': '同步到 {branch}',
+        'sync.send': '上传到 {branch}',
+        'sync.link': '上传并关联 {branch}',
+        'sync.force': '确认强制覆盖 {branch}',
+        'sync.force.git': '确认强推 {branch}',
+        'sync.risk': '高风险。将跳过拉取，用本地历史覆盖远程分支，远端独有的提交可能丢失。目标变化时会停止。',
+        'sync.expected': '预期远端提交 {oid}',
+        'sync.absent': '目标分支尚不存在，只允许新建。',
+        'sync.rebase': '先拉取目标分支的更新，在其上重放本地提交，再上传。',
+        'sync.publish': '上传当前分支并建立上游关联。',
+        'sync.failed': '无法核实同步目标。请检查当前分支、远程配置和连接后重新预览。',
+        'sync.stale': '同步目标或提交已变化，或无法核实远端。请重新预览并确认。',
+        'stash.stale': '这条草稿已失效或编号已变化，请从刷新后的列表重新选择。',
+        'stash.busy': '草稿箱正在操作，请刷新后重试。',
+        'stash.count': '将收起以下 {n} 项，其他文件及其暂存内容保留在原处。',
+        'stash.auto': 'Git Save Point 草稿',
+        'stash.kept': '改动已放回，草稿编号已变化，未删除草稿。',
+        'stash.dropRisk': '删除后无法从草稿箱找回这条记录。改动不会放回项目。',
+        'stash.index': 'Git 另存的暂存区差异，可能包含当时留在工作区的文件',
+        'stash.scope': '下方显示草稿相对原提交的内容。按文件收起时，未选文件和它们的暂存内容保留在原处。',
         'params.input': '需要补充的信息',
         'params.identityName': '你的名字',
         'params.identityEmail': '你的邮箱',
@@ -185,7 +206,7 @@ window.__ModuleLoader__.load({
         'confirm.needInfo': '还差一项信息：{what}',
         'result.ok': '已完成',
         'result.failed': '没有完成',
-        'result.recoveryNote': '已自动创建安全回退点，可从「误操作恢复」找回。',
+        'result.recoveryNote': '已自动创建恢复点，可从「保险箱 → 安全恢复点」找回。',
         'result.recoveryFailed': '注意：自动创建回退点失败，本次操作没有安全网。',
         'result.retry': '重试',
         'stash.title': '草稿箱',
@@ -200,12 +221,16 @@ window.__ModuleLoader__.load({
         'stash.pick.submit': '收进草稿箱（{n}）',
         'stash.list.title': '草稿清单',
         'stash.list.count': '共 {n} 条',
+        'stash.list.more': '查看更早的草稿',
+        'stash.list.more.git': '查看更早的 stash',
+        'stash.list.failed': '未能读取草稿。',
         'stash.list.empty': '还没有草稿。收起的改动会出现在这里。',
         'stash.anim.project': '当前项目',
         'stash.anim.drafts': '草稿箱',
         'stash.anim.clean': '恢复原样',
         'stash.anim.back': '随时放回',
         'stash.anim.aria': '动画演示：把当前改动收进草稿箱，项目恢复原样；需要时随时放回。',
+        'stash.file': '1 个文件',
         'stash.files': '{n} 个文件',
         'stash.preview': '看内容',
         'stash.preview.git': '预览 diff',
@@ -370,6 +395,27 @@ window.__ModuleLoader__.load({
         'params.needBranch': 'Please enter a branch name',
         'params.needBranchPick': 'Please pick a branch first',
         'params.force': 'Force overwrite remote (--force-with-lease)',
+        'sync.target': 'Remote target branch',
+        'sync.plan': 'Sync to {branch}',
+        'sync.send': 'Push to {branch}',
+        'sync.link': 'Push and link {branch}',
+        'sync.force': 'Confirm overwrite of {branch}',
+        'sync.force.git': 'Confirm force push to {branch}',
+        'sync.risk': 'High risk. This skips the pull and replaces remote history. Commits unique to the remote branch may be lost. A changed target will stop the push.',
+        'sync.expected': 'Expected remote commit {oid}',
+        'sync.absent': 'The branch does not exist yet. Only creation is allowed.',
+        'sync.rebase': 'Pull the target branch, replay local commits on top of it, then push.',
+        'sync.publish': 'Push the current branch and set its upstream.',
+        'sync.failed': 'Cannot verify the target. Check your local branch, remote settings and connection, then preview again.',
+        'sync.stale': 'The target or commit changed, or the remote could not be verified. Review a new preview before confirming.',
+        'stash.stale': 'This draft expired or its number changed. Select it again from the refreshed list.',
+        'stash.busy': 'Another draft operation is in progress. Refresh and try again.',
+        'stash.count': 'Stash these {n} paths. Other files and their staged changes stay in place.',
+        'stash.auto': 'Git Save Point draft',
+        'stash.kept': 'The changes were restored. The draft number changed, so no draft was dropped.',
+        'stash.dropRisk': 'This permanently removes the draft from the list without restoring its changes.',
+        'stash.index': 'Staged changes saved by Git. Some files may have stayed in the project.',
+        'stash.scope': 'Changes are shown against the original commit. When you stash selected files here, other files and their staged changes stay in place.',
         'params.input': 'Needs more information',
         'params.identityName': 'Your name',
         'params.identityEmail': 'Your email',
@@ -393,7 +439,7 @@ window.__ModuleLoader__.load({
         'confirm.needInfo': 'Missing information: {what}',
         'result.ok': 'Done',
         'result.failed': 'Not completed',
-        'result.recoveryNote': 'A safety snapshot was created — find it under "Undo rescue".',
+        'result.recoveryNote': 'A recovery point was created. Find it in the Vault under Recovery points.',
         'result.recoveryFailed': 'Warning: creating the safety snapshot failed; this action has no safety net.',
         'result.retry': 'Retry',
         'stash.title': 'Drafts',
@@ -408,12 +454,16 @@ window.__ModuleLoader__.load({
         'stash.pick.submit': 'Move to drafts ({n})',
         'stash.list.title': 'Draft list',
         'stash.list.count': '{n} total',
+        'stash.list.more': 'Show older drafts',
+        'stash.list.more.git': 'Show older stashes',
+        'stash.list.failed': 'Could not read drafts.',
         'stash.list.empty': 'No drafts yet. Stashed changes will show up here.',
         'stash.anim.project': 'Project',
         'stash.anim.drafts': 'Drafts',
         'stash.anim.clean': 'Clean again',
         'stash.anim.back': 'Back anytime',
         'stash.anim.aria': 'Animation: changes go into the drafts box to restore a clean workspace, and come back anytime.',
+        'stash.file': '1 file',
         'stash.files': '{n} files',
         'stash.preview': 'Preview',
         'stash.preview.git': 'preview diff',
@@ -682,7 +732,6 @@ window.__ModuleLoader__.load({
       'home.files.discard.git': 'restore 丢弃',
       'home.files.ignoredHint': '请先取消勾选已忽略的文件，再恢复或丢弃改动。',
       'home.files.none': '没有改动，工作区是干净的',
-      'home.files.ctx': '勾选要打包进本次存档的文件（其余保持不动）',
       'home.branch.current': '当前分支',
       'home.branch.others': '其他分支',
       'home.branch.switch': '切换',
@@ -758,14 +807,14 @@ window.__ModuleLoader__.load({
       'proposal.commits.one': '单独提交',
       'proposal.commits.one.git': 'commit 这一组',
       'proposal.commits.exclude': '建议排除的临时文件',
-      'proposal.commits.excludeHint': '未勾选不会提交；需要的话可以写入 .gitignore。',
+      'proposal.commits.excludeHint': '请核对已选分组里的文件。忽略规则只对未跟踪文件生效。',
       'proposal.commits.gitignore': '追加到 .gitignore',
       'proposal.commits.gitignoreDone': '已写入 .gitignore',
       'proposal.commits.apply': '按顺序一键提交已选 {n} 笔',
       'proposal.commits.apply.git': '依次 git add + commit',
       'proposal.commits.none': '请至少勾选一笔提交。',
       'proposal.commits.done': '已提交 {n} 笔。',
-      'proposal.commits.partial': '有 {n} 笔未能提交，已保留在卡片里，可重试。',
+      'proposal.commits.partial': '还剩 {n} 组，已保留在方案中。',
       'proposal.conflict.title': 'AI 冲突解决建议',
       'proposal.conflict.path': '文件：{path}',
       'proposal.conflict.count': 'AI 已给出 {n} 个冲突块的选项',
@@ -913,7 +962,6 @@ window.__ModuleLoader__.load({
       'home.files.discard.git': 'restore discard',
       'home.files.ignoredHint': 'Deselect ignored files before restoring or discarding changes.',
       'home.files.none': 'No changes — the working tree is clean',
-      'home.files.ctx': 'Tick the files to pack into this save (others stay put)',
       'home.branch.current': 'Current branch',
       'home.branch.others': 'Other branches',
       'home.branch.switch': 'Switch',
@@ -989,14 +1037,14 @@ window.__ModuleLoader__.load({
       'proposal.commits.one': 'Commit this group',
       'proposal.commits.one.git': 'commit this group',
       'proposal.commits.exclude': 'Suggested exclusions',
-      'proposal.commits.excludeHint': 'Unchecked items are not committed; add them to .gitignore if useful.',
+      'proposal.commits.excludeHint': 'Check the files in the selected groups. Ignore rules apply only to untracked files.',
       'proposal.commits.gitignore': 'Append to .gitignore',
       'proposal.commits.gitignoreDone': 'Written to .gitignore',
       'proposal.commits.apply': 'Commit selected {n} in order',
       'proposal.commits.apply.git': 'git add + commit in order',
       'proposal.commits.none': 'Select at least one commit.',
       'proposal.commits.done': 'Committed {n}.',
-      'proposal.commits.partial': '{n} commit(s) could not finish and remain here for retry.',
+      'proposal.commits.partial': '{n} group(s) left in this proposal.',
       'proposal.conflict.title': 'AI conflict resolution',
       'proposal.conflict.path': 'File: {path}',
       'proposal.conflict.count': 'AI suggested {n} conflict block(s)',
@@ -1046,6 +1094,23 @@ window.__ModuleLoader__.load({
       'busy.ai': '正在发送 AI 请求…',
       'busy.update': '正在保存更改…',
       'busy.read': '正在读取数据…',
+      'snapshot.failed': '无法读取仓库。将自动重试。',
+      'snapshot.stale': '刷新失败，当前数据可能已过期。将自动重试。',
+      'snapshot.invalid': '没有收到有效的仓库状态。',
+      'snapshot.timeout': '等待仓库响应超时。',
+      'snapshot.gitUnavailable': '无法启动 Git，请检查安装和 PATH 设置。',
+      'snapshot.indexError': '暂存区索引无法读取。',
+      'snapshot.updating': '正在更新差异…',
+      'rollback.risk': '将用目标版本覆盖工作区，并清理读档前列出的多余文件。未跟踪的忽略文件会保留。',
+      'rollback.safety': '已有存档会保留。若有未存档改动，将先创建恢复点。可在保险箱中找回。',
+      'rollback.index': '独立索引',
+      'rollback.cleanup': '仅清理读档前已列出且目标版本中不存在的文件',
+      'rollback.check': '正在核对读档范围…',
+      'rollback.backup': '正在创建安全恢复点…',
+      'rollback.checkout': '正在写回目标版本…',
+      'rollback.prune': '正在清理多余文件（{done}/{total}）…',
+      'rollback.commit': '正在保存读档结果…',
+      'rollback.refresh': '正在刷新仓库状态…',
       'busy.saved': '已存档',
       'busy.wait': '{operation} 请稍候，无需再次点击。',
       'busy.previewFailed': '未能生成预览，可以重试。',
@@ -1079,6 +1144,23 @@ window.__ModuleLoader__.load({
       'busy.ai': 'Sending AI request…',
       'busy.update': 'Saving changes…',
       'busy.read': 'Loading data…',
+      'snapshot.failed': 'Could not read the repository. Retrying automatically.',
+      'snapshot.stale': 'Refresh failed. Current data may be out of date. Retrying automatically.',
+      'snapshot.invalid': 'No valid repository status was received.',
+      'snapshot.timeout': 'The repository took too long to respond.',
+      'snapshot.gitUnavailable': 'Could not start Git. Check the installation and PATH.',
+      'snapshot.indexError': 'Git could not read the staging index.',
+      'snapshot.updating': 'Refreshing changes…',
+      'rollback.risk': 'This replaces working files with the selected version and removes extra files identified beforehand. Ignored untracked files are kept.',
+      'rollback.safety': 'Existing saves are kept. Unsaved changes are backed up to a recovery point in the Vault first.',
+      'rollback.index': 'temporary index',
+      'rollback.cleanup': 'Remove only previously listed files absent from the selected version',
+      'rollback.check': 'Checking which files to restore…',
+      'rollback.backup': 'Creating a recovery point…',
+      'rollback.checkout': 'Restoring the selected version…',
+      'rollback.prune': 'Cleaning up extra files ({done}/{total})…',
+      'rollback.commit': 'Saving the restored version…',
+      'rollback.refresh': 'Refreshing repository status…',
       'busy.saved': 'Saved',
       'busy.wait': '{operation} Please wait. No further click is needed.',
       'busy.previewFailed': 'Could not load the preview. You can try again.',
@@ -1175,6 +1257,10 @@ window.__ModuleLoader__.load({
         st = {
           sessionId: key,
           snap: null,
+          snapshotError: null,
+          revision: 0,
+          viewReads: 0,
+          selection: 0,
           version: 0,
           epoch: 0,
           config: null,
@@ -1206,9 +1292,10 @@ window.__ModuleLoader__.load({
       }
     }
 
-    async function api(sessionId, action, payload = {}) {
+    async function api(sessionId, action, payload = {}, signal) {
       const res = await fetch(API_PATH, {
         method: 'POST',
+        signal,
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action, sessionId: sessionId || '', ...payload }),
@@ -1219,11 +1306,49 @@ window.__ModuleLoader__.load({
       return res.json()
     }
 
+    // 只为只读请求设上限。宿主即使忽略 AbortSignal，也能结束等待。
+    function readApi(sessionId, action, payload) {
+      const controller = new AbortController()
+      let timer
+      const timeout = new Promise(resolve => {
+        timer = setTimeout(() => {
+          resolve({ ok: false, error: { code: 'timeout' } })
+          controller.abort()
+        }, 30000)
+        timer.unref?.()
+      })
+      return Promise.race([api(sessionId, action, payload, controller.signal), timeout])
+        .catch(requestFailure).finally(() => clearTimeout(timer))
+    }
+
     function makeApi(sessionId) {
       const st = storeFor(sessionId)
       const call = (action, payload = {}) => {
+        if (['fileDiff', 'expandDir', 'graph', 'stashList'].includes(action)) {
+          st.viewReads++
+          return readApi(sessionId, action, payload).finally(() => { st.viewReads-- })
+        }
         const label = action === 'execute' ? executionLabel(payload.actionKey) : requestLabels[action]
         if (!label) return api(sessionId, action, payload).catch(requestFailure)
+        if (action === 'selectRepo' || action === 'initRepo') {
+          const selection = ++st.selection
+          st.inflight = null
+          return trackRequest(st, action, { ...payload, selection }, label, async () => {
+            const out = await api(sessionId, action, payload).catch(requestFailure)
+            if (selection !== st.selection) return { superseded: true }
+            if (out?.ok && (!out.snapshot || out.snapshot.error)) {
+              // 宿主可能已经切换目录。新仓库读取失败时不可保留旧仓库的操作入口。
+              st.inflight = null
+              return snapshotFailure(st, out)
+            }
+            return out
+          })
+        }
+        const target = action === 'applyActionProposal' ? st.proposals.find(p => p.id === payload.id)?.actionKey
+          : action === 'execute' ? payload.actionKey : null
+        if (target === 'rollback' || target === 'rollbackSave') {
+          return trackRequest(st, action, payload, 'rollback.check', entry => loadWithProgress(st, action, payload, entry))
+        }
         return trackRequest(st, action, payload, label, () => api(sessionId, action, payload))
       }
       // 诊断 / AI 教程按钮需要沿同一个 api 句柄找回当前会话，避免再传一串 props。
@@ -1239,7 +1364,7 @@ window.__ModuleLoader__.load({
       restoreRecovery: 'busy.restore', restoreFile: 'busy.restore', createTag: 'busy.tag',
       selectRepo: 'busy.repo', initRepo: 'busy.repo', config: 'busy.update',
       dismissProposal: 'busy.update', appendGitignore: 'busy.update', applyActionProposal: 'busy.execute',
-      preSaveCheck: 'busy.save',
+      preSaveCheck: 'busy.save', ignoreSaveWarnings: 'busy.update',
       compareCommits: 'busy.read', suggestMessage: 'busy.read', recoveryDetail: 'busy.read',
       stashDetail: 'busy.read', nlIntent: 'busy.plan', diagnose: 'busy.ai',
     }
@@ -1248,6 +1373,29 @@ window.__ModuleLoader__.load({
       if (action === 'save') return 'busy.save'
       if (['push', 'pull', 'sync'].includes(action)) return 'busy.sync'
       return 'busy.execute'
+    }
+
+    async function loadWithProgress(st, action, payload, entry) {
+      const progressId = Date.now() + '-' + st.tick
+      let finished = false
+      let timer
+      async function update() {
+        const out = await api(st.sessionId, 'rollbackProgress', { progressId }).catch(requestFailure)
+        if (finished || entry.root !== st.snap?.root) return
+        if (out?.progress) {
+          entry.label = 'rollback.' + out.progress.phase
+          entry.counts = out.progress
+          notify(st)
+        }
+        timer = setTimeout(update, 350)
+      }
+      timer = setTimeout(update, 350)
+      try {
+        return await api(st.sessionId, action, { ...payload, progressId })
+      } finally {
+        finished = true
+        clearTimeout(timer)
+      }
     }
 
     function activeRequests(st) {
@@ -1271,12 +1419,15 @@ window.__ModuleLoader__.load({
       if (existing) return existing.promise
       const entry = { root, label, action, actionKey: payload.actionKey }
       st.notice = null
-      entry.promise = Promise.resolve().then(work).catch(requestFailure).then(out => {
+      entry.promise = Promise.resolve().then(() => work(entry)).catch(requestFailure).then(out => {
         if ((st.snap?.root || '') !== root) return out
+        if (action === 'refresh' && !out?.ok) return out // 快照错误有独立的重试入口
         // 冲突面板单独报告写盘和暂存的结果，避免再显示笼统的失败提示。
-        if ((out?.ok === false || out?.result?.ok === false) && !out.needInput && (label !== 'busy.conflict' || missingReceipt(out))) {
+        const targetError = out?.error === 'stale-stash' || ['stale-stash', 'stash-busy'].includes(out?.result?.code) ||
+          (out?.error === 'stale-plan' && payload.previewId)
+        if ((out?.ok === false || out?.result?.ok === false) && !targetError && !out.needInput && out.error !== 'save-risk' && (label !== 'busy.conflict' || missingReceipt(out))) {
           const message = out.message || out.failed?.error || out.result?.error || out.error?.message || out.error
-          st.notice = { root, failed: true, uncertain: missingReceipt(out), action, label,
+          st.notice = { root, failed: true, uncertain: missingReceipt(out), action, label, saveError: saveErrorKey(out),
             preview: action === 'prepareAction' ? payload : null, text: typeof message === 'string' ? message : '' }
         } else if ((action === 'execute' && payload.actionKey === 'save' && out?.result?.ok) || (action === 'refresh' && out?.ok)) {
           const notice = { root, key: action === 'refresh' ? 'busy.checked' : 'busy.saved', label }
@@ -1298,6 +1449,14 @@ window.__ModuleLoader__.load({
     function applySnapshot(sessionId, snap, version, config, proposals, latestAgentRecovery) {
       if (!snap) return
       const st = storeFor(sessionId)
+      st.epoch++
+      st.inflight = null
+      if (snap.error) {
+        st.snapshotError = readFailure(snap)
+        notify(st)
+        return
+      }
+      st.snapshotError = null
       if (st.snap?.root !== snap.root || st.snap?.head?.hash !== snap.head?.hash || st.snap?.branch !== snap.branch) {
         st.agentProtection = null
         latestAgentRecovery = null
@@ -1309,8 +1468,8 @@ window.__ModuleLoader__.load({
         st.latestCommit = null
         st.aiAvailable = false
       }
-      st.epoch = (st.epoch || 0) + 1
       st.snap = snap
+      st.revision++
       if (version != null) st.version = version
       if (config) st.config = config
       st.proposals = Array.isArray(proposals) ? proposals : []
@@ -1318,39 +1477,71 @@ window.__ModuleLoader__.load({
       notify(st)
     }
 
+    function readFailure(out) {
+      const text = out?.plain || out?.error?.message || out?.message || out?.error
+      return { message: typeof text === 'string' ? text : '', code: out?.error?.code || out?.kind }
+    }
+
+    function readErrorText(t, failure) {
+      if (failure.code === 'timeout') return fmt(t, 'snapshot.timeout')
+      if (failure.code === 'spawn-failed') return fmt(t, 'snapshot.gitUnavailable')
+      if (/index file (?:smaller|corrupt)|index signature/i.test(failure.message)) {
+        return fmt(t, 'snapshot.indexError') + ' ' + failure.message
+      }
+      return failure.message || fmt(t, 'snapshot.invalid')
+    }
+
+    function snapshotFailure(st, out) {
+      if (out?.cwd && out.cwd !== (st.cwd || st.snap?.root)) {
+        st.epoch++
+        st.revision++
+        st.snap = null
+        st.cwd = out.cwd
+        st.version = 0
+        st.proposals = []
+        st.saveTask = st.lastSaveRequest = st.latestAgentRecovery = st.agentProtection = null
+      }
+      st.snapshotError = readFailure(out?.snapshot?.error ? out.snapshot : out)
+      notify(st)
+      return { ok: false, error: st.snapshotError }
+    }
+
     function refreshSnapshot(sessionId, reason = 'poll') {
       const st = storeFor(sessionId)
-      if (st.inflight) return st.inflight
-      const epochAtStart = st.epoch || 0
-      st.inflight = api(sessionId, 'snapshot').then(out => {
-        // 会话已切走，或请求期间已通过 applySnapshot 切换仓库：丢弃迟到的旧响应，避免覆盖新仓库。
-        if (out && out.ok && stores.get(st.sessionId) === st && (st.epoch || 0) === epochAtStart) {
-          if (st.snap?.root !== out.snapshot?.root || (st.cwd && st.cwd !== out.cwd)) {
-            st.saveTask = null
-            st.lastSaveRequest = null
-          }
-          st.snap = out.snapshot
-          st.cwd = out.cwd
-          st.aiAvailable = out.aiAvailable === true
-          st.latestCommit = out.latestCommit || null
-          if (out.version != null) st.version = out.version
-          if (out.config) st.config = out.config
-          st.proposals = Array.isArray(out.proposals) ? out.proposals : []
-          if (st.saveTask?.requestId && st.proposals.some(p => p.kind === 'commits' && p.requestId === st.saveTask.requestId)) {
-            st.lastSaveRequest = st.saveTask.requestId
-            st.saveTask = null
-          }
-          st.latestAgentRecovery = out.latestAgentRecovery || null
-          st.agentProtection = out.agentProtection || null
-          notify(st)
+      // 轮询与挂载可以复用请求。写入或变更通知必须读取事件发生后的状态。
+      if (st.inflight && (reason === 'poll' || reason === 'mount')) return st.inflight
+      const request = readApi(sessionId, 'snapshot').then(out => {
+        if (stores.get(st.sessionId) !== st || st.inflight !== request) return { superseded: true }
+        if (!out?.ok || out.snapshot?.error || (!out.snapshot?.root && typeof out.snapshot?.repo !== 'boolean')) {
+          return snapshotFailure(st, out)
         }
+        st.snapshotError = null
+        if (st.snap?.root !== out.snapshot.root || (st.cwd && st.cwd !== out.cwd)) {
+          st.saveTask = null
+          st.lastSaveRequest = null
+          st.epoch++
+        }
+        st.snap = out.snapshot
+        st.revision++
+        st.cwd = out.cwd
+        st.aiAvailable = out.aiAvailable === true
+        st.latestCommit = out.latestCommit || null
+        if (out.version != null) st.version = out.version
+        if (out.config) st.config = out.config
+        st.proposals = Array.isArray(out.proposals) ? out.proposals : []
+        if (st.saveTask?.requestId && st.proposals.some(p => p.kind === 'commits' && p.requestId === st.saveTask.requestId)) {
+          st.lastSaveRequest = st.saveTask.requestId
+          st.saveTask = null
+        }
+        st.latestAgentRecovery = out.latestAgentRecovery || null
+        st.agentProtection = out.agentProtection || null
+        notify(st)
         return out
-      }).catch(err => {
-        return { ok: false, error: { code: 'network', message: String((err && err.message) || err) } }
       }).finally(() => {
-        st.inflight = null
+        if (st.inflight === request) st.inflight = null
       })
-      return st.inflight
+      st.inflight = request
+      return request
     }
 
     function hasActiveListeners() {
@@ -1388,7 +1579,7 @@ window.__ModuleLoader__.load({
           if ((st.epoch || 0) !== epochAtStart) continue
           if (out.version != null) st.version = out.version
           if (out.config) st.config = out.config
-          if (out.changed) await refreshSnapshot(key, 'push')
+          if (out.changed && out.reason !== 'poll') await refreshSnapshot(key, 'push')
         }
       } finally {
         st.watching = false
@@ -1400,7 +1591,8 @@ window.__ModuleLoader__.load({
       pollTimer.id = setInterval(() => {
         if (typeof document !== 'undefined' && document.hidden) return
         for (const st of stores.values()) {
-          if (st.listeners.size > 0) refreshSnapshot(st.sessionId, 'poll')
+          // 大仓库的视图可能需要超过一个轮询周期。避免定时快照反复抢先让响应失效。
+          if (st.listeners.size > 0 && (!st.viewReads || st.snapshotError)) refreshSnapshot(st.sessionId, 'poll')
         }
       }, 8000)
     }
@@ -1456,16 +1648,36 @@ window.__ModuleLoader__.load({
       return fmt(t, key, vars)
     }
 
-    // 把安检命中的路径折成能写进 .gitignore 的最短规则。
-    function ignorePatternFor(p) {
-      const value = String(p || '').replace(/\\/g, '/').replace(/^\.\//, '')
-      const seg = value.split('/')
-      if (seg.includes('node_modules')) return 'node_modules/'
-      if (seg.includes('dist')) return 'dist/'
-      if (seg.includes('build')) return 'build/'
-      if (seg[seg.length - 1] === '.DS_Store') return '.DS_Store'
-      if (/\.log$/i.test(value)) return '*.log'
-      return value
+    // 只接受绑定到候选树的完整安检回执。缺少字段时不能当作安全。
+    function checkedSave(out) {
+      return out?.ok === true && !!out.token && Array.isArray(out.warnings)
+        && out.safe === (out.warnings.length === 0)
+    }
+
+    function saveErrorKey(out) {
+      const result = out?.result || out
+      if (result?.committed) return 'safety.committed'
+      if (result?.needsConfig?.fields?.includes('user.name')) return 'error.identityTitle'
+      if (out?.error === 'scope-changed' || result?.code === 'scope-changed') return 'safety.changed'
+      if (out?.error === 'stale-proposal' && !out?.path) return 'safety.proposalChanged'
+      return ''
+    }
+
+    function committedWarning(t, receipt) {
+      return h('div', { role: 'alert', className: 'gsp-safety-err' },
+        fmt(t, 'safety.committed'), ' ', receipt.hash, savePaths(receipt.paths))
+    }
+
+    async function checkQuickSave(api2, expectedToken, t) {
+      const out = await api2('preSaveCheck', { expectedToken: expectedToken || '' })
+      if (expectedToken && checkedSave(out)) return out
+      if (saveErrorKey(out)) return { ok: false, message: fmt(t, saveErrorKey(out)) }
+      return { ok: false, message: [fmt(t, 'safety.unavailable'), out?.plain || out?.message || out?.error?.message].filter(Boolean).join(' ') }
+    }
+
+    function savePaths(paths) {
+      return paths?.length ? h('div', { className: 'gsp-safety-list' },
+        paths.map(path => h('code', { key: path, style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, path))) : null
     }
 
     function shortDate(iso) {
@@ -1694,6 +1906,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 @keyframes gsp-spin{to{transform:rotate(360deg)}}
 .gsp-diff{font-family:var(--gsp-mono);font-size:12px}
 .gsp-diff-head{display:flex;align-items:center;gap:8px;padding:8px 2px 8px;flex-wrap:wrap}
+.gsp-diff-head .gsp-toggleset{max-width:100%;flex-wrap:wrap;box-sizing:border-box}
+.gsp-diff-head .gsp-viewbtn{flex:auto;white-space:normal}
+.gsp-refreshing{position:sticky;top:0;z-index:1;height:0;overflow:visible;color:var(--gsp-text2);font-size:12px}
+.gsp-refreshing+div{visibility:hidden}
+.gsp-snapshot-error{max-height:40%;overflow:auto;align-items:flex-start}
 .gsp-diff-path{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--gsp-mono)}
 .gsp-hunk-h{color:var(--gsp-accent);background:var(--gsp-surface);padding:1px 8px;border-radius:4px 4px 0 0}
 .gsp-dl{display:flex;min-height:18px}
@@ -1757,6 +1974,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-bad{color:var(--gsp-danger)}
 .gsp-btn.gsp-go{color:var(--gsp-success);background:color-mix(in srgb, var(--gsp-success) 12%, var(--gsp-bg));border-color:transparent}
 .gsp-btn.gsp-go:hover{background:color-mix(in srgb, var(--gsp-success) 18%, var(--gsp-bg))}
+.gsp-actioncard .gsp-card-actions{flex-wrap:wrap}
+.gsp-actioncard .gsp-go,.gsp-actioncard .gsp-note,.gsp-actioncard .gsp-err,.gsp-stash-target{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.gsp-actioncard.gsp-danger .gsp-go{color:var(--gsp-danger);background:color-mix(in srgb, var(--gsp-danger) 12%, var(--gsp-bg))}
 .gsp-btn.gsp-ghost{color:var(--gsp-text2);background:transparent;border-color:transparent}
 .gsp-btn.gsp-ghost:hover:enabled{background:var(--gsp-elevated)}
 .gsp-btn.gsp-small{padding:4px 8px;font-size:12px;min-height:28px}
@@ -2186,7 +2406,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.shield.heavy': '改动不少了（{n} 个文件），建议先存个档',
         'graph.shield.conflict': '有 {n} 个文件冲突，别担心，下面有提示',
         'graph.quickSave': '快速存档',
-        'graph.quickSave.git': 'git add -A && git commit',
+        'graph.quickSave.git': '直接提交',
         'graph.cat.hint': '给存档加个分类前缀（可选）',
         'graph.cat.feature': '✨ 新功能',
         'graph.cat.fix': '🐛 修问题',
@@ -2298,8 +2518,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.shield.light': '{n} changes ready to save',
         'graph.shield.heavy': 'Quite a few changes ({n} files) — save soon',
         'graph.shield.conflict': '{n} conflicted files — see the hint below',
-        'graph.quickSave': 'Quicksave',
-        'graph.quickSave.git': 'git add -A && git commit',
+        'graph.quickSave': 'Quick save',
+        'graph.quickSave.git': 'Commit now',
         'graph.cat.hint': 'Prefix this save with a category (optional)',
         'graph.cat.feature': '✨ feature',
         'graph.cat.fix': '🐛 fix',
@@ -2664,7 +2884,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const dels = node.stats && node.stats.dels
       if (node.type === 'dir') {
         const isOpen = expanded.has(node.path)
-        const lazyState = lazy.get(node.path)
+        const lazyState = node.collapsed && isOpen && lazy.get(node.path)
         const rowChildren = [
           h(GspIcon, { key: 'c', name: node.collapsed ? 'folder' : 'chevron',
             className: 'gsp-tree-caret', direction: !node.collapsed && isOpen ? 'down' : undefined }),
@@ -2682,9 +2902,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             style: pad,
             onClick: () => onToggleDir(node),
           }, rowChildren),
-          lazyState && lazyState.loading
+          lazyState?.loading && !lazyState.children
             ? h('div', { className: 'gsp-tree-row gsp-dim', style: { paddingLeft: (20 + depth * 16) + 'px' } }, fmt(t, 'tree.loading'))
-            : null)
+            : lazyState?.error ? h('div', { className: 'gsp-err', role: 'alert' }, lazyState.error) : null)
       }
       const rowChildren = [
         h('input', {
@@ -2722,16 +2942,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const { expanded, lazy } = ctx2
       const isOpen = expanded.has(node.path)
       // 懒加载结果优先于 buildTree 的折叠 children
-      const lazyState = lazy.get(node.path)
+      const lazyState = node.collapsed && lazy.get(node.path)
       if (isOpen) {
         if (lazyState && lazyState.children) {
           for (const c of lazyState.children) out.push(renderTreeNode(c, depth + 1, ctx2))
-        } else if (node.collapsed) {
+          const updating = lazyState.loading || lazyState.revision !== ctx2.revision
+          return h('div', { 'aria-busy': !!updating },
+            updating ? h('div', { className: 'gsp-refreshing', role: 'status' }, fmt(ctx2.t, 'dir.loading')) : null,
+            h('div', null, out))
+        } else if (node.collapsed && !lazyState?.loading) {
           out.push(h('button', {
             className: 'gsp-dots',
             style: { paddingLeft: (20 + depth * 16) + 'px' },
-            onClick: () => ctx2.onToggleDir(node),
-          }, fmt(ctx2.t, 'tree.more')))
+            onClick: () => ctx2.onReloadDir(node),
+          }, fmt(ctx2.t, lazyState?.error ? 'common.retry' : 'tree.more')))
         } else {
           for (const c of node.children || []) out.push(renderTreeNode(c, depth + 1, ctx2))
         }
@@ -2800,7 +3024,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       return text
     }
 
-    function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData, onAskContext, branch }) {
+    function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData, onAskContext, branch, revision, updating }) {
       const [conf, setConf] = useState(conflictData || null)
       const [busy, setBusy] = useState(false)
       const [result, setResult] = useState(null)
@@ -2826,7 +3050,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       useEffect(() => {
         loadConf()
         return () => { loading.current++ }
-      }, [loadConf, proposal?.version])
+      }, [loadConf, proposal?.version, revision])
 
       async function resolve(action, args) {
         if (disabled) return
@@ -2961,9 +3185,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         retryToken ? h('button', {
           className: 'gsp-btn gsp-small', disabled, onClick: () => resolve('retryConflictStage', { path, retryToken }),
         }, tl(t, gitMode, 'conflict.retry')) : null) : null,
-        conflictCard,
-        notes,
-        view.binary || hunks.length === 0 ? null : h(DiffLines, { hunks }),
+        updating ? h('div', { className: 'gsp-refreshing', role: 'status' }, fmt(t, 'snapshot.updating')) : null,
+        h('div', { 'aria-busy': !!updating }, conflictCard, notes,
+          view.binary || hunks.length === 0 ? null : h(DiffLines, { hunks })),
         h(ContextualAiBar, {
           t, gitMode, view: 'diff', branch, onAsk: onAskContext,
         }))
@@ -3172,8 +3396,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           return
         }
         if (seq !== amendPreviewSeq.current) return
-        if (!out || !out.ok) {
-          setAmendScopeErr((out && (out.plain || out.message)) || fmt(t, 'common.error'))
+        if (!checkedSave(out)) {
+          setAmendScopeErr(out?.plain || out?.message || fmt(t, 'safety.unavailable'))
           return
         }
         setAmendScope(out)
@@ -3202,6 +3426,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }
       // 改动说明会影响并入范围（只改说明时文件不必动），因此输入后重新预演。
       const changeAmendMsg = (value) => {
+        amendPreviewSeq.current++
+        setAmendScope(null)
+        setAmendErr('')
         setAmendMsg(value)
         if (amendTimer.current) clearTimeout(amendTimer.current)
         amendTimer.current = setTimeout(() => {
@@ -3209,7 +3436,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           loadAmendScope(value)
         }, 250)
       }
-      const runAmend = async (message) => {
+      const runAmend = async (riskConfirmed = false) => {
         amendLock.current = true
         setAmendBusy(true)
         setAmendErr('')
@@ -3221,63 +3448,62 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }
         let out = null
         try {
-          out = await onAmendLastSave(row, message)
+          out = await onAmendLastSave(row, amendMsg, amendScope.token, riskConfirmed)
         } catch (e) {
           out = { ok: false, error: 'amend-failed', message: e && e.message }
         }
         setAmendBusy(false)
         if (!out || !out.ok) {
+          if (out?.committed) {
+            setAmendScope(null)
+            setAmendScopeErr(committedWarning(t, out))
+            return
+          }
           amendLock.current = false
           setAmendErr(amendErrorText(t, out))
-          return
+          return loadAmendScope(amendMsg)
         }
         // 成功后父级会关闭抽屉并提示结果。
       }
       const confirmAmend = async () => {
         if (amendBusy || amendLock.current || !canAmend) return
         if (!amendScope || amendScope.scope === 'nothing') return
-        amendLock.current = true
-        setAmendBusy(true)
-        setAmendErr('')
-        let check = null
-        try { check = await api2('preSaveCheck', {}) } catch (e) { check = null }
-        if (check && check.ok && check.safe === false) {
-          setAmendBusy(false)
-          amendLock.current = false
-          setAmendSafety({ warnings: check.warnings || [], pendingMsg: amendMsg })
+        if (!amendScope.safe) {
+          setAmendSafety(amendScope)
           return
         }
-        await runAmend(amendMsg)
+        return runAmend()
       }
       const forceAmend = () => {
         if (amendLock.current || amendBusy || amendSafetyBusy) return
-        const message = amendSafety ? amendSafety.pendingMsg : amendMsg
+        if (!amendSafety || amendSafety !== amendScope || !canAmend) return
         setAmendSafety(null)
         setAmendSafetyErr('')
-        amendLock.current = true
-        runAmend(message)
+        return runAmend(true)
       }
       const ignoreAmend = async () => {
-        if (amendLock.current || amendBusy || amendSafetyBusy) return
+        if (amendLock.current || amendBusy || amendSafetyBusy || !amendSafety || !canAmend) return
         // 先同步占锁：写 .gitignore 是异步的，等它返回再占锁挡不住同一帧的第二次点击。
         amendLock.current = true
-        const info = amendSafety || { warnings: [], pendingMsg: amendMsg }
-        const patterns = [...new Set((info.warnings || []).map(w => ignorePatternFor(w.path)))]
         setAmendSafetyBusy(true)
         setAmendSafetyErr('')
         let out = null
-        try { out = await api2('appendGitignore', { patterns }) } catch (e) { out = null }
+        try {
+          out = await api2('ignoreSaveWarnings', {
+            token: amendSafety.token, amend: true, repo: snap.root, branch: snap.branch, head: hash, message: amendMsg,
+          })
+        } catch { out = null }
         setAmendSafetyBusy(false)
-        if (!out || !out.ok) {
-          amendLock.current = false
+        amendLock.current = false
+        if (!checkedSave(out)) {
           setAmendSafetyErr(fmt(t, 'safety.failed', {
             msg: (out && (out.message || (out.error && out.error.message))) || fmt(t, 'common.error'),
           }))
           return
         }
         setAmendSafety(null)
-        amendLock.current = true
-        runAmend(info.pendingMsg)
+        if (onMutated) onMutated()
+        return loadAmendScope(amendMsg)
       }
       return h('div', { className: 'gsp-drawer' },
         h('div', { className: 'gsp-drawer-h' },
@@ -3343,12 +3569,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         amendAsk && !amendSafety ? h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
           h('div', { className: 'gsp-card-title' }, fmt(t, 'graph.amend.ask', { n: num.replace('#', '') })),
           amendScope ? h('div', { className: 'gsp-rescue-body' }, amendScopeText(t, amendScope)) : null,
+          savePaths(amendScope?.paths),
           !amendScope && !amendScopeErr ? h('div', { className: 'gsp-note' }, fmt(t, 'common.loading')) : null,
           amendScopeErr ? h('div', { className: 'gsp-safety-err' }, amendScopeErr) : null,
           !canAmend ? h('div', { className: 'gsp-safety-err' }, fmt(t, 'graph.amend.stale')) : null,
           h('input', {
             className: 'gsp-input', style: { marginTop: 8 },
-            value: amendMsg,
+            value: amendMsg, disabled: amendBusy,
             placeholder: fmt(t, 'graph.amend.placeholder'),
             onChange: e => changeAmendMsg(e.target.value),
           }),
@@ -3513,14 +3740,15 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     /** 并入范围 → 一句人话；数量取后端预演结果。 */
     function amendScopeText(t, scope) {
       const out = scope || {}
-      if (out.scope === 'staged') return fmt(t, 'graph.amend.scope.staged', { n: (out.stagedFiles || []).length })
-      if (out.scope === 'all') return fmt(t, 'graph.amend.scope.all', { n: (out.changedFiles || []).length })
+      if (out.scope === 'staged') return fmt(t, 'graph.amend.scope.staged', { n: (out.paths || out.stagedFiles || []).length })
+      if (out.scope === 'all') return fmt(t, 'graph.amend.scope.all', { n: (out.paths || out.changedFiles || []).length })
       if (out.scope === 'message') return fmt(t, 'graph.amend.scope.message')
       return fmt(t, 'graph.amend.scope.nothing')
     }
 
     /** 并入失败：宿主给的 plain 最具体，优先展示，不做二次包装。 */
     function amendErrorText(t, out) {
+      if (saveErrorKey(out)) return fmt(t, saveErrorKey(out))
       if (out && out.plain) return String(out.plain)
       const raw = out && out.error
       const code = raw && typeof raw === 'object' ? (raw.code || '') : String(raw || '')
@@ -3539,6 +3767,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       // __initialData 仅供 node:test 直接渲染主视图（真实运行时永远为 null，由 useEffect 拉取）
       const [data, setData] = useState(__initialData || null)
       const [err, setErr] = useState('')
+      const [retry, setRetry] = useState(0)
       const [scope, setScope] = useState('all')
       const [branchFilter, setBranchFilter] = useState('')
       const [query, setQuery] = useState('')
@@ -3559,12 +3788,15 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         let alive = true
         api2('graph', { limit: 80, scope }).then(out => {
           if (!alive) return
-          if (!out || !out.ok) { setErr((out && out.error && out.error.message) || fmt(t, 'graph.err')); return }
+          if (!out?.ok || out.graph?.error) {
+            setErr(out?.graph?.plain || readErrorText(t, readFailure(out)))
+            return
+          }
           setErr('')
           setData(unwrapGraphPayload(out))
         })
         return () => { alive = false }
-      }, [api2, scope, refreshKey])
+      }, [api2, scope, refreshKey, retry])
 
       const commits = (data && data.commits) || []
       const rows = (data && data.graph && data.graph.rows) || []
@@ -3666,13 +3898,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return out
       }
       // 并入当前分支 HEAD：成功后关闭旧抽屉并刷新历史，不产生新的存档号。
-      const amendSave = async (row, message) => {
+      const amendSave = async (row, message, token, riskConfirmed) => {
         if (!snap || !snap.root || !snap.branch || snap.detached) {
           return { ok: false, error: 'stale' }
         }
         const out = await api2('amendLastSave', {
-          repo: snap.root, branch: snap.branch, head: row.hash, message: message || '',
+          repo: snap.root, branch: snap.branch, head: row.hash, message: message || '', token,
+          ...(riskConfirmed ? { riskConfirmed: true } : {}),
         })
+        if (out?.committed) {
+          setToast(committedWarning(t, out))
+          setOpenHash(null)
+          if (onMutated) onMutated()
+          return out
+        }
         if (!out || !out.ok) return out || { ok: false, error: 'amend-failed' }
         setOpenHash(null)
         setToast(fmt(t, 'graph.amend.done', { n: saveNumber(row, total) }))
@@ -3681,21 +3920,28 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }
 
       const hasChanges = !!((snap && snap.summary && ((snap.summary.changed || 0) > 0 || (snap.summary.staged || 0) > 0)) || (data && (data.changed || 0) > 0))
+      const quickScope = hasChanges ? saveScope(t, snap?.summary || {}) : fmt(t, 'common.noChanges')
+      const quickLabel = saving ? fmt(t, 'busy.save') : tl(t, gitMode, 'graph.quickSave')
+      const quickDisabled = saving || !hasChanges || !!snap?.summary?.conflicts
+      const graphWarning = err ? h('div', { className: 'gsp-err', role: 'alert' },
+        fmt(t, 'graph.err'), ' · ', err, ' ',
+        h('button', { type: 'button', className: 'gsp-btn gsp-small', onClick: () => setRetry(n => n + 1) },
+          fmt(t, 'common.retry'))) : null
       if (!data) {
         return h('div', { className: 'gsp-body' },
-          h('div', { className: 'gsp-loading' }, fmt(t, 'graph.loading') + (err ? ' · ' + err : '')))
+          graphWarning || h('div', { className: 'gsp-loading' }, fmt(t, 'graph.loading')))
       }
       if (rows.length === 0) {
-        return h('div', { className: 'gsp-empty' },
+        return h('div', { className: 'gsp-empty' }, graphWarning,
           h('h4', null, tl(t, gitMode, 'history.title')),
           h('p', null, fmt(t, 'graph.empty')),
           h('p', { className: 'gsp-note' }, fmt(t, 'graph.emptyHint')),
           h('button', {
             className: 'gsp-btn gsp-go',
-            disabled: saving || !hasChanges, 'aria-busy': !!saving,
+            disabled: quickDisabled, 'aria-busy': !!saving,
             onClick: onQuickSave,
-            title: hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'),
-          }, fmt(t, saving ? 'busy.save' : 'graph.quickSave')))
+            title: quickScope,
+          }, quickLabel), h('span', { className: 'gsp-note' }, quickScope))
       }
       const openRowData = openHash ? rows.find(r => r.hash === openHash) : null
       const head = snap?.head === undefined ? data.head : snap.head
@@ -3752,6 +3998,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const trackView = h('div', { className: 'gsp-gtrack', style: { height: laid.height + 6 } }, graphSvg, trackCards)
 
       return h('div', { className: 'gsp-gwrap' },
+        graphWarning,
         h(HeatStrip, { heat: data.heat, t, tags: (data.tags || []).length, commits: total }),
         undoReload ? h('div', { className: 'gsp-safety', role: 'alert' },
           h('div', { className: 'gsp-rescue-title' }, fmt(t, 'graph.undo.refreshFailed')),
@@ -3830,11 +4077,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h('div', { className: 'gsp-cmpbar' },
           h('button', {
             className: 'gsp-btn gsp-small gsp-go',
-            disabled: saving || !hasChanges, 'aria-busy': !!saving,
+            disabled: quickDisabled, 'aria-busy': !!saving,
             onClick: onQuickSave,
-            title: hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'),
-          }, fmt(t, saving ? 'busy.save' : 'graph.quickSave')),
-          h('span', { className: 'gsp-note' }, hasChanges ? fmt(t, 'graph.quickSave.git') : fmt(t, 'common.noChanges'))),
+            title: quickScope,
+          }, quickLabel),
+          h('span', { className: 'gsp-note' }, quickScope)),
         h(ContextualAiBar, {
           t, gitMode, view: 'history',
           branch: (snap && snap.branch) || (data && data.branch) || '',
@@ -3847,6 +4094,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     // ── Phase 3: action flow (plan → confirm → execute → result) ───────────────
     // 立刻执行（无需确认）的动作：只读或只动索引/工作区、不丢内容。
     const IMMEDIATE = new Set(['stage', 'unstage', 'pull'])
+    const SYNC_ACTIONS = new Set(['sync', 'push'])
+    const DRAFT_ACTIONS = { stashPop: 'stash.pop', stashDrop: 'stash.drop', stashApply: 'stash.apply' }
     const RESTORE_ACTIONS = new Set(['revert', 'restore', 'discard'])
 
     /** 面板内的小工具：把文本复制到剪贴板，返回是否成功（失败时 UI 给可全选文本框）。*/
@@ -4101,6 +4350,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }
     }
 
+    function rollbackStep(t, plan, cmd) {
+      if (plan?.action !== 'rollback' && plan?.action !== 'rollbackSave') return cmd
+      const step = plan?.steps?.find(s => s.display === cmd)
+      if (step?.internal === 'checkoutTree') return cmd.split('  #')[0] + '  # ' + fmt(t, 'rollback.index')
+      if (step?.internal === 'prune') return '# ' + fmt(t, 'rollback.cleanup')
+      return cmd
+    }
+
     function RunResult({ out, t, api2, onClose, onRetry }) {
       if (!out) return null
       const ok = !!(out.ok && out.result && out.result.ok)
@@ -4112,17 +4369,26 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'commits' },
           fmt(t, 'agent.savedGroups', { n: out.completed.length }),
           out.completed.map(group => h('div', { key: group.hash || group.message },
-            (group.hash || '').slice(0, 7) + ' · ' + group.message))))
+            (group.hash || '').slice(0, 7) + ' · ' + group.message, savePaths(group.paths)))))
       }
+      if (out.remaining?.length) notes.push(h('div', { className: 'gsp-note', key: 'remaining' },
+        fmt(t, 'proposal.commits.partial', { n: out.remaining.length }),
+        out.remaining.map((g, i) => h('div', { key: i }, g.message, savePaths(g.paths)))))
       if (out.skipped?.length) notes.push(h('div', { className: 'gsp-note', key: 'skips' },
         fmt(t, 'agent.skippedGroups', { n: out.skipped.length })))
       const needs = (!ok && (r.needsConfig || out.needsConfig)) || null
-      if (ok && r.recoveryId) notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
+      if (r.recoveryId) notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
       if (ok && r.recoveryFailed) notes.push(h('div', { className: 'gsp-err', key: 'recf' }, fmt(t, 'result.recoveryFailed')))
       if (!ok) {
-        const why = r.error || (out.error && out.error.message) || fmt(t, 'result.failed')
-        notes.push(h('div', { className: 'gsp-err', key: 'why' }, unknown ? fmt(t, 'busy.network') : why))
-        if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, h(GspIcon, { name: 'close', size: 14 }), r.failedStep))
+        const why = r.code === 'stash-busy' ? fmt(t, 'stash.busy')
+          : out.error === 'stale-plan' && (SYNC_ACTIONS.has(out._actionKey) || out._input?.previewId)
+          ? fmt(t, 'sync.stale') : out.error === 'stale-stash' || r.code === 'stale-stash'
+            ? fmt(t, r.executed ? 'stash.kept' : 'stash.stale')
+            : r.error || out.message || (out.error && out.error.message) || fmt(t, 'result.failed')
+        const saveError = saveErrorKey(out)
+        notes.push(h('div', { className: 'gsp-err', key: 'why' }, unknown ? fmt(t, 'busy.network')
+          : r.committed ? committedWarning(t, r) : saveError ? fmt(t, saveError) : why))
+        if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, h(GspIcon, { name: 'close', size: 14 }), rollbackStep(t, out.plan, r.failedStep)))
         if (r.hint && !needs) notes.push(h('div', { className: 'gsp-note', key: 'hint' }, r.hint))
       }
       const rawFromLogs = logs.map(l => (l && (l.stderr || l.stdout)) || '').filter(Boolean).join('\n')
@@ -4135,7 +4401,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, 'result.retry')) : null,
           h('button', { className: 'gsp-btn gsp-small', onClick: onClose, 'aria-label': fmt(t, 'busy.close') }, h(GspIcon, { name: 'close', size: 14 }))),
         notes,
-        needs ? h(ConfigFix, { t, api2, needs, onRetry }) : null,
+        needs && onRetry ? h(ConfigFix, { t, api2, needs, onRetry }) : null,
         !ok ? h(DiagnoseButton, {
           t, api2,
           payload: {
@@ -4146,7 +4412,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           },
         }) : null,
         logs.length > 0 ? h('div', { className: 'gsp-term' }, logs.map((l, i) => h('div', { key: i },
-          h('div', { className: 'gsp-term-cmd' }, '$ ' + l.cmd),
+          h('div', { className: 'gsp-term-cmd' }, '$ ' + rollbackStep(t, out.plan, l.cmd)),
           l.stdout ? h('pre', { className: 'gsp-term-out' }, l.stdout) : null,
           l.stderr ? h('pre', { className: 'gsp-term-err' }, l.code ? focusErrorLines(l.stderr, 4000) : l.stderr) : null))) : (
           !ok && r.raw ? h('div', { className: 'gsp-term' }, h('pre', { className: 'gsp-term-err' }, focusErrorLines(r.raw, 4000))) : null))
@@ -4255,6 +4521,18 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           })) : null)
     }
 
+    function previewInput(t, actionKey, input) {
+      if (actionKey !== 'stash' || String(input.message || '').trim()) return input
+      return { ...input, message: fmt(t, 'stash.auto') + ' ' + new Date().toLocaleString() }
+    }
+
+    // 空说明也沿用预览的默认值，避免跨分钟执行时重新生成。
+    function confirmedInput(flow) {
+      const input = flow.input || {}
+      return (flow.actionKey === 'save' || flow.actionKey === 'stash') && !String(input.message || '').trim()
+        ? { ...input, message: flow.plan?.message } : input
+    }
+
     /** 操作确认卡：白话后果 + 参数编辑 + 可折叠命令预览 + 双模式教学。*/
     function ActionCard({ flow, t, gitMode, snap, api2, onInput, onConfirm, onCancel, onAgentTask, commitStyle, commitStyleCustom, onSaveStyle }) {
       const plan = flow.plan || {}
@@ -4266,7 +4544,19 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [lastSuggested, setLastSuggested] = useState('')
       const isBranch = actionKey === 'branch' || actionKey === 'switchBranch' || actionKey === 'merge' || actionKey === 'branchDelete'
       const isSave = actionKey === 'save' || actionKey === 'rollbackSave'
+      const rollback = actionKey === 'rollback' || actionKey === 'rollbackSave'
       const isStash = actionKey === 'stash'
+      const sync = SYNC_ACTIONS.has(actionKey)
+      const draft = DRAFT_ACTIONS[actionKey]
+      const target = plan.target
+      const syncLabel = input.force ? 'sync.force' : plan.firstPublish ? 'sync.link'
+        : plan.steps?.length === 1 || actionKey === 'push' ? 'sync.send' : 'sync.plan'
+      const confirmLabel = sync && target ? tl(t, gitMode, syncLabel, { branch: target.branchName })
+        : draft ? tl(t, gitMode, draft) : null
+      const rollbackTitle = rollback && tl(t, gitMode, 'history.' + actionKey) + ' ' + (plan.hash || '').slice(0, 7)
+      const needsSavePlan = actionKey === 'save' || (actionKey === 'switchBranch' && input.mode === 'save')
+      const unavailable = isStash ? !plan.ok : sync ? (!plan.ok || !plan.previewId || !target)
+        : needsSavePlan ? !plan.token || plan.scope === 'nothing' : draft && !plan.oid
       const paths = input.paths || []
       const branches = ((snap && snap.branches) || []).filter(b => !b.current)
       const hint = flow.hint || null
@@ -4310,7 +4600,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       const rows = []
       rows.push(h('div', { className: 'gsp-card-title', key: 'title' },
-        fmt(t, 'confirm.title') + ' · ' + (gitMode && plan.titleGit ? plan.titleGit : (plan.title || actionKey))))
+        fmt(t, 'confirm.title') + ' · ' + (sync ? (input.force ? fmt(t, 'params.force')
+          : (gitMode && plan.titleGit) || fmt(t, 'sync.target')) : isStash ? tl(t, gitMode, 'actions.stash')
+          : rollbackTitle || confirmLabel || (gitMode && plan.titleGit ? plan.titleGit : (plan.title || actionKey)))))
 
       if (flow.nlQuery && plan.scripts?.length > 1 && onAgentTask) {
         rows.push(h('button', { key: 'orchestrate', className: 'gsp-text-btn', type: 'button',
@@ -4336,13 +4628,29 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             h('span', { className: 'gsp-opt-hint' }, fmt(t, m.hintKey)))))))
       }
 
-      if (danger) {
+      if (draft) {
+        if (plan.oid) rows.push(h('div', { className: 'gsp-note', key: 'draft' },
+          [plan.ref, plan.oid, plan.subject].filter(Boolean).join(' · ')))
+        if (actionKey === 'stashDrop') rows.push(h('div', { className: 'gsp-err', key: 'drop' }, fmt(t, 'stash.dropRisk')))
+        if (!plan.oid) rows.push(h('div', { className: 'gsp-err', key: 'expired' }, fmt(t, 'stash.stale')))
+      } else if (rollback) {
+        rows.push(h('div', { className: 'gsp-err', key: 'why' }, fmt(t, 'rollback.risk')))
+        rows.push(h('div', { className: 'gsp-note', key: 'advice' }, fmt(t, 'rollback.safety')))
+      } else if (danger && !sync) {
         rows.push(h('div', { className: 'gsp-err', key: 'why' }, danger.why))
         rows.push(h('div', { className: 'gsp-note', key: 'advice' }, danger.advice))
       }
-      if (!danger && plan.confirm) rows.push(h('div', { className: 'gsp-note', key: 'confirm' }, plan.confirm))
-      if (paths.length > 0) rows.push(h('div', { className: 'gsp-note', key: 'pf' }, fmt(t, 'params.files', { n: paths.length })))
+      if (!danger && !sync && !draft && plan.confirm) rows.push(h('div', { className: 'gsp-note', key: 'confirm' }, plan.confirm))
+      if (isStash && plan.paths?.length) rows.push(h('div', { className: 'gsp-note', key: 'pf' },
+        fmt(t, 'stash.count', { n: plan.paths.length }), savePaths(plan.paths)))
+      else if (!isStash && paths.length > 0) rows.push(h('div', { className: 'gsp-note', key: 'pf' }, fmt(t, 'params.files', { n: paths.length })))
+      if (isStash && unavailable && !flow.previewing) rows.push(h('div', { className: 'gsp-err', key: 'stashError' },
+        plan.message || fmt(t, 'busy.previewFailed')))
 
+      if (needsSavePlan) {
+        rows.push(h('div', { key: 'saveScope', className: 'gsp-note' },
+          plan.token ? saveScope(t, plan) : fmt(t, 'safety.unavailable'), savePaths(plan.paths)))
+      }
       if (isSave) {
         rows.push(h('div', { className: 'gsp-cats', key: 'cats' },
           h('span', { className: 'gsp-note', style: { fontSize: 11 } }, fmt(t, 'graph.cat.hint')),
@@ -4415,31 +4723,34 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         rows.push(h(RemoteGuide, { key: 'ru-guide', t, api2 }))
       }
 
-      if (actionKey === 'sync' || actionKey === 'push') {
-        rows.push(h('label', { className: 'gsp-param', key: 'force' },
+      if (sync) {
+        rows.push(h('label', { className: 'gsp-param', key: 'target' }, fmt(t, 'sync.target'),
+          h('input', { className: 'gsp-input', value: input.branchName ?? target?.branchName ?? '',
+            disabled: flow.busy, onChange: e => onInput({ branchName: e.target.value }) })))
+        rows.push(h('div', { className: 'gsp-param', key: 'force' },
           h('label', { className: 'gsp-opt' },
             h('input', {
               type: 'checkbox',
               checked: !!input.force,
+              disabled: flow.busy,
               onChange: e => onInput({ force: e.target.checked }),
             }),
             h('span', null, fmt(t, 'params.force')))))
-        const ab = snap && snap.aheadBehind
-        const a = (ab && ab.ahead) || 0
-        const b = (ab && ab.behind) || 0
-        const plain = !ab
-          ? fmt(t, 'sync.noUpstream')
-          : a && b
-            ? fmt(t, 'sync.plain.both', { a, b })
-            : a
-              ? fmt(t, 'sync.plain.ahead', { a })
-              : b
-                ? fmt(t, 'sync.plain.behind', { b })
-                : fmt(t, 'sync.plain.clean')
-        rows.push(h('div', { className: 'gsp-note', key: 'syncPlain' }, plain))
-        if ((actionKey === 'sync' || actionKey === 'push') && plan.firstPublish) {
-          rows.push(h('div', { className: 'gsp-note gsp-ok', key: 'firstPublish' },
-            fmt(t, 'sync.firstPublishNote', { branch: plan.firstPublish })))
+        if (flow.previewing) rows.push(h('div', { className: 'gsp-note', key: 'wait', role: 'status' }, fmt(t, 'busy.plan')))
+        else if (unavailable) rows.push(h('div', { className: 'gsp-err', role: 'alert', key: 'fail' },
+          fmt(t, plan.error === 'invalid-branch-name' ? 'branch.invalidName' : 'sync.failed'),
+          h('button', { className: 'gsp-btn gsp-small', onClick: () => onInput({}) }, fmt(t, 'busy.retryPreview'))))
+        else {
+          rows.push(h('div', { className: 'gsp-note', key: 'ref' },
+            target.source, ' → ', target.remote, ' · ', target.ref))
+          if (input.force) {
+            rows.push(h('div', { className: 'gsp-err', key: 'risk' }, fmt(t, 'sync.risk')),
+              h('div', { className: 'gsp-note', key: 'expected' }, target.expectedOid
+                ? fmt(t, 'sync.expected', { oid: target.expectedOid }) : fmt(t, 'sync.absent'), ' → ', target.head))
+          } else {
+            if (plan.steps?.length > 1) rows.push(h('div', { className: 'gsp-note', key: 'rebase' }, fmt(t, 'sync.rebase')))
+            if (plan.firstPublish) rows.push(h('div', { className: 'gsp-note', key: 'link' }, fmt(t, 'sync.publish')))
+          }
         }
       }
 
@@ -4460,24 +4771,24 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         rows.push(h('div', { className: 'gsp-term', key: 'preview' },
           h('div', { className: 'gsp-note' }, fmt(t, 'confirm.scriptsTitle')),
           (plan.scripts || []).length > 0
-            ? (plan.scripts || []).map((s, i) => h('pre', { className: 'gsp-term-cmd', key: i }, '$ ' + s))
+            ? plan.scripts.map((s, i) => h('pre', { className: 'gsp-term-cmd', key: i }, '$ ' +
+              (actionKey === 'save' && s.startsWith('git commit -m ') && input.message?.trim()
+                ? 'git commit -m ' + JSON.stringify(input.message.trim()) : rollbackStep(t, plan, s))))
             : h('div', { className: 'gsp-note' }, fmt(t, 'common.loading')),
-          flow.tutor ? h('div', { className: 'gsp-note' },
-            fmt(t, 'confirm.tutor') + '：' + flow.tutor.cmd + ' — ' + flow.tutor.teach) : null))
+          flow.tutor && !sync && !draft && !isStash && !rollback ? h('div', { className: 'gsp-note' },
+            actionKey === 'save' ? fmt(t, 'safety.tutor') : fmt(t, 'confirm.tutor') + '：' + flow.tutor.cmd + ' — ' + flow.tutor.teach) : null))
       }
 
       rows.push(h('div', { className: 'gsp-card-actions', key: 'acts' },
         h('button', { className: 'gsp-btn gsp-ghost', disabled: flow.busy, onClick: onCancel }, fmt(t, 'confirm.cancel')),
         h('button', {
           className: 'gsp-btn gsp-go',
-          disabled: flow.busy || missing.length > 0 || invalidBranch,
+          disabled: !!(flow.busy || flow.previewing || unavailable || missing.length > 0 || invalidBranch),
           onClick: onConfirm,
-          'aria-busy': !!flow.busy,
+          'aria-busy': !!(flow.busy || flow.previewing),
         }, flow.busy ? fmt(t, executionLabel(flow.afterRemote?.actionKey || actionKey))
           : flow.afterRemote ? fmt(t, flow.afterRemote.actionKey === 'push' ? 'remote.bindAndPush' : 'remote.bindAndSync')
-          : (actionKey === 'sync' || actionKey === 'push') && plan.firstPublish
-            ? tl(t, gitMode, 'sync.firstPublish', { branch: plan.firstPublish })
-            : fmt(t, 'confirm.execute'))))
+          : flow.previewing ? fmt(t, 'busy.plan') : confirmLabel || fmt(t, 'confirm.execute'))))
 
       return h('div', { className: 'gsp-actioncard gsp-attn' + (danger ? ' gsp-danger' : '') }, rows)
     }
@@ -4601,8 +4912,18 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h(StashComposer, { t, gitMode, snap, onStash }))
     }
 
+    const STASH_PAGE_SIZE = 30
+
+    function stashStats(t, count, adds, dels) {
+      return fmt(t, count === 1 ? 'stash.file' : 'stash.files', { n: count }) + ' +' + adds + ' -' + dels
+    }
+
+    function stashInput({ ref, oid, subject }) {
+      return { ref, oid, subject }
+    }
+
     /** 草稿清单：空列表也保留标题和空提示，跟“可收起的改动”明确分开。*/
-    function StashDrafts({ t, items, busy, onPreview, onRun }) {
+    function StashDrafts({ t, gitMode, items, busy, onPreview, onRun, limit = STASH_PAGE_SIZE, onMore }) {
       const list = Array.isArray(items) ? items : []
       return h('section', { className: 'gsp-stash-drafts' },
         h('div', { className: 'gsp-stash-list-head' },
@@ -4614,50 +4935,88 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           ? h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading'))
           : list.length === 0
             ? h('p', { className: 'gsp-stash-list-empty' }, fmt(t, 'stash.list.empty'))
-            : h('div', null, list.map(it => h('div', { className: 'gsp-stash-item', key: it.ref },
-              h('span', { className: 'gsp-stash-ref' }, it.ref),
-              h('span', { className: 'gsp-stash-subj' }, it.subject || fmt(t, 'stash.title')),
+            : h('div', null, list.slice(0, limit).map(it => h('div', { className: 'gsp-stash-item', key: it.ref + it.oid },
+              h('span', { className: 'gsp-stash-ref', title: it.oid }, it.ref, it.oid && ' · ' + it.oid.slice(0, 12)),
+              h('span', { className: 'gsp-stash-subj', title: it.subject }, it.subject || fmt(t, 'stash.title')),
               h('span', { className: 'gsp-stash-meta' },
-                fmt(t, 'stash.files', { n: it.files || 0 }) + ' +' + (it.adds || 0) + ' -' + (it.dels || 0) + ' · ' + shortDate(it.date)),
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref) }, fmt(t, 'stash.preview')),
-              h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', { ref: it.ref }) }, fmt(t, 'stash.pop')),
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', { ref: it.ref }) }, fmt(t, 'stash.apply')),
-              h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => onRun('stashDrop', { ref: it.ref }) }, fmt(t, 'stash.drop'))))))
+                Number.isInteger(it.files) ? stashStats(t, it.files, it.adds || 0, it.dels || 0) + ' · ' : '', shortDate(it.date)),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref, it.oid, it.subject) }, tl(t, gitMode, 'stash.preview')),
+              h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', stashInput(it)) }, tl(t, gitMode, 'stash.pop')),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', stashInput(it)) }, tl(t, gitMode, 'stash.apply')),
+              h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => onRun('stashDrop', stashInput(it)) }, tl(t, gitMode, 'stash.drop'))))),
+        list.length > limit ? h('button', { type: 'button', className: 'gsp-btn gsp-stash-more', onClick: onMore },
+          tl(t, gitMode, 'stash.list.more')) : null)
     }
 
     function StashPanel({ t, gitMode, api2, snap, refreshKey, onStart }) {
       const [items, setItems] = useState(null)
+      const [limit, setLimit] = useState(STASH_PAGE_SIZE)
+      const listRef = useRef(null)
+      const listScroll = useRef(0)
+      const [loadError, setLoadError] = useState('')
+      const loadSequence = useRef(0)
       const [detail, setDetail] = useState(null)
       const [busy, setBusy] = useState('')
       const load = useCallback(async () => {
+        const request = ++loadSequence.current
         const out = await api2('stashList')
-        setItems((out && out.stashes && out.stashes.items) || [])
+        if (request !== loadSequence.current) return
+        const list = out?.stashes
+        if (!out?.ok || list?.error || !Array.isArray(list?.items)) {
+          setLoadError(list?.plain || out?.message || out?.error?.message || true)
+          setItems(null)
+          return
+        }
+        setLoadError(list.warning || '')
+        setItems(list.items)
       }, [api2])
-      useEffect(() => { load() }, [load, refreshKey])
+      useEffect(() => { load() }, [load, refreshKey, snap])
+      useEffect(() => {
+        if (!detail && listRef.current) listRef.current.scrollTop = listScroll.current
+      }, [detail])
 
-      async function preview(ref) {
-        setDetail({ ref, loading: true })
-        const out = await api2('stashDetail', { ref })
-        setDetail({ ref, loading: false, detail: (out && out.detail) || null })
+      async function preview(ref, oid, subject) {
+        listScroll.current = listRef.current?.scrollTop || 0
+        const pending = { ref, loading: true }
+        setDetail(pending)
+        const out = await api2('stashDetail', { ref, oid, subject })
+        if (out?.detail?.error === 'stale-stash') load()
+        const error = out?.ok && out.detail && !out.detail.error ? ''
+          : out?.detail?.error === 'stale-stash' ? fmt(t, 'stash.stale')
+          : out?.detail?.plain || out?.message || out?.error?.message || fmt(t, 'stash.list.failed')
+        setDetail(current => current === pending ? { ref, error, detail: out?.detail } : current)
       }
 
       if (detail) {
         const d = detail.detail || {}
+        const hunks = new Map()
+        for (const hunk of d.hunks || []) {
+          if (!hunks.has(hunk.path)) hunks.set(hunk.path, [])
+          hunks.get(hunk.path).push(hunk)
+        }
+        const stale = d.oid && items && !items.some(it => it.ref === d.ref && it.oid === d.oid && it.subject === d.subject)
         return h('div', { className: 'gsp-body' },
           h('div', { className: 'gsp-diff-head' },
             h('button', { className: 'gsp-btn', onClick: () => { setDetail(null); load() } }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), fmt(t, 'stash.back')),
             h('span', { className: 'gsp-diff-path' }, detail.ref)),
+          stale ? h('div', { className: 'gsp-err', role: 'alert' }, fmt(t, 'stash.stale')) : null,
+          d.oid ? h('div', { className: 'gsp-note gsp-stash-target' }, d.subject, ' · ', d.oid, '\n', fmt(t, 'stash.scope')) : null,
+          d.indexFiles?.length ? h('div', { className: 'gsp-note gsp-stash-target' }, fmt(t, 'stash.index'),
+            d.indexFiles.map(file => h('div', { key: file.path }, file.path))) : null,
+          d.files?.length ? h('div', { className: 'gsp-note' }, stashStats(t, d.files.length,
+            d.files.reduce((n, f) => n + (f.adds || 0), 0), d.files.reduce((n, f) => n + (f.dels || 0), 0))) : null,
           !detail.loading && d.files && d.files.length > 0
-            ? d.files.map(f => h('div', { className: 'gsp-hist-file', key: f.path },
-              h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
-              h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-              h('span', { className: 'gsp-dots2' }, f.path)))
+            ? d.files.map(f => h('section', { key: f.path },
+              h('div', { className: 'gsp-hist-file' },
+                h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
+                h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
+                h('span', { className: 'gsp-dots2', title: f.path }, f.path)),
+              hunks.has(f.path) ? h(DiffLines, { hunks: hunks.get(f.path) }) : null))
             : null,
-          detail.loading
+          detail.error ? h('div', { className: 'gsp-err', role: 'alert' }, detail.error)
+          : detail.loading
             ? h('div', { className: 'gsp-loading' }, fmt(t, 'stash.loading'))
-            : (d.hunks && d.hunks.length > 0
-              ? h(DiffLines, { hunks: d.hunks })
-              : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))))
+            : d.files?.length ? null : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty')))
       }
 
       const guide = h(StashGuide, { t, gitMode, snap, onStash: input => onStart('stash', input) })
@@ -4667,10 +5026,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setBusy('')
       }
 
-      return h('div', { className: 'gsp-body' },
+      return h('div', { className: 'gsp-body', ref: listRef },
         h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'stash.title')),
         guide,
-        h(StashDrafts, { t, items, busy, onPreview: preview, onRun: run }))
+        loadError ? h('div', { className: 'gsp-err', role: 'alert' },
+          fmt(t, 'stash.list.failed'), typeof loadError === 'string' ? ' ' + loadError : '',
+          h('button', { type: 'button', className: 'gsp-btn gsp-small', onClick: load }, fmt(t, 'common.retry'))) : null,
+        !loadError || items ? h(StashDrafts, { t, gitMode, items, busy, limit,
+          onMore: () => setLimit(n => n + STASH_PAGE_SIZE), onPreview: preview, onRun: run }) : null)
     }
 
     function recoveryLabel(t, point) {
@@ -4820,10 +5183,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           ? await api2('initRepo', { dir: target })
           : await api2('selectRepo', { dir: target })
         setBusy(false)
+        if (out?.superseded) return
         if (out && out.ok) {
           if (onDone) onDone(out)
         } else {
-          setErr((out && (out.message || out.error)) || fmt(t, 'common.failed'))
+          setErr(readFailure(out).message || fmt(t, 'common.failed'))
         }
       }
 
@@ -4960,15 +5324,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             h(GspIcon, { name: 'sparkles', size: 12 }), fmt(t, 'bench.summarize')) : null))
     }
 
-    // ── 阶段 1：存档前安检卡 ───────────────────────────────────────────────────
-    // 只负责展示与回调；扫描、拦截和续跑逻辑都在 GitSavePointPanel。
+    // 快存、并入、AI 提议复用同一份警告，已暂存或已跟踪项不能靠 .gitignore 排除。
     function SafetyCard({ t, gitMode, safety, busy, error, onIgnore, onForce, onCancel }) {
       const warnings = (safety && Array.isArray(safety.warnings)) ? safety.warnings : []
       if (!warnings.length) return null
+      const tracked = warnings.some(w => w.tracked)
+      const canIgnore = onIgnore && !tracked
       const categoryOf = w => w.category === 'secret' ? 'safety.secret' : w.category === 'large' ? 'safety.large' : 'safety.junk'
       return h('div', { className: 'gsp-safety gsp-attn', role: 'alert' },
         h('div', { className: 'gsp-rescue-title' }, fmt(t, 'safety.title', { n: warnings.length })),
-        h('div', { className: 'gsp-rescue-body' }, fmt(t, 'safety.sub')),
+        h('div', { className: 'gsp-rescue-body' }, fmt(t, tracked ? 'safety.tracked' : 'safety.sub')),
+        safety.input?.message ? h('div', { className: 'gsp-note' }, safety.input.message) : null,
+        safety.paths?.length ? h('details', null, h('summary', null, saveScope(t, safety)), savePaths(safety.paths)) : null,
+        safety.payload?.groups?.map((g, i) => h('details', { key: i },
+          h('summary', null, g.message), savePaths(g.paths))),
         h('div', { className: 'gsp-safety-list' }, warnings.map((w, i) => h('div', { className: 'gsp-safety-row', key: String(w.path || '') + i },
           h('span', { className: 'gsp-safety-tag' }, fmt(t, categoryOf(w))),
           h('span', { className: 'gsp-safety-path', title: String(w.path || '') }, String(w.path || '')),
@@ -4977,8 +5346,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             : null))),
         error ? h('div', { className: 'gsp-safety-err' }, error) : null,
         h('div', { className: 'gsp-safety-actions' },
-          h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn', disabled: !!busy, onClick: onIgnore },
-            busy ? fmt(t, 'safety.ignoring') : tl(t, gitMode, 'safety.ignore')),
+          canIgnore ? h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-tone-warn', disabled: !!busy, onClick: onIgnore },
+            busy ? fmt(t, 'safety.ignoring') : tl(t, gitMode, 'safety.ignore')) : null,
           h('button', { type: 'button', className: 'gsp-btn gsp-small', disabled: !!busy, onClick: onForce },
             tl(t, gitMode, 'safety.force')),
           h('button', { type: 'button', className: 'gsp-btn gsp-small gsp-btn-view', disabled: !!busy, onClick: onCancel },
@@ -5194,15 +5563,23 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     // ── 阶段 1：安检 / 急救 / 打包 / 同步白话 / 代码考古 文案 ─────────────────
     Object.assign(DICTS.zh, {
       'safety.title': '存档前安检：{n} 个文件建议先看一眼',
-      'safety.sub': '这些文件通常不该跟着存档一起上传。你可以让插件自动忽略，也可以坚持一起存。',
+      'safety.sub': '这些文件会写入存档，推送时也会上传。请核对后再决定。',
+      'safety.tracked': '以下文件中有已跟踪或已暂存的内容，写入 .gitignore 无法排除。可先取消，调整暂存或分组后重试。',
+      'safety.unavailable': '未能核对存档内容，已停止提交。请刷新后重试。',
+      'safety.changed': '仓库、分支或待存内容已变化。请核对新范围后重新确认。',
+      'safety.proposalChanged': '仓库或待存内容已变化，请让 AI 重新生成方案。',
+      'safety.committed': 'Git 已创建提交，但无法核实结果与预览一致。请检查提交和暂存区，切勿直接重试。',
+      'safety.groupScope': '每组提交所列文件的工作区版本，包括这些文件中尚未暂存的改动。',
+      'safety.tutor': '优先提交暂存内容。暂存区为空时，用 git add -A 纳入全部改动。',
+      'safety.ignored': '已更新 .gitignore，尚未提交。请核对新范围后再次存档。',
       'safety.secret': '疑似密钥 / 隐私文件',
       'safety.large': '超过 10 MB 的大文件',
       'safety.junk': '构建垃圾 / 系统文件',
       'safety.size': '{n} MB',
-      'safety.ignore': '自动忽略这些文件并继续存档',
-      'safety.ignore.git': '写入 .gitignore，然后继续提交',
+      'safety.ignore': '自动忽略并重新检查',
+      'safety.ignore.git': '写入 .gitignore 并重新检查',
       'safety.force': '仍要一起存（强制继续）',
-      'safety.force.git': '强制暂存并提交',
+      'safety.force.git': '确认包含这些文件并提交',
       'safety.cancel': '先不存了',
       'safety.ignoring': '正在写入忽略规则…',
       'safety.failed': '自动忽略没成功：{msg}',
@@ -5221,10 +5598,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'home.rescue.abort': '带备份取消',
       'home.rescue.abort.git': '恢复点后 --abort',
       'home.rescue.diagnose': '发给 AI 诊断',
-      'home.files.ready': '已选 {n} 个文件准备存档（其余 {m} 个保持不动）',
-      'home.files.ready.git': '已选 {n} 个文件进入本次提交（其余 {m} 个不提交）',
+      'home.files.ready': '已勾选 {n} 个文件用于批量操作。要只存这些文件，请先仅暂存它们。',
+      'home.files.ready.git': '勾选 {n} 个文件用于批量操作。提交范围由暂存区决定，暂存区为空时提交全部改动。',
       'home.files.stashRest': '把未勾选的收进草稿箱',
       'home.files.stashRest.git': '收起未勾选文件到 stash',
+      'home.files.stashMessage': '收进草稿箱（未勾选的文件）',
+      'home.files.stashEmpty': '没有可收起的未勾选改动。',
+      'home.files.stashChanged': '文件列表或勾选项已变化，请刷新后重试。',
       'sync.plain.clean': '云端和本地一样新，没有要下载或上传的存档。',
       'sync.plain.behind': '云端有 {b} 个新存档待下载。',
       'sync.plain.ahead': '本地有 {a} 个新存档待上传。',
@@ -5245,15 +5625,23 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     })
     Object.assign(DICTS.en, {
       'safety.title': 'Pre-save check: {n} file(s) worth a look',
-      'safety.sub': 'These files usually should not be uploaded with a save. Auto-ignore them, or save anyway.',
+      'safety.sub': 'These files will be saved and uploaded if you push. Check them before continuing.',
+      'safety.tracked': 'Some files are already tracked or staged. Adding them to .gitignore cannot exclude them. Cancel to adjust staging or groups.',
+      'safety.unavailable': 'Could not verify the files to save. Save stopped. Refresh and try again.',
+      'safety.changed': 'The repository, branch or files have changed. Review the current scope and confirm again.',
+      'safety.proposalChanged': 'The repository or files have changed. Ask AI for a new proposal.',
+      'safety.committed': 'Git created a commit but its contents could not be verified against the preview. Check the commit and index before trying again.',
+      'safety.groupScope': 'Each group saves the working copies of its files, including unstaged edits.',
+      'safety.tutor': 'Commit staged changes first. If nothing is staged, git add -A includes all changes.',
+      'safety.ignored': 'Updated .gitignore. Nothing committed yet. Check the new scope before saving again.',
       'safety.secret': 'Possible secret or private file',
       'safety.large': 'Large file over 10 MB',
       'safety.junk': 'Build or system junk',
       'safety.size': '{n} MB',
-      'safety.ignore': 'Ignore these files and continue',
-      'safety.ignore.git': 'Write .gitignore, then commit',
+      'safety.ignore': 'Ignore and check again',
+      'safety.ignore.git': 'Write .gitignore and check again',
       'safety.force': 'Save them anyway',
-      'safety.force.git': 'Force stage and commit',
+      'safety.force.git': 'Include these files and commit',
       'safety.cancel': 'Not now',
       'safety.ignoring': 'Writing ignore rules…',
       'safety.failed': 'Auto-ignore failed: {msg}',
@@ -5272,10 +5660,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'home.rescue.abort': 'Cancel with backup',
       'home.rescue.abort.git': 'Snapshot then --abort',
       'home.rescue.diagnose': 'Ask AI to diagnose',
-      'home.files.ready': '{n} file(s) selected for this save · {m} left untouched',
-      'home.files.ready.git': '{n} staged for this commit · {m} excluded',
+      'home.files.ready': '{n} selected for batch actions. To save just these files, stage only them first.',
+      'home.files.ready.git': '{n} selected for batch actions. Commit includes staged changes, or all changes if none are staged.',
       'home.files.stashRest': 'Move the rest to drafts',
       'home.files.stashRest.git': 'git stash push -- unselected files',
+      'home.files.stashMessage': 'Stash unselected files',
+      'home.files.stashEmpty': 'No unselected changes to stash.',
+      'home.files.stashChanged': 'The file list or selection changed. Refresh and try again.',
       'sync.plain.clean': 'Cloud and local are in sync.',
       'sync.plain.behind': '{b} new save(s) to download from the cloud.',
       'sync.plain.ahead': '{a} new save(s) to upload.',
@@ -5348,7 +5739,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'aibar.title': '随手问 AI',
       'aibar.ph': '说说你想确认的改动…',
       'aibar.send': '问 AI',
-      'aibar.ctx.files': '已附带 {n} 个选中文件',
+      'aibar.ctx.files': '问 AI 时附带 {n} 个选中文件',
       'aibar.ctx.diff': '已附带当前 diff',
       'aibar.ctx.branches': '当前分支',
       'aibar.ctx.commits': '当前存档图',
@@ -5392,7 +5783,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'aibar.title': 'Ask AI',
       'aibar.ph': 'Ask about the change you are looking at…',
       'aibar.send': 'Ask',
-      'aibar.ctx.files': '{n} selected file(s) attached',
+      'aibar.ctx.files': '{n} selected for AI questions',
       'aibar.ctx.diff': 'Current diff attached',
       'aibar.ctx.branches': 'Current branch',
       'aibar.ctx.commits': 'Current save graph',
@@ -5505,9 +5896,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     })
 
     function saveScope(t, summary) {
-      return summary.staged > 0
-        ? fmt(t, 'hub.scope.staged', { n: summary.staged })
-        : fmt(t, summary.untrackedDirs ? 'hub.scope.items' : 'hub.scope.all', { n: summary.changed || 0 })
+      if (summary.saveError) return fmt(t, 'safety.unavailable')
+      const n = summary.saveCount ?? summary.paths?.length
+      return summary.scope === 'staged' || summary.staged > 0
+        ? fmt(t, 'hub.scope.staged', { n: n ?? summary.staged })
+        : fmt(t, n == null && summary.untrackedDirs ? 'hub.scope.items' : 'hub.scope.all', { n: n ?? summary.changed ?? 0 })
     }
 
     const PRIMARY_VIEWS = ['workspace', 'history', 'vault']
@@ -5695,6 +6088,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (!canSave) return
         return route === 'quick' ? onQuickSave() : onSaveMessage(value)
       }
+      const savingFiles = route === 'quick' || route === 'message'
       const runLabel = saving ? fmt(t, 'busy.save') : busy ? fmt(t, 'nl.preview') : tl(t, gitMode,
         { quick: 'hub.quick', message: 'bench.save', command: 'bench.run', ask: 'bench.ask' }[route])
       const chip = (label, action, icon) => h('button', { type: 'button', className: 'gsp-ai-chip', onClick: action },
@@ -5727,9 +6121,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             onClick: proposal ? () => onReview(proposal) : () => onAgentTask('smartSave', {}) },
           h(GspIcon, { name: 'sparkles', size: 16 }), h('span', { className: 'gsp-dock-label' }, smartSaveLabel)),
           h('button', { type: 'button', className: 'gsp-dock-run', onClick: run,
-            disabled: blocked || busy || ((route === 'quick' || route === 'message') && !canSave),
-            'aria-busy': !!saving || busy, title: route === 'quick' || route === 'message' ? saveScope(t, summary) : runLabel },
-          h(GspIcon, { name: route === 'ask' ? 'sparkles' : route === 'command' ? 'terminal' : 'save', size: 14 }), h('span', { className: 'gsp-dock-label' }, runLabel)),
+            disabled: blocked || busy || (savingFiles && !canSave), 'aria-label': runLabel,
+            'aria-busy': !!saving || busy, title: savingFiles ? saveScope(t, summary) : runLabel },
+          h(GspIcon, { name: route === 'ask' ? 'sparkles' : route === 'command' ? 'terminal' : 'save', size: 14 }),
+          h('span', { className: 'gsp-dock-label' }, runLabel),
+          savingFiles && !saving && summary.saveCount > 0 ? h('span', { style: { whiteSpace: 'nowrap', flex: 'none' } }, '· ' + summary.saveCount) : null),
           h(CommitStyleQuickBar, { t, style: commitStyle, custom: commitStyleCustom, onSaveStyle, compact: true })),
         dirty ? h('div', { className: 'gsp-dock-scope' }, saveScope(t, summary)) : null,
         aiDetail ? h('div', { className: 'gsp-dock-status', role: 'status' }, aiDetail) : null,
@@ -5779,11 +6175,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setBusy(true)
         const out = await onApply({ id: p.id, groups: build(indexes) })
         setBusy(false)
-        if (out && out.ok) {
-          setNote(fmt(t, out.remaining && out.remaining.length ? 'proposal.commits.partial' : 'proposal.commits.done', { n: out.remaining && out.remaining.length ? out.remaining.length : indexes.length }))
-        } else {
-          setNote(fmt(t, 'proposal.commits.partial', { n: indexes.length }))
-        }
+        if (out?.remaining?.length) setNote(fmt(t, 'proposal.commits.partial', { n: out.remaining.length }))
+        else if (out?.ok) setNote(fmt(t, 'proposal.commits.done', { n: out.completed?.length ?? indexes.length }))
+        else setNote('')
+        return out
       }
       const ignoreOne = async (path) => {
         if (!onAppendGitignore) return
@@ -5799,6 +6194,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
 
         p.summary ? h('div', { className: 'gsp-prop-sub' }, p.summary) : null,
+        h('div', { className: 'gsp-note' }, fmt(t, 'safety.groupScope')),
         onSaveStyle ? h(CommitStyleQuickBar, {
           t, style: commitStyle, custom: commitStyleCustom, onSaveStyle,
           extra: onRefine ? h('button', {
@@ -5924,6 +6320,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 h('div', { className: 'gsp-prop-sub' }, p.reason ? fmt(t, 'proposal.action.reason', { text: p.reason }) : '')),
               h('span', { style: { flex: 1 } }),
               h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
+            p.plan?.token && p.plan?.scope ? h('div', { className: 'gsp-note' }, saveScope(t, p.plan), savePaths(p.plan.paths)) : null,
             scripts.length > 0
               ? h('div', { className: 'gsp-prop-body' },
                 h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.action.cmd')),
@@ -5952,7 +6349,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         (selected.has(e.path) || (e.dir && [...selected].some(p => p.startsWith(e.path + '/')))))
       const ignoredHint = hasIgnored ? fmt(t, 'home.files.ignoredHint') : undefined
       const summary = (snap && snap.summary) || {}
-      const restCount = Math.max(0, (summary.changed || 0) - (selected ? selected.size : 0))
+      // Git 可能把多个新文件合成一条目录记录，不能用记录数减去已选文件数。
+      const rest = hasSel ? stashPicked(stashChangedEntries(snap), selected) : []
       const root = (snap && snap.tree) || { children: [] }
       const count = showChangedOnly ? summary.changed || 0 : root.summary?.files
       const shown = showChangedOnly ? pruneChanged(root) : root
@@ -5979,12 +6377,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h('div', { className: 'gsp-files-ctx' },
           hasSel
             ? h('div', { className: 'gsp-batchbar' },
-              h('span', { className: 'gsp-batchbar-n' }, fmt(t, 'home.files.ready', { n: selected.size, m: restCount })),
+              h('span', { className: 'gsp-batchbar-n' }, tl(t, gitMode, 'home.files.ready', { n: selected.size })),
               h('button', { className: 'gsp-btn gsp-tone-save', onClick: () => onStart('stage', {}) }, tl(t, gitMode, 'home.files.stage')),
               h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: () => onStart('unstage', {}) }, tl(t, gitMode, 'home.files.unstage')),
               h('button', { className: 'gsp-btn gsp-tone-warn', disabled: hasIgnored, title: ignoredHint, onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
               h('button', { className: 'gsp-btn gsp-tone-danger', disabled: hasIgnored, title: ignoredHint, onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
-              restCount > 0 && onStashUnselected ? h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null)
+              onStashUnselected && (rest.length
+                ? h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest'))
+                : h('span', { className: 'gsp-note' }, fmt(t, 'home.files.stashEmpty'))))
             : null),
         h('div', { className: 'gsp-file-tree' }, rows),
         h('div', { className: 'gsp-files-foot' },
@@ -6062,7 +6462,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [reviewId, setReviewId] = useState(null)
       const [diffPath, setDiffPath] = useState(null)
       const [diffMode, setDiffMode] = useState('worktree')
-      const [diff, setDiff] = useState(null)
+      const [diffResult, setDiffResult] = useState(null)
       const [diffRevision, setDiffRevision] = useState(0)
       const currentPage = useRef(null)
       currentPage.current = { view, diffPath }
@@ -6070,6 +6470,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [lazy, setLazy] = useState(() => new Map())
       const [selected, setSelected] = useState(() => new Set())
       const [flow, setFlow] = useState(null)
+      const planRequest = useRef(0)
       const [vaultRefresh, setVaultRefresh] = useState(0)
       const [result, setResult] = useState(null)
       const [agentNote, setAgentNote] = useState(null)
@@ -6088,6 +6489,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       // 仓库换了才清缓存：8 秒轮询的新快照（timestamp 变化）不再打断展开状态。
       const scope = JSON.stringify([sessionId, rootKey])
       const prevRoot = useRef(scope)
+      const switchingRepo = prevRoot.current !== scope
       useEffect(() => {
         if (prevRoot.current === scope) return
         prevRoot.current = scope
@@ -6115,49 +6517,73 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (openHome.root !== rootKey) return
         setView('workspace')
         if (openHome.review && openHome.root === rootKey && st.proposals?.length) { setReviewId(null); setView('proposals') }
+        if (openHome.safety) {
+          setSafety(prev => prev?.token === openHome.safety.token ? prev : openHome.safety)
+          setSafetyError('')
+        }
         setFlow(null)
-        setResult(null)
+        setResult(openHome.result || null)
         if (openHome.root === rootKey && openHome.recoveryId && openHome.recoveryId === recoveryId) {
           setGuardId(recoveryId)
         }
       }, [st, openHome, rootKey, recoveryId, setView])
 
-      // 切换 worktree/staged 时重新取 diff：不再永久卡在"加载中…"。
+      // 即使版本号、增删统计都不变，轮询也可能读到新的文件内容。
+      // 同一文件后台更新时保留滚动容器与输入框，换文件或模式时不复用正文。
+      const revision = st.revision
+      const diffKey = JSON.stringify([scope, diffPath, diffMode])
+      const diff = diffResult?.key === diffKey ? diffResult.diff : null
       useEffect(() => {
-        if (view !== 'diff' || !diffPath) return undefined
+        if (switchingRepo || view !== 'diff' || !diffPath) return undefined
         let alive = true
-        setDiff(null)
         api2('fileDiff', { path: diffPath, mode: diffMode }).then(out => {
-          if (!alive) return
-          if (out && out.ok) setDiff(out.diff)
-          else setDiff({ error: 'api', plain: (out && out.error && out.error.message) || 'API error' })
+          if (!alive || st.revision !== revision) return
+          setDiffResult({ key: diffKey, revision, diff: out?.ok && out.diff
+            ? out.diff : { error: 'api', plain: readErrorText(t, readFailure(out)) } })
         })
         return () => { alive = false }
-      }, [view, diffPath, diffMode, diffRevision, api2])
+      }, [view, diffKey, diffRevision, revision, api2])
 
       const openFile = useCallback((node) => {
+        setDiffResult(null)
         setDiffMode(node.staged && !node.unstaged ? 'staged' : 'worktree')
         setDiffPath(node.path)
         setView('diff')
       }, [setView])
 
       const loadDir = useCallback(async (node) => {
+        const request = {}
         setLazy(prev => {
           const next = new Map(prev)
-          next.set(node.path, { ...(prev.get(node.path) || {}), loading: true })
+          next.set(node.path, { revision, request, loading: true, children: prev.get(node.path)?.children })
           return next
         })
         const out = await api2('expandDir', { dir: node.path })
+        if (st.revision !== revision) return
+        const files = out?.ok && !out.result?.error && out.result?.files
+        const entry = Array.isArray(files)
+          ? { revision, children: buildSubTree(files, node.path) }
+          : { revision, error: readErrorText(t, readFailure(out?.result || out)) }
         setLazy(prev => {
+          if (prev.get(node.path)?.request !== request) return prev
           const next = new Map(prev)
-          const entry = { ...(prev.get(node.path) || {}), loading: false }
-          entry.children = (out && out.ok && out.result && out.result.files)
-            ? buildSubTree(out.result.files, node.path)
-            : []
           next.set(node.path, entry)
           return next
         })
-      }, [api2])
+      }, [api2, st, revision])
+
+      // 只读取文件树里实际展开的懒加载目录。折叠目录下次展开再读。
+      useEffect(() => {
+        if (switchingRepo || view !== 'workspace' || !expanded.size) return
+        function visit(parent) {
+          for (const node of parent?.children || []) {
+            if (node.type !== 'dir' || !expanded.has(node.path)) continue
+            if (!node.collapsed) visit(node)
+            else if (lazy.get(node.path)?.revision !== revision) loadDir(node)
+          }
+        }
+        visit(snap?.tree)
+      }, [view, revision, expanded, loadDir])
 
       const toggleDir = useCallback((node) => {
         const isOpen = expanded.has(node.path)
@@ -6169,8 +6595,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         })
         if (isOpen) return // 收起不需要拉取
         const cached = lazy.get(node.path)
-        if (node.collapsed && !(cached && cached.children)) loadDir(node)
-      }, [expanded, lazy, loadDir])
+        if (node.collapsed && (cached?.revision !== revision || cached.error)) loadDir(node)
+      }, [expanded, lazy, loadDir, revision])
 
       const pickFile = useCallback((path) => {
         setSelected(prev => {
@@ -6183,16 +6609,19 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       const onMutated = useCallback(() => {
         setSelected(new Set())
-        setLazy(new Map())
         refreshSnapshot(sessionId, 'mutation')
       }, [sessionId])
 
-      const executeAction = useCallback(async (actionKey, input, afterRemote, previewScripts) => {
+      const executeAction = useCallback(async (actionKey, input, afterRemote, previewScripts, approval) => {
         const root = st.snap?.root
         setFlow(f => (f ? { ...f, busy: true } : f))
-        const out = await api2('execute', { actionKey, input, confirmed: true, previewScripts })
+        const out = await api2('execute', { actionKey, input, confirmed: true, previewScripts, ...approval })
         if (st.snap?.root !== root) return
         if (afterRemote && out?.ok && out.result?.ok) {
+          if (afterRemote.input?.force || afterRemote.input?.branchName) {
+            setFlow(null)
+            return startAction(afterRemote.actionKey, afterRemote.input)
+          }
           return executeAction(afterRemote.actionKey, afterRemote.input)
         }
         if (out && out.needInput) {
@@ -6208,6 +6637,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }
         setFlow(null)
         setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
+        if (!out?.ok && DRAFT_ACTIONS[actionKey]) setVaultRefresh(n => n + 1)
         if (out && out.ok && out.result && out.result.ok) {
           if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop') {
             setVaultRefresh(n => n + 1)
@@ -6215,7 +6645,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           if (out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
           onMutated()
           const cmds = ((out && out.logs) || []).map(l => l && l.cmd).filter(Boolean)
-          if (cmds.length) setEcho(cmds[cmds.length - 1])
+          if (cmds.length) setEcho(rollbackStep(t, out.plan, cmds.at(-1)))
         }
         else refreshSnapshot(sessionId, 'after-execute')
         if (actionKey === 'save' && out?.result?.ok && input.message) {
@@ -6225,10 +6655,17 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }, [api2, sessionId, onMutated, st])
 
       const prepareAction = useCallback(async (actionKey, input, nlQuery) => {
+        const request = ++planRequest.current
         const root = st.snap?.root
         setResult(null)
-        const out = await api2('plan', { actionKey, input })
-        if (st.snap?.root !== root) return
+        const out = await api2('plan', { actionKey, input: previewInput(t, actionKey, input) })
+        if (st.snap?.root !== root || request !== planRequest.current) return
+        if (DRAFT_ACTIONS[actionKey] && out?.plan && !out.plan.ok) {
+          setFlow(null)
+          setVaultRefresh(n => n + 1)
+          setResult({ ok: false, _preview: true, error: out.plan.error, message: out.plan.message })
+          return
+        }
         if (!out || !out.ok) {
           setResult({ ok: false, _preview: true, result: {}, logs: [], error: (out && out.error) || { message: 'plan failed' } })
           return out
@@ -6241,7 +6678,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         let hint = null
         if (actionKey === 'switchBranch') {
           const hOut = await api2('branchSwitchHint', { branchName: input.branchName })
-          if (st.snap?.root !== root) return
+          if (st.snap?.root !== root || request !== planRequest.current) return
           hint = (hOut && hOut.hint) || null
           if (!input.mode) input.mode = hint && hint.dirty ? 'stash' : 'carry'
         }
@@ -6250,10 +6687,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           return
         }
         setFlow({
-          actionKey, input, nlQuery, plan: out.plan, danger: out.danger, tutor: out.tutor,
+          actionKey, input: DRAFT_ACTIONS[actionKey] ? out.plan.input : input, nlQuery,
+          plan: out.plan, danger: out.danger, tutor: out.tutor,
           needInput: out.needInput, missing: out.missing || [], busy: false, hint,
         })
-      }, [api2, executeAction, st])
+      }, [api2, executeAction, st, t])
 
       const startAction = useCallback((actionKey, values = {}, nlQuery) => {
         const input = { ...values }
@@ -6281,42 +6719,42 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       useEffect(() => {
         if (guardId) paneRef.current?.querySelector('.gsp-guard-confirm')?.scrollIntoView({ block: 'nearest' })
       }, [guardId])
-      const runSave = useCallback((input) => executeAction('save', input || {}), [executeAction])
-      const checkSafety = useCallback(async (input) => {
-        let out
-        const root = st.snap?.root
-        try { out = await api2('preSaveCheck', {}) } catch { out = null }
-        if (st.snap?.root !== root) return null
-        // 安检本身失败时不挡路：用户的首要目标还是把存档完成。
-        if (!out || !out.ok || out.safe !== false) return runSave(input)
-        setSafety({ warnings: out.warnings || [], input: input || {} })
+      const runSave = useCallback((input, approval) => executeAction('save', input, null, undefined, approval), [executeAction])
+      const checkSafety = useCallback(async (input, expectedToken = snap?.summary?.saveToken) => {
+        setResult(null)
+        const out = await checkQuickSave(api2, expectedToken, t)
+        if (st.snap?.root !== rootKey) return null
+        if (!out.ok) {
+          setFlow(null)
+          st.notice = { root: rootKey, label: 'busy.save', failed: true, text: out.message }
+          notify(st)
+          await refreshSnapshot(sessionId, 'save-check')
+          return out
+        }
+        if (out.safe) return runSave(input, { token: out.token })
+        setSafety({ ...out, input })
         setSafetyError('')
         return null
-      }, [api2, runSave, st])
-      const forceSave = useCallback(() => {
-        const pending = safety && safety.input
-        setSafety(null)
-        setSafetyError('')
-        return runSave(pending || {})
-      }, [safety, runSave])
-      const ignoreAndSave = useCallback(async () => {
-        if (!safety) return null
+      }, [api2, runSave, st, snap, rootKey, sessionId, t])
+      const ignoreWarnings = useCallback(async () => {
+        if (!safety?.token || safety.payload || safetyBusy) return
         const root = st.snap?.root
         setSafetyBusy(true)
         setSafetyError('')
-        const patterns = [...new Set((safety.warnings || []).map(w => ignorePatternFor(w.path)))]
-        const out = await api2('appendGitignore', { patterns })
+        const out = await api2('ignoreSaveWarnings', { token: safety.token })
+        if (checkedSave(out) && st.snap?.root === root) await refreshSnapshot(sessionId, 'gitignore')
         setSafetyBusy(false)
         if (st.snap?.root !== root) return null
-        if (!out || !out.ok) {
-          setSafetyError(fmt(t, 'safety.failed', { msg: (out && (out.message || out.error)) || 'unknown' }))
-          return null
+        if (!checkedSave(out)) {
+          setSafetyError(fmt(t, 'safety.failed', { msg: out?.message || out?.error?.message || fmt(t, 'safety.unavailable') }))
+          return out
         }
-        refreshSnapshot(sessionId, 'gitignore')
-        const pending = safety.input
         setSafety(null)
-        return runSave(pending || {})
-      }, [api2, safety, runSave, sessionId, st, t])
+        st.notice = { root, key: 'safety.ignored' }
+        notify(st)
+        if (flow?.actionKey === 'save') return startAction('save', safety.input)
+        return out
+      }, [api2, safety, safetyBusy, sessionId, st, t, flow, startAction])
       const onQuickSave = useCallback(() => checkSafety({}), [checkSafety])
 
       // ── Agent 协同：派发任务、提议队列动作、恢复点护栏 ─────────────────────
@@ -6471,6 +6909,15 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return out
       }, [api2, sessionId, st, reviewId])
 
+      const proposalRisk = useCallback((out, payload) => {
+        if (out?.error !== 'save-risk' || !out.token || !out.warnings?.length) return false
+        setResult(null)
+        const plan = st.proposals.find(p => p.id === payload.id)?.plan
+        setSafety({ paths: plan?.paths, scope: plan?.scope, input: payload.input, ...out, payload })
+        setSafetyError('')
+        return true
+      }, [st])
+
       const applyCommits = useCallback(async (payload) => {
         const root = st.snap?.root
         let out
@@ -6479,9 +6926,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         } catch (err) {
           out = { ok: false, message: fmt(t, 'agent.verifyResult', { reason: err?.message || '' }) }
         }
-        if (st.snap?.root !== root) return out
-        if (out?.snapshot) {
-          const remaining = out.remaining || []
+        if (st.snap?.root !== root || proposalRisk(out, payload)) return out
+        if (out?.snapshot && Array.isArray(out.remaining)) {
+          const remaining = out.remaining
           const updated = st.proposals.filter(p => p.id !== payload.id || remaining.length)
             .map(p => p.id === payload.id ? { ...p, groups: remaining } : p)
           applySnapshot(sessionId, out.snapshot, out.version, out.config, updated, st.latestAgentRecovery)
@@ -6518,7 +6965,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }, [api2, st, rootKey, sessionId, t, afterConflict, setView])
 
       const applyAction = useCallback(async (payload) => {
+        const root = st.snap?.root
         const out = await api2('applyActionProposal', payload)
+        if (st.snap?.root !== root || proposalRisk(out, payload)) return out
+        if (out?.error === 'stale-stash' || out?.error === 'stale-plan' || out?.result?.code === 'stale-stash') {
+          setFlow(null)
+          setVaultRefresh(n => n + 1)
+        }
         if (out && out.needInput) {
           const p = proposals.filter(x => x.id === payload.id)[0]
           if (p) openProposalAction(p)
@@ -6535,11 +6988,12 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }, [api2, sessionId])
 
       const openProposalAction = useCallback(async (p) => {
+        const request = ++planRequest.current
         setResult(null)
-        const input = { ...(p.input || {}) }
+        const input = { ...(DRAFT_ACTIONS[p.actionKey] ? p.plan?.input : p.input) }
         const out = await trackRequest(st, 'proposalPlan', { id: p.id }, 'busy.plan',
           () => api2('plan', { actionKey: p.actionKey, input }))
-        if (out?.error?.code === 'network') return
+        if (!out?.ok || request !== planRequest.current || st.snap?.root !== rootKey) return
         setFlow({
           actionKey: p.actionKey, input,
           plan: (out && out.plan) || p.plan || {},
@@ -6547,7 +7001,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           needInput: true, missing: (out && out.missing) || p.missing || [],
           busy: false, hint: null, proposalId: p.id,
         })
-      }, [api2, st])
+      }, [api2, st, rootKey])
 
       const appendGitignore = useCallback(async (patterns) => {
         const out = await api2('appendGitignore', { patterns })
@@ -6572,12 +7026,26 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       // 只收起未勾选的文件：其余改动原样留在工作区。
       const stashUnselected = useCallback(() => {
-        const all = ((st.snap && st.snap.entries) || []).filter(e => e && !e.dir && !e.ignored && e.state !== 'clean')
-        const picked = selectedRef.current || new Set()
-        const paths = all.map(e => e.path).filter(p => !picked.has(p))
-        if (!paths.length) return null
-        return startAction('stash', { paths, message: '收进草稿箱（未勾选的文件）' })
-      }, [st, startAction])
+        const picked = selectedRef.current
+        const root = st.snap?.root
+        return trackRequest(st, 'stashUnselected', { picked: [...picked] }, 'busy.plan', async () => {
+          const files = []
+          for (const entry of stashChangedEntries(st.snap)) {
+            if (!entry.dir) { files.push(entry); continue }
+            const out = await api2('expandDir', { dir: entry.path })
+            if (st.snap?.root !== root) return
+            if (!out?.ok || !out.result?.files?.length || picked !== selectedRef.current) {
+              return { ok: false, message: out?.error?.message || fmt(t, 'home.files.stashChanged') }
+            }
+            for (const file of out.result.files) {
+              if (!file.dir && !file.ignored && file.state !== 'clean') files.push(file)
+            }
+          }
+          const paths = stashPicked(files, picked).map(e => e.path)
+          if (!paths.length) return { ok: false, message: fmt(t, 'home.files.stashEmpty') }
+          return startAction('stash', { paths, message: fmt(t, 'home.files.stashMessage') })
+        })
+      }, [st, api2, startAction, t])
 
       const restoreAgentRecovery = useCallback(async (recovery) => {
         const root = st.snap?.root
@@ -6597,12 +7065,28 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return out
       }, [api2, sessionId, onMutated, st, t])
 
-      const onCardInput = useCallback((patch) => {
+      const onCardInput = useCallback(async (patch) => {
+        if (SYNC_ACTIONS.has(flow?.actionKey) || flow?.actionKey === 'stash') {
+          if (flow.busy) return
+          const request = ++planRequest.current
+          const input = { ...flow.input, ...patch }
+          if (patch.force !== undefined && !input.branchName && flow.plan?.target) input.branchName = flow.plan.target.branchName
+          const actionKey = flow.actionKey
+          setFlow({ ...flow, input, plan: null, danger: null, previewing: true })
+          // 输入文字时合并连续按键，避免为每个字符启动一轮 Git 探测。
+          if (patch.message !== undefined || patch.branchName !== undefined) await new Promise(resolve => setTimeout(resolve, 220))
+          if (request !== planRequest.current || st.snap?.root !== rootKey) return
+          const out = await api2('plan', { actionKey, input: previewInput(t, actionKey, input) })
+          if (request !== planRequest.current || st.snap?.root !== rootKey) return
+          setFlow(f => f?.input === input ? { ...f, previewing: false,
+            plan: out?.ok ? out.plan : null, danger: out?.danger, needInput: out?.needInput } : f)
+          return
+        }
         setFlow(f => (f ? {
           ...f, input: { ...(f.input || {}), ...patch },
           plan: patch.branchName !== undefined && f.plan?.error === 'invalid-branch-name' ? null : f.plan,
         } : f))
-      }, [])
+      }, [flow, api2, st, rootKey, t])
 
       // switchBranch 的模式/分支变化后重算计划，让命令预览与真正执行保持一致。
       useEffect(() => {
@@ -6617,7 +7101,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return () => { alive = false }
       }, [flow && flow.actionKey === 'switchBranch' ? (flow.input.branchName || '') + '|' + (flow.input.mode || '') : '', api2])
 
-      const treeCtx = { expanded, lazy, t, gitMode, onToggleDir: toggleDir, onOpenFile: openFile, picked: selected, onPick: pickFile }
+      const treeCtx = { expanded, lazy, revision, t, gitMode, onToggleDir: toggleDir, onReloadDir: loadDir, onOpenFile: openFile, picked: selected, onPick: pickFile }
 
       const autoCp = !(st.config && st.config.autoCheckpointBeforeAgent === false)
       const pending = activeRequests(st)
@@ -6628,9 +7112,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const progress = active || notice ? h('div', {
         className: 'gsp-progress' + (!active && notice?.failed ? ' gsp-bad' : ''), role: 'status',
       }, active ? h('span', { className: 'gsp-spinner', 'aria-hidden': true }) : null,
-      h('span', null, active ? fmt(t, 'busy.wait', { operation: fmt(t, active.label) })
+      h('span', null, active ? fmt(t, 'busy.wait', { operation: fmt(t, active.label, active.counts) })
         : notice.preview ? fmt(t, 'busy.previewFailed') : notice.uncertain ? fmt(t, 'busy.network')
-        : notice.failed ? [fmt(t, 'result.failed'), notice.text].filter(Boolean).join(' · ') : fmt(t, notice.key)),
+        : notice.failed ? [fmt(t, 'result.failed'), notice.saveError ? fmt(t, notice.saveError) : notice.text].filter(Boolean).join(' · ') : fmt(t, notice.key)),
       !active && notice?.preview ? h('button', { type: 'button', className: 'gsp-btn gsp-small',
         onClick: () => startAction(notice.preview.actionKey, notice.preview.input) }, fmt(t, 'busy.retryPreview')) : null,
       !active && notice?.uncertain && !notice.preview ? h('button', { type: 'button', className: 'gsp-btn gsp-small',
@@ -6667,9 +7151,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           refresh()
         } }) : null,
       })
+      const failure = st.snapshotError
+      const warning = failure ? h('div', { className: 'gsp-progress gsp-bad gsp-snapshot-error', role: 'alert' },
+        h('span', null, fmt(t, snap ? 'snapshot.stale' : 'snapshot.failed'), ' ',
+          readErrorText(t, failure)),
+        h('button', { type: 'button', className: 'gsp-btn gsp-small', disabled: !!st.retrying,
+          onClick: async () => {
+            st.retrying = true
+            notify(st)
+            try { await refreshSnapshot(sessionId, 'manual') }
+            finally { st.retrying = false; notify(st) }
+          } }, fmt(t, 'common.retry'))) : null
       if (!snap) return h('div', { className: 'gsp-root' }, h(GSPStyles), head,
-        h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
-      if (!snap.repo) return h('div', { className: 'gsp-root' }, h(GSPStyles), head, progress,
+        warning || h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
+      if (!snap.repo) return h('div', { className: 'gsp-root' }, h(GSPStyles), head, warning, progress,
         h('div', { className: 'gsp-body' }, h(NotRepoGuide, { t, api2, refresh,
           apply: out => applySnapshot(sessionId, out?.snapshot, out?.version, out?.config) })))
 
@@ -6706,7 +7201,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         onDismiss: dismissProposal,
         onApplyCommits: applyCommits,
         onApplyConflict: applyFromTray,
-        onApplyAction: p => applyAction({ id: p.id }),
+        onApplyAction: p => SYNC_ACTIONS.has(p.actionKey) || DRAFT_ACTIONS[p.actionKey]
+          ? openProposalAction(p) : applyAction({ id: p.id, token: p.plan?.token,
+            ...(p.actionKey === 'save' ? { input: confirmedInput(p) } : {}) }),
         onOpenAction: openProposalAction,
         onOpenDiff: openProposalDiff,
         onAppendGitignore: appendGitignore,
@@ -6715,27 +7212,40 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
       })
 
-      const card = flow ? h(ActionCard, {
+      const forceSave = () => {
+        if (!safety?.token || safetyBusy) return
+        setSafety(null)
+        setSafetyError('')
+        const approval = { token: safety.token, riskConfirmed: true }
+        if (!safety.payload) return runSave(safety.input, approval)
+        const apply = safety.payload.groups ? applyCommits : applyAction
+        return apply({ ...safety.payload, ...approval })
+      }
+      const card = flow && !safety ? h(ActionCard, {
         // 换一个操作就换 key，让流光重新播放一次（同一操作 busy 变化不重播）。
         key: String(flow.actionKey || '') + ':' + String(flow.proposalId || ''),
         flow: flow.proposalId && pending.some(op => op.action === 'applyActionProposal') ? { ...flow, busy: true } : flow,
         t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: (kind, extra) => kind === 'nlOrchestrate' ? aiTask(kind, extra) : runAgentTask(kind, extra),
         commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
-        onCancel: () => setFlow(null),
+        onCancel: () => { planRequest.current++; setFlow(null) },
         onConfirm: () => flow.proposalId
-          ? applyAction({ id: flow.proposalId, input: flow.input || {} })
+          ? applyAction({ id: flow.proposalId, input: confirmedInput(flow), token: flow.plan?.token, confirmed: true, previewId: flow.plan?.previewId })
           : flow.actionKey === 'save'
-            ? checkSafety(flow.input || {})
-            : executeAction(flow.actionKey, flow.input || {}, flow.afterRemote,
-              RESTORE_ACTIONS.has(flow.actionKey) ? flow.plan?.scripts : undefined),
+            ? checkSafety(confirmedInput(flow), flow.plan?.token || '')
+            : executeAction(flow.actionKey, confirmedInput(flow), flow.afterRemote,
+              RESTORE_ACTIONS.has(flow.actionKey) || flow.actionKey === 'stash' ? flow.plan?.scripts : undefined,
+              SYNC_ACTIONS.has(flow.actionKey) ? { previewId: flow.plan?.previewId }
+                : flow.actionKey === 'switchBranch' && flow.input?.mode === 'save' ? { token: flow.plan?.token || '' } : undefined),
       }) : null
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
-        onRetry: result._actionKey && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
+        onRetry: result._actionKey && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
           ? () => {
             setResult(null)
-            if (RESTORE_ACTIONS.has(result._actionKey)) return startAction(result._actionKey, result._input || {})
+            if (SYNC_ACTIONS.has(result._actionKey) || DRAFT_ACTIONS[result._actionKey] ||
+                RESTORE_ACTIONS.has(result._actionKey) || result._actionKey === 'save' ||
+                (result._actionKey === 'switchBranch' && result._input?.mode === 'save')) return startAction(result._actionKey, result._input || {})
             return executeAction(result._actionKey, result._input || {}, result._afterRemote)
           }
           : null,
@@ -6772,10 +7282,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           h('div', { className: 'gsp-vault-head' },
             h(SegmentedTabs, { items: VAULT_VIEWS, t, label: fmt(t, 'bench.vault'), id: id + '-vault', active: vault, onChange: setVault })),
           h('div', { className: 'gsp-subpage', role: 'tabpanel', id: id + '-vault-panel', 'aria-labelledby': id + '-vault-' + vault },
-            vault === 'stash' ? h(StashPanel, { api2, t, gitMode, snap, refreshKey: vaultRefresh, onStart: startAction })
+            vault === 'stash' ? h(StashPanel, { key: scope, api2, t, gitMode, snap, refreshKey: vaultRefresh, onStart: startAction })
               : h(RecoveryPanel, { key: scope, api2, t, gitMode, onMutated, refreshKey: vaultRefresh })))
       } else if (view === 'proposals') {
-        body = h('div', { className: 'gsp-subpage gsp-review-page' },
+        body = h('div', { className: 'gsp-subpage gsp-review-page', style: safety?.payload ? { display: 'none' } : undefined },
           h(DetailBar, { title: fmt(t, 'bench.proposals'), onBack: back, backLabel }),
           proposals.length ? tray : h('p', { className: 'gsp-note' }, fmt(t, 'agent.proposalClosed')))
       } else if (view === 'settings') {
@@ -6784,7 +7294,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           onRefresh: refresh, refreshing: pending.some(op => op.action === 'refresh'), onOpenRepo: () => setMenu('repo') })
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
-          key: JSON.stringify([scope, diffPath, diffMode]), diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
+          key: diffKey, diff, revision, updating: diff && diffResult.revision !== revision,
+          path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
           api2, onMutated: afterConflict, onAgentTask: runAgentTask,
           proposal: proposals.find(p => p.kind === 'conflict' && p.path === diffPath) || null,
           onAskContext: askContext, branch: snap.branch,
@@ -6815,10 +7326,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h(SegmentedTabs, { items: PRIMARY_VIEWS, active: section, onChange: next => {
           if (view !== next) setView(next)
         }, t, label: fmt(t, 'bench.tabs'), id }),
+        warning,
         h('div', { className: 'gsp-pane' + (view === 'workspace' ? ' gsp-workspace' : ''), role: 'tabpanel',
           ref: paneRef, id: id + '-panel', 'aria-labelledby': id + '-' + section, 'data-view': view },
           alerts,
-          h(SafetyCard, { t, gitMode, safety, busy: safetyBusy, error: safetyError, onIgnore: ignoreAndSave, onForce: forceSave,
+          h(SafetyCard, { t, gitMode, safety, busy: safetyBusy, error: safetyError, onIgnore: safety?.payload ? null : ignoreWarnings, onForce: forceSave,
             onCancel: () => { setSafety(null); setSafetyError('') } }),
           progress, agentNoteBar, card, resultCard, echoBar,
           view !== 'proposals' && view !== 'workspace' && proposals.length ? h('button', {
@@ -6865,15 +7377,24 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const api2 = makeApi(sessionId)
       const quick = async (e) => {
         if (e && e.stopPropagation) e.stopPropagation()
-        const out = await api2('execute', { actionKey: 'save', input: {}, confirmed: true })
+        if (saving || snap.summary?.conflicts) return
+        const check = await checkQuickSave(api2, snap.summary?.saveToken, t)
+        if (st.snap?.root !== snap.root) return
+        if (!check.ok) {
+          st.notice = { root: snap.root, failed: true, label: 'busy.save', text: check.message }
+          open()
+          return refreshSnapshot(sessionId, 'banner-save-check')
+        }
+        if (!check.safe) return open(null, null, { ...check, input: {} })
+        const out = await api2('execute', { actionKey: 'save', input: {}, confirmed: true, token: check.token })
         if (st.snap?.root !== snap.root) return
         if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
         refreshSnapshot(sessionId, 'banner-quicksave')
-        if (!out || !out.ok || !(out.result && out.result.ok)) open()
+        if (!out?.ok || !out.result?.ok) open(null, null, null, { ...out, _actionKey: 'save', _input: {} })
       }
-      const open = (e, recoveryId) => {
+      const open = (e, recoveryId, safety, result) => {
         if (e && e.stopPropagation) e.stopPropagation()
-        st.openHome = { root: snap.root, recoveryId, review: !recoveryId && proposalCount > 0 }
+        st.openHome = { root: snap.root, recoveryId, review: !recoveryId && proposalCount > 0, safety, result }
         notify(st)
         const ctx = ctxRef.current
         try { ctx && ctx.sidebarRight && ctx.sidebarRight.openTab(TAB_KIND) } catch { /* host version drift */ }
@@ -6909,7 +7430,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             onClick: e => open(e, recovery.id),
           }, fmt(t, 'banner.undo')) : null,
           changed > 0 && !proposalCount && !(saveFailed && notice.uncertain) ? h('button', {
-            className: 'gsp-banner-btn gsp-primary', type: 'button', disabled: saving, 'aria-busy': saving,
+            className: 'gsp-banner-btn gsp-primary', type: 'button', disabled: saving || !!snap.summary.conflicts, 'aria-busy': saving,
             onClick: quick, title: saveScope(t, snap.summary || {}), 'aria-label': quickLabel,
           }, L.quickLabel ? quickLabel : h(GspIcon, { name: 'save', size: 14 })) : null,
           h('button', {

@@ -62,7 +62,7 @@ const byText = (tree, text) => buttons(tree).filter(n => textOf(n).includes(text
 const snap = {
   repo: 'C:/work/repo', root: 'C:/Users/x/default-workspace/dsh-git-save-point', branch: 'main',
   branches: [{ name: 'main', current: true }, { name: 'feat/a' }, { name: 'fix/b' }],
-  summary: { changed: 3, staged: 1, untracked: 1, conflicts: 0, files: 3 },
+  summary: { changed: 3, staged: 1, untracked: 1, conflicts: 0, files: 3, saveToken: 'view-1' },
   stats: { adds: 10, dels: 2 },
   aheadBehind: { ahead: 1, behind: 2 },
   timestamp: '2026-12-07T08:00:00Z',
@@ -236,7 +236,7 @@ test('智能存档面板的快速存档和按说明存档均先安检，取消�
   ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
     const body = JSON.parse(init.body)
     calls.push(body)
-    const data = body.action === 'preSaveCheck' ? { safe: false, warnings: [{ path: 'build/cache.tmp', category: 'junk' }] }
+    const data = body.action === 'preSaveCheck' ? { safe: false, token: 'tree-1', warnings: [{ path: 'build/cache.tmp', category: 'junk' }] }
       : body.action === 'snapshot' ? { snapshot: snap } : { result: { ok: true } }
     return { ok: true, json: async () => ({ ok: true, ...data }) }
   })
@@ -252,8 +252,36 @@ test('智能存档面板的快速存档和按说明存档均先安检，取消�
   await inputAction(tree).props.onClick()
   await byText(pick(render(), 'gsp-safety'), t('safety.force'))[0].props.onClick()
   assert.equal(calls.filter(c => c.action === 'preSaveCheck').length, 2)
+  assert.equal(calls.find(c => c.action === 'preSaveCheck').expectedToken, 'view-1')
+  assert.equal(calls.find(c => c.action === 'execute').token, 'tree-1')
+  assert.equal(calls.find(c => c.action === 'execute').riskConfirmed, true)
   assert.deepEqual(calls.filter(c => c.action === 'execute').map(c => [c.actionKey, c.input]), [['save', { message: 'fix: keep the selected files' }]])
   assert.equal(input(render()).props.value, '')
+})
+
+test('确认卡保留预演的默认说明；Git 已提交但树异常时展示实际文件且不提供重试', async ctx => {
+  const calls = []
+  ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = JSON.parse(init.body)
+    calls.push(body)
+    const data = {
+      plan: { ok: true, plan: { token: 'tree', message: 'reviewed at 10:59', paths: ['b'], scope: 'all' } },
+      preSaveCheck: { ok: true, safe: true, token: 'tree', warnings: [] },
+      execute: { ok: false, result: { ok: false, error: 'tree mismatch', committed: true, hash: 'abcdef123', paths: ['b', 'hook-file'] } },
+      snapshot: { ok: true, snapshot: clean },
+    }[body.action]
+    return { ok: true, json: async () => data }
+  })
+  const { render, st } = statefulPanel('save-commit-mismatch')
+  st.snap = snap
+  await byText(render(), t('bench.options'))[0].props.onClick()
+  await byText(render(), t('confirm.execute'))[0].props.onClick()
+  const sent = calls.find(c => c.action === 'execute')
+  assert.equal(sent.input.message, 'reviewed at 10:59')
+  assert.equal(sent.token, 'tree')
+  assert.match(textOf(render()), /abcdef1/)
+  assert.match(textOf(render()), /hook-file/)
+  assert.equal(byText(render(), t('result.retry')).length, 0)
 })
 
 test('文件树保留批量暂存、撤销、丢弃、未选文件入草稿及草稿选择器', () => {
@@ -455,6 +483,84 @@ function statefulPanel(id, win) {
   return { render, mounted, st: panel.storeFor(id) }
 }
 
+test('10 强推、取消与变更分支均重算预览，旧请求迟返不再允许覆盖新确认', async ctx => {
+  const pending = []
+  const response = data => ({ ok: true, json: async () => ({ ok: true, ...data }) })
+  function plan(branchName, force) {
+    const target = { remote: 'origin', branchName, ref: 'refs/heads/' + branchName, expectedOid: 'a'.repeat(40) }
+    return { ok: true, target, previewId: branchName + force,
+      scripts: [force ? 'git push --force-with-lease=' + target.ref : 'git pull --rebase origin ' + target.ref] }
+  }
+  ctx.mock.method(globalThis, 'fetch', async (_, init) => {
+    const request = JSON.parse(init.body)
+    assert.equal(request.action, 'plan')
+    const { force, branchName } = request.input
+    if (force === undefined) return response({ plan: plan('main', false) })
+    return new Promise(resolve => pending.push(() => resolve(response({
+      plan: plan(branchName || 'main', force), danger: force ? { level: 'high', key: 'force-push' } : null,
+    }))))
+  })
+  const { render, st } = statefulPanel('sync-toggle')
+  st.snap = snap
+  await pick(render(), 'gsp-head-sync').props.onClick()
+  byText(render(), '展开命令预览')[0].props.onClick()
+  const force = checked => findAll(pick(render(), 'gsp-actioncard'), n => n.props?.type === 'checkbox')[0].props.onChange({ target: { checked } })
+  const card = () => textOf(pick(render(), 'gsp-actioncard'))
+  const wait = () => new Promise(resolve => setImmediate(resolve))
+  force(true)
+  assert.equal(pick(render(), 'gsp-go').props.disabled, true)
+  assert.doesNotMatch(card(), /pull --rebase/)
+  await wait()
+  force(false)
+  await wait()
+  pending[1]()
+  await wait()
+  pending[0]()
+  await wait()
+  assert.equal(pick(render(), 'gsp-go').props.disabled, false)
+  assert.match(card(), /pull --rebase/)
+  assert.doesNotMatch(card(), /git push --force/)
+  force(true)
+  await wait()
+  pending[2]()
+  await wait()
+  assert.match(card(), /git push --force-with-lease=refs\/heads\/main/)
+  assert.doesNotMatch(card(), /pull --rebase/)
+  assert.match(textOf(pick(render(), 'gsp-go')), /覆盖/)
+  pick(pick(render(), 'gsp-actioncard'), 'gsp-input').props.onChange({ target: { value: 'next' } })
+  assert.equal(pick(render(), 'gsp-go').props.disabled, true)
+  await new Promise(resolve => setTimeout(resolve, 250))
+  pending[3]()
+  await wait()
+  assert.match(card(), /git push --force-with-lease=refs\/heads\/next/)
+  assert.match(textOf(pick(render(), 'gsp-go')), /next/)
+})
+
+test('37 草稿说明编辑后重算命令，留空时沿用预览生成的说明', async ctx => {
+  let executed, count = 0
+  ctx.mock.method(globalThis, 'fetch', async (_, init) => {
+    const body = JSON.parse(init.body)
+    if (body.action === 'execute') executed = body
+    const message = body.input?.message || 'auto-' + ++count
+    return Response.json({ ok: true, plan: { ok: true, message, scripts: ['git stash push -u -m ' + message] } })
+  })
+  const { render, st } = statefulPanel('stash-message')
+  st.snap = snap
+  tab(render(), t('bench.vault')).props.onClick()
+  st.snap = { ...snap, entries: [{ path: 'file', state: 'modified' }] }
+  await pick(render(), 'gsp-stash-pick-head').children.at(-1).props.onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  byText(render(), '展开命令预览')[0].props.onClick()
+  const edit = value => pick(pick(render(), 'gsp-actioncard'), 'gsp-input').props.onChange({ target: { value } })
+  await edit('custom')
+  assert.match(textOf(pick(render(), 'gsp-term-cmd')), /-m custom/)
+  await edit('')
+  const preview = textOf(pick(render(), 'gsp-term-cmd'))
+  await pick(render(), 'gsp-go').props.onClick()
+  assert.ok(executed.input.message)
+  assert.ok(preview.endsWith(executed.input.message))
+})
+
 test('GitSavePointPanel：首次同步填写地址后，远端收到本地提交', async ctx => {
   const H = require('./helpers.cjs')
   const root = H.makeRepo()
@@ -534,6 +640,32 @@ test('有多个存档建议或冲突时仍可打开审阅，离线时保留已�
   assert.equal(findAll(render(), n => hasClass(n, 'gsp-tray-card')).length, 1)
 })
 
+test('提醒条遇到安检风险时把原警告交给工作区，检查异常和冲突都不能提交', async ctx => {
+  const client = loadClient().__test
+  const props = { t, gspSessionId: 'banner-risk' }
+  const st = client.storeFor(props.gspSessionId)
+  st.snap = snap
+  const calls = []
+  let data = { ok: true, token: 'tree', safe: false, warnings: [{ path: '.env' }] }
+  ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = JSON.parse(init.body)
+    calls.push(body)
+    return { ok: true, json: async () => body.action === 'snapshot' ? { ok: true, snapshot: snap } : data }
+  })
+  const button = () => byText(client.PendingBanner(props, { current: null }), '快速存档')[0].props
+  await button().onClick()
+  assert.equal(calls[0].expectedToken, 'view-1')
+  assert.deepEqual(st.openHome.safety.warnings, data.warnings)
+  assert.equal(st.openHome.safety.token, 'tree')
+  data = { ok: true, safe: true }
+  await button().onClick()
+  assert.equal(st.notice.failed, true)
+  st.snap = { ...snap, summary: { changed: 1, conflicts: 1 } }
+  assert.equal(button().disabled, true)
+  await button().onClick()
+  assert.deepEqual(calls.map(c => c.action), ['preSaveCheck', 'preSaveCheck', 'snapshot'])
+})
+
 test('慢速存档在首页和输入框两处立即反馈，连续点击只提交一次', async ctx => {
   const client = loadClient().__test
   const props = { t, gspSessionId: 'slow-save' }
@@ -548,7 +680,7 @@ test('慢速存档在首页和输入框两处立即反馈，连续点击只提�
     }
     // 存档前的防踩坑安检是独立只读请求：立即放行，仍只统计真正的存档提交。
     if (action === 'preSaveCheck') {
-      return { ok: true, json: async () => ({ ok: true, safe: true, warnings: [] }) }
+      return { ok: true, json: async () => ({ ok: true, safe: true, token: 'tree-1', warnings: [] }) }
     }
     executions++
     return new Promise(resolve => { finish = () => resolve({
@@ -705,6 +837,9 @@ test('存档回执丢失时提示核对，刷新结果不会再次提交', async
   client.storeFor(props.gspSessionId).snap = snap
   let executions = 0
   ctx.mock.method(globalThis, 'fetch', async (_url, init) => {
+    if (JSON.parse(init.body).action === 'preSaveCheck') {
+      return { ok: true, json: async () => ({ ok: true, safe: true, token: 'tree-1', warnings: [] }) }
+    }
     if (JSON.parse(init.body).action === 'execute') {
       executions++
       throw new Error('offline')

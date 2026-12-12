@@ -128,6 +128,8 @@ test('输入框从干净转为有改动后跟随宽度，退回入口定位指�
   ctx.mock.method(globalThis, 'fetch', (_url, init) => {
     const { action } = JSON.parse(init.body)
     requests.push(action)
+    if (action === 'snapshot') return Promise.resolve({ ok: true, json: async () => ({ ok: false }) })
+    if (action === 'preSaveCheck') return Promise.resolve({ ok: true, json: async () => ({ ok: true, token: 'tree', safe: true, warnings: [] }) })
     if (action === 'execute') return Promise.resolve({ ok: true, json: async () => ({ ok: true, result: { ok: true } }) })
     return new Promise(() => {})
   })
@@ -145,7 +147,7 @@ test('输入框从干净转为有改动后跟随宽度，退回入口定位指�
   const acts = tree => tree.children.find(n => n?.props?.className === 'gsp-banner-acts').children.filter(Boolean)
   const title = tree => tree.children.find(n => n?.props?.role === 'status')
   assert.equal(render(), null)
-  st.snap = { repo: true, root: '/repo', summary: { changed: 3 }, stats: { adds: 42, dels: 8 } }
+  st.snap = { repo: true, root: '/repo', summary: { changed: 3, saveToken: 'view' }, stats: { adds: 42, dels: 8 } }
   const wide = render()
   assert.equal(typeof resize, 'function', '首次渲染为 null 后仍要挂载观察器')
   assert.equal(textOf(title(wide)), '3 处改动 · +42 −8')
@@ -186,5 +188,6 @@ test('输入框从干净转为有改动后跟随宽度，退回入口定位指�
   await acts(render())[0].props.onClick(event)
   assert.equal(event.stopPropagation.mock.callCount(), 2)
   assert.equal(tabs.length, 1)
+  assert.equal(requests.filter(action => action === 'preSaveCheck').length, 1)
   assert.equal(requests.filter(action => action === 'execute').length, 1)
 })

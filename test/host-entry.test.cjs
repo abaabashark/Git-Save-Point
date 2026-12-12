@@ -175,7 +175,7 @@ test('host 入口：草稿箱按 paths 只收起选中的文件', async () => {
   assert.ok(detail.detail.files.some(f => f.path === 'notes/one.md'))
   assert.match(detail.detail.text, /notes\/one\.md/)
 
-  const pop = await call({ action: 'execute', actionKey: 'stashPop', input: { ref: 'stash@{0}' }, confirmed: true })
+  const pop = await call({ action: 'execute', actionKey: 'stashPop', input: list.stashes.items[0], confirmed: true })
   assert.equal(pop.ok, true, JSON.stringify(pop))
   assert.equal(fs.readFileSync(path.join(root, 'notes', 'one.md'), 'utf8'), 'idea\n')
   H.cleanup(root)

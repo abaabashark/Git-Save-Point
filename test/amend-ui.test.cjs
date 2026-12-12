@@ -97,8 +97,7 @@ function previewApi2(preview, extra = {}) {
     if (extra[action] !== undefined) {
       return typeof extra[action] === 'function' ? extra[action](action) : extra[action]
     }
-    if (action === 'amendPreview') return preview
-    if (action === 'preSaveCheck') return { ok: true, safe: true, warnings: [] }
+    if (action === 'amendPreview') return { safe: true, warnings: [], token: 'amend-plan', ...preview }
     if (action === 'amendLastSave') return { ok: true }
     return { ok: true }
   }
@@ -170,10 +169,15 @@ test('存档前安检：safe:false 时先展示警告，点「仍要一起存」
   const { T, t, render } = makeClient()
   let amendCalls = 0
   const props = drawerProps(t, {
-    api2: previewApi2({ ok: true, scope: 'all', stagedFiles: [], changedFiles: ['.env', 'a.txt'], message: '旧说明', messageChanged: false }, {
-      preSaveCheck: async () => ({ ok: true, safe: false, warnings: [{ category: 'secret', path: '.env' }] }),
+    api2: previewApi2({ ok: true, scope: 'all', stagedFiles: [], changedFiles: ['.env', 'a.txt'], message: '旧说明', messageChanged: false,
+      safe: false, warnings: [{ category: 'secret', path: '.env' }],
     }),
-    onAmendLastSave: () => { amendCalls++; return Promise.resolve({ ok: true }) },
+    onAmendLastSave: (_row, _message, token, confirmed) => {
+      assert.equal(token, 'amend-plan')
+      assert.equal(confirmed, true)
+      amendCalls++
+      return Promise.resolve({ ok: true })
+    },
   })
   let tree = render(() => T.SaveDrawer(props))
   byText(tree, '并入这笔存档')[0].props.onClick()
@@ -203,10 +207,9 @@ test('只改说明：输入新说明后确认，并入接口收到 message 字�
     calls.push({ action, args })
     if (action === 'amendPreview') {
       return args && args.message
-        ? { ok: true, scope: 'message', stagedFiles: [], changedFiles: [], message: args.message, messageChanged: true }
-        : { ok: true, scope: 'staged', stagedFiles: ['a.txt'], changedFiles: ['a.txt'], message: '旧说明', messageChanged: false }
+        ? { ok: true, scope: 'message', stagedFiles: [], changedFiles: [], message: args.message, messageChanged: true, token: 'title', safe: true, warnings: [] }
+        : { ok: true, scope: 'staged', stagedFiles: ['a.txt'], changedFiles: ['a.txt'], message: '旧说明', messageChanged: false, token: 'old', safe: true, warnings: [] }
     }
-    if (action === 'preSaveCheck') return { ok: true, safe: true, warnings: [] }
     if (action === 'amendLastSave') return { ok: true, amended: {}, snapshot: null, recoveryId: 'r1' }
     return { ok: true }
   }
@@ -227,6 +230,7 @@ test('只改说明：输入新说明后确认，并入接口收到 message 字�
   const input = findAll(tree, n => n.type === 'input' && n.props && n.props.placeholder === '可选：新的存档说明')[0]
   assert.ok(input, '应该出现新说明输入框')
   input.props.onChange({ target: { value: '新的说明' } })
+  assert.equal(byText(render(() => drawerEl.type(drawerEl.props)), '确认并入')[0].props.disabled, true)
   await wait(320)
   tree = render(() => drawerEl.type(drawerEl.props))
 
@@ -242,6 +246,8 @@ test('只改说明：输入新说明后确认，并入接口收到 message 字�
   assert.equal(call.args.branch, 'main')
   assert.equal(call.args.head, 'a')
   assert.equal(call.args.message, '新的说明')
+  assert.equal(call.args.token, 'title')
+  assert.equal(call.args.riskConfirmed, undefined)
 })
 
 test('并入被拒：卡片优先显示宿主返回的 plain 原文（已推送）', async () => {
@@ -258,6 +264,21 @@ test('并入被拒：卡片优先显示宿主返回的 plain 原文（已推送�
   await flush()
   tree = render(() => T.SaveDrawer(props))
   assert.match(textOf(tree), /这次存档已经推送，不能改写已推送的历史。/)
+})
+
+test('并入已创建提交但树与预期不符时，停止重试并显示提交和实际路径', async () => {
+  const { T, t, render } = makeClient()
+  const props = drawerProps(t, {
+    api2: previewApi2({ ok: true, scope: 'all', paths: ['a.txt'] }),
+    onAmendLastSave: async () => ({ ok: false, committed: true, hash: 'abcdef123', paths: ['a.txt', 'hook-file'] }),
+  })
+  byText(render(() => T.SaveDrawer(props)), '并入这笔存档')[0].props.onClick()
+  await flush()
+  await byText(render(() => T.SaveDrawer(props)), '确认并入')[0].props.onClick()
+  const tree = render(() => T.SaveDrawer(props))
+  assert.match(textOf(tree), /abcdef1/)
+  assert.match(textOf(tree), /hook-file/)
+  assert.ok(!byText(tree, '确认并入').some(n => !n.props.disabled))
 })
 
 test('防双击：连点两次确认只调用一次并入接口', async () => {
@@ -315,30 +336,35 @@ test('clean worktree: scope nothing -> confirm disabled, amendLastSave never cal
   assert.equal(amendCalls, 0, '没有可并入内容时不能调用并入接口')
 })
 
-test('safety warnings: auto-ignore continues then amends', async () => {
+test('并入自动忽略仅写入规则，重新显示候选文件并等待下一次确认', async () => {
   // Arrange
   const { T, t, render } = makeClient()
   const events = []
-  let appendArgs = null
-  let amendArgs = null
   const warnings = [
     { category: 'secret', path: '.env' },
     { category: 'junk', path: 'node_modules/x.log' },
   ]
   const api2 = async (action, args) => {
     if (action === 'amendPreview') {
-      return { ok: true, scope: 'all', stagedFiles: [], changedFiles: ['.env', 'a.txt'], message: '旧说明', messageChanged: false }
+      events.push(action)
+      return events.length === 1
+        ? { ok: true, scope: 'all', paths: ['.env', 'node_modules/x.log', 'a.txt'], safe: false, token: 'old', warnings }
+        : { ok: true, scope: 'all', paths: ['.gitignore', 'a.txt'], safe: true, token: 'new', warnings: [] }
     }
-    if (action === 'preSaveCheck') return { ok: true, safe: false, warnings }
-    if (action === 'appendGitignore') { appendArgs = args; events.push(action); return { ok: true } }
-    if (action === 'amendLastSave') return { ok: true }
-    return { ok: true }
+    if (action === 'ignoreSaveWarnings') {
+      events.push(action)
+      assert.equal(args.amend, true)
+      assert.equal(args.token, 'old')
+      return { ok: true, safe: true, token: 'new', warnings: [] }
+    }
+    assert.fail(action)
   }
   const props = drawerProps(t, {
     api2,
-    onAmendLastSave: (_row, message) => {
+    onAmendLastSave: (_row, message, token) => {
+      assert.equal(message, '')
+      assert.equal(token, 'new')
       events.push('amendLastSave')
-      amendArgs = { message }
       return Promise.resolve({ ok: true })
     },
   })
@@ -352,7 +378,7 @@ test('safety warnings: auto-ignore continues then amends', async () => {
   await flush()
   tree = render(() => T.SaveDrawer(props))
 
-  const ignore = byText(tree, '自动忽略这些文件并继续存档')[0]
+  const ignore = byText(tree, '自动忽略并重新检查')[0]
   assert.ok(ignore, '安检卡应出现自动忽略按钮')
   ignore.props.onClick()
   ignore.props.onClick() // 同一帧连点：同步锁必须挡住第二次
@@ -360,7 +386,9 @@ test('safety warnings: auto-ignore continues then amends', async () => {
   await flush()
 
   // Assert
-  assert.deepEqual(events, ['appendGitignore', 'amendLastSave'], '先写忽略规则，再继续并入')
-  assert.deepEqual(appendArgs.patterns, ['.env', 'node_modules/'])
-  assert.equal(amendArgs.message, '', '自动忽略后沿用原说明')
+  assert.deepEqual(events, ['amendPreview', 'ignoreSaveWarnings', 'amendPreview'])
+  tree = render(() => T.SaveDrawer(props))
+  assert.match(textOf(tree), /\.gitignore/)
+  await byText(tree, '确认并入')[0].props.onClick()
+  assert.equal(events.at(-1), 'amendLastSave')
 })

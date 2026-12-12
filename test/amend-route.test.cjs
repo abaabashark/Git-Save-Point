@@ -121,7 +121,8 @@ test('并入前自动拍恢复点，且纯改说明不拍', async (t) => {
   const before = head(repo)
   const refsBefore = recoveryRefs(repo)
 
-  const amended = await call({ action: 'amendLastSave', ...requestOf(snap) })
+  const preview = await call({ action: 'amendPreview', ...requestOf(snap) })
+  const amended = await call({ action: 'amendLastSave', ...requestOf(snap), token: preview.token })
 
   assert.equal(amended.ok, true, JSON.stringify(amended))
   assert.equal(amended.amended.scope, 'staged')
@@ -136,8 +137,10 @@ test('并入前自动拍恢复点，且纯改说明不拍', async (t) => {
 
   // 纯改说明：工作区本来就干净，不再新增恢复点。
   const cleanSnap = await snapshotOf(call)
+  const messagePreview = await call({ action: 'amendPreview', ...requestOf(cleanSnap), message: '改过的说明\n' })
   const messageOut = await call({
     action: 'amendLastSave',
+    token: messagePreview.token,
     ...requestOf(cleanSnap),
     message: '改过的说明\n',
   })

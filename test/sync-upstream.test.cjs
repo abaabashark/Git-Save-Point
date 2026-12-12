@@ -56,11 +56,7 @@ test('probeUpstream：已关联 / 云端有分支 / 云端无分支 / 没有 ori
       calls,
       async runSafe(args) {
         calls.push(args.join(' '))
-        if (args[0] === 'rev-parse') {
-          return configured
-            ? { ok: true, stdout: 'origin/feature\n', stderr: '' }
-            : { ok: false, error: { code: 128, raw: "fatal: no upstream configured for branch 'feature'" } }
-        }
+        if (args[0] === 'for-each-ref') return { ok: true, stdout: configured ? 'origin\0refs/heads/feature\n' : '\0\n' }
         if (args[0] === 'ls-remote') return { ok: true, stdout: lsOut, stderr: '' }
         return { ok: false, error: {} }
       },
@@ -76,7 +72,7 @@ test('probeUpstream：已关联 / 云端有分支 / 云端无分支 / 没有 ori
   info = await I.probeUpstream(ex, snap())
   assert.equal(info.configured, false)
   assert.equal(info.remoteHasBranch, true)
-  assert.ok(ex.calls.some(c => c.startsWith('ls-remote --heads origin feature')))
+  assert.ok(ex.calls.some(c => c.startsWith('ls-remote --heads origin refs/heads/feature')))
 
   ex = makeEx({ lsOut: '' })
   info = await I.probeUpstream(ex, snap())
@@ -90,12 +86,12 @@ test('probeUpstream：已关联 / 云端有分支 / 云端无分支 / 没有 ori
   assert.equal(ex.calls.length, 1, '没有 origin 时不应探测远程分支')
 })
 
-test('buildActionPlan 只对 sync 探测 upstream，并把结果交给计划', async () => {
+test('buildActionPlan 为同步探测 upstream，分支操作只校验名称', async () => {
   const ex = {
     calls: [],
     async runSafe(args) {
       this.calls.push(args.join(' '))
-      if (args[0] === 'rev-parse') return { ok: false, error: { code: 128 } }
+      if (args[0] === 'for-each-ref') return { ok: true, stdout: '\0\n' }
       if (args[0] === 'check-ref-format') return { ok: true, stdout: 'exp\n' }
       return { ok: true, stdout: '', stderr: '' }
     },
@@ -107,4 +103,30 @@ test('buildActionPlan 只对 sync 探测 upstream，并把结果交给计划', a
   const branch = await I.buildActionPlan(ex, 'branch', { branchName: 'exp' }, snap())
   assert.deepEqual(branch.scripts, ['git checkout -b exp'])
   assert.deepEqual(ex.calls.slice(2), ['check-ref-format --branch exp'], '分支操作只校验名称，不探测上游')
+})
+
+test('10 强推无法核实远端时不生成命令，新分支租约只能创建，不能盲目覆盖', async () => {
+  const head = 'a'.repeat(40)
+  const state = snap({ head: { hash: head } })
+  let listing = { ok: false }
+  const ex = {
+    async runSafe(args) {
+      if (args[0] === 'for-each-ref') return { ok: true, stdout: '\0\n' }
+      if (args[0] === 'remote') return { ok: true, stdout: '/test/push.git\n' }
+      assert.deepEqual(args, ['ls-remote', '--heads', '/test/push.git', 'refs/heads/feature'])
+      return listing
+    },
+  }
+  const preview = () => I.buildActionPlan(ex, 'sync', { force: true }, state)
+  assert.equal((await preview()).ok, false)
+  listing = { ok: true, stdout: 'broken\trefs/heads/feature\n' }
+  assert.equal((await preview()).ok, false)
+  listing = { ok: true, stdout: '' }
+  const p = await preview()
+  assert.equal(p.ok, true)
+  assert.equal(p.target.expectedOid, '')
+  assert.ok(p.steps[0].args.includes('--force-with-lease=refs/heads/feature:'))
+  assert.ok(!p.steps[0].args.includes('--force'))
+  listing.stdout = 'b'.repeat(40) + '\trefs/heads/feature\n'
+  assert.notEqual((await preview()).previewId, p.previewId)
 })

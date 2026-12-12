@@ -31,8 +31,8 @@ const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
 const guard = require('./lib/write-guard.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
-const { attachRenames, commitGroup } = require('./lib/commit-group.cjs')
-const GSAFETY = require('./lib/safety-scan.cjs')
+const { previewGroups, commitGroup } = require('./lib/commit-group.cjs')
+const savePlan = require('./lib/save-plan.cjs')
 const GSTYLE = require('./lib/commit-style.cjs')
 
 export const name = 'git-save-point'
@@ -68,9 +68,10 @@ function expectedProposalAction(request) {
   return PROPOSAL_ACTION[request.kind] || ''
 }
 const READ_TOOL_ACTIONS = new Set(['snapshot', 'log', 'diff', 'branches', 'conflicts', 'recoveries', 'stashList', 'graph', 'compare', 'suggest_message'])
-// `.git/**` 是自激噪声源（每一次 status/write-tree 都会写 objects）：整体忽略。
-// 真正的 ref/index 变化会伴随工作区变化，且还有 agent 事件与低频兜底轮询。
+// 暂存、切换引用不一定改写工作区。只放行最终索引、HEAD 和分支/草稿引用，
+// 忽略对象库、临时索引、锁与本插件的恢复点。
 const WATCH_IGNORE_RE = /(^|[\\/])\.git([\\/]|$)/
+const WATCH_STATE_RE = /^\.git\/(?:index|HEAD|refs\/(?:heads\/.+|stash))$/
 
 function messageOf(err) {
   if (err instanceof Error) return err.message
@@ -220,7 +221,7 @@ export function apply(ctx, config = {}) {
     try {
       const watcher = fs.watch(cwd, { recursive: true, persistent: false }, (_event, filename) => {
         const rel = typeof filename === 'string' ? filename : ''
-        if (rel && WATCH_IGNORE_RE.test(rel)) return
+        if (rel && WATCH_IGNORE_RE.test(rel) && !WATCH_STATE_RE.test(rel.replace(/\\/g, '/'))) return
         entry.hub.touch('fs')
       })
       watcher.on?.('error', () => { /* 目录被删/权限变化：靠兜底轮询 */ })
@@ -293,9 +294,8 @@ export function apply(ctx, config = {}) {
     return queue.items.length !== before
   }
 
-  function groupKey(group) {
-    return `${group?.message || ''}\u0000${(group?.paths || []).join('\u0000')}`
-  }
+  // 审阅依据只保存在宿主队列中，不能由 Agent 或客户端覆盖。
+  const commitReviews = new WeakMap()
 
   function failureOf(group, result, fallback) {
     const err = result && result.error ? result.error : null
@@ -900,6 +900,32 @@ export function apply(ctx, config = {}) {
     return GINTENT.buildActionPlan(ex, actionKey, input, snapshot)
   }
 
+  // 通用执行和 AI 提议都必须核对原确认，不能把新探测到的目标当成原目标。
+  function checkTarget(body, plan, input, proposal) {
+    if (plan.error === 'save-check') {
+      return { ok: false, error: plan.error, message: plan.message, result: { ok: false, error: plan.message } }
+    }
+    if (plan.save && !proposal && body.confirmed !== true) {
+      return { ok: false, needConfirm: true, message: '请先确认存档范围。' }
+    }
+    const draft = GINTENT.STASH_ACTIONS.includes(plan.action)
+    const sync = plan.action === 'sync' || plan.action === 'push'
+    if (!draft && !sync) return
+    if ((plan.action === 'stashDrop' || input.force) && body.confirmed !== true) {
+      return { ok: false, needConfirm: true, danger: GINTENT.isDangerous(plan.action, input) }
+    }
+    if (draft && (!plan.ok || !input.oid || !input.ref || (proposal &&
+        (proposal.plan?.oid !== plan.oid || proposal.plan.ref !== plan.ref || proposal.plan.subject !== plan.subject)))) {
+      const message = plan.message || '草稿已失效，请刷新后重新选择。'
+      return { ok: false, error: plan.error || 'stale-stash', message, result: { ok: false, error: message } }
+    }
+    if (sync && (body.previewId !== undefined || input.force || input.branchName || proposal) &&
+        (!plan.previewId || body.previewId !== plan.previewId)) {
+      const message = '同步目标或提交已变化，或无法核实远端，请重新预览并确认。'
+      return { ok: false, error: 'stale-plan', message, result: { ok: false, error: message } }
+    }
+  }
+
   function withJsonOutput(execute) {
     // DSH validates lossless JSON before rendering. Repository objects have
     // optional undefined fields which the HTTP response already omits.
@@ -934,7 +960,9 @@ export function apply(ctx, config = {}) {
         },
         path: { type: 'string', description: 'File path for diff / conflicts.' },
         paths: { type: 'array', items: { type: 'string' }, description: 'Paths for destructive previews.' },
-        branch: { type: 'string', description: 'Branch name for create_branch / delete_branch.' },
+        branch: { type: 'string', description: 'Branch name for create_branch / delete_branch or destination for force_push.' },
+        ref: { type: 'string', description: 'Stash entry from stashList for stashDrop.' },
+        oid: { type: 'string', description: 'Full object ID of that stash entry.' },
         hash: { type: 'string', description: 'Commit hash for compare / explain.' },
         from: { type: 'string', description: 'Base commit for compare.' },
         to: { type: 'string', description: 'Target commit for compare.' },
@@ -1029,7 +1057,8 @@ export function apply(ctx, config = {}) {
         const input = action === 'delete_branch'
           ? { branchName: String(args?.branch || ''), force: true }
           : action === 'force_push'
-            ? { force: true }
+            ? { force: true, ...(args?.branch ? { branchName: String(args.branch) } : {}) }
+            : action === 'stashDrop' ? { ref: args?.ref || 'stash@{0}', oid: args?.oid }
             : { paths: Array.isArray(args?.paths) ? args.paths : undefined, hash: String(args?.hash || '') }
         const plan = await planFor(actionKey, input, snapshot, executor)
         // 破坏性操作永不执行，但顺带进「待你确认」队列，避免 Agent 的意图丢失。
@@ -1093,7 +1122,7 @@ export function apply(ctx, config = {}) {
         }
         case 'stashList': {
           const stashes = await service.stashList()
-          return { ok: true, cwd, stashes }
+          return { ok: !stashes.error, cwd, stashes }
         }
         case 'checkpoint': {
           const result = await GINTENT.makeRecovery(executor, {
@@ -1133,14 +1162,19 @@ export function apply(ctx, config = {}) {
           if (!normalized.ok) {
             return { ok: false, cwd, error: normalized.error, message: normalized.message }
           }
+          let review
           try {
-            await attachRenames(executor, normalized.proposal.groups)
+            review = await previewGroups(executor, normalized.proposal.groups, { draft: true })
           } catch (error) {
-            return { ok: false, cwd, error: 'rename-check', message: messageOf(error) }
+            if (error.code === 'rename-check') return { ok: false, cwd, error: error.code, message: messageOf(error) }
+            // 缺失路径等不可执行的建议仍可退回 AI 微调，禁止事后按新文件执行。
+            review = { error: messageOf(error) }
+            normalized.proposal.warnings.push(review.error)
           }
           const taskKind = pending?.kind
           const proposal = addProposal(queue, { ...normalized.proposal, source: 'agent', taskKind, requestId },
             GPROPOSALS.replaceForProposal('commits', { refineOf: pending?.refineOf, taskKind }))
+          commitReviews.set(proposal, review)
           if (requestId) agentRequests.delete(requestId)
           return {
             ok: true, cwd, proposal, proposalId: proposal.id,
@@ -1267,28 +1301,31 @@ export function apply(ctx, config = {}) {
       return { ok: false, cwd, error: normalized.error, message: normalized.message }
     }
     const groups = normalized.proposal.groups
-    // 用户只勾选了一部分：没出现在本次请求里的组原样留在队列里。
-    // 优先按内容匹配；用户只改提交说明时路径仍能对上，不能让未勾选的组丢失。
-    const untouched = queued
-      ? (queued.groups || []).filter(group => {
-          const key = groupKey(group)
-          const paths = (group.paths || []).join('\0')
-          const message = String(group.message || '').trim()
-          const pathSet = new Set((group.paths || []))
-          return !groups.some(sent => {
-            if (sent.id && group.id && String(sent.id) === String(group.id)) return true
-            if (groupKey(sent) === key) return true
-            if ((sent.paths || []).join('\0') === paths) return true
-            // 用户可能只修改了勾选文件但保留说明：按「同说明 + 路径有交集」认作同一组，
-            // 否则成功后旧组会残留在队列里，看起来像没提交干净。
-            return message && String(sent.message || '').trim() === message
-              && (sent.paths || []).some(item => pathSet.has(item))
-          })
-        })
-      : []
     if (isMerging) {
       return { ok: false, cwd, error: 'in-progress', message: '请先完成当前合并、变基或拣选，再执行分组存档。' }
     }
+    const stale = message => ({ ok: false, cwd, error: 'stale-proposal', message: message || '方案已变化，请重新生成存档方案。' })
+    // 当前会话已有待审阅的方案时，省略 id 也不能绕过这份方案的版本校验。
+    if (!requestedId && queue.items.some(item => item.kind === 'commits')) return stale()
+    // 可整组勾选或修改说明。不能用相同 id 或说明替换路径，也不接受已完成的组重放。
+    const key = group => group.paths.join('\0')
+    const pending = new Map((queued?.groups || []).map(group => [key(group), group]))
+    const previous = commitReviews.get(queued)
+    if (queued && (!previous || previous.error || groups.some(group => !pending.has(key(group))))) {
+      return stale(previous?.error)
+    }
+    let preview
+    try {
+      preview = await previewGroups(executor, groups, { previous, reviewed: queued?.groups, id: requestedId })
+      savePlan.authorize(preview, body.token, body.riskConfirmed)
+    } catch (error) {
+      if (error.code === 'rename-check') return { ok: false, cwd, error: error.code, message: messageOf(error) }
+      if (error.code === 'save-risk') {
+        return { ok: false, cwd, error: error.code, token: error.token, warnings: error.warnings, message: messageOf(error) }
+      }
+      return stale(messageOf(error))
+    }
+    if (queued && findProposal(queue, requestedId) !== queued) return stale()
     const protect = await GINTENT.makeRecovery(executor, {
       label: 'AI 智能存档前保护点',
       source: 'auto',
@@ -1299,50 +1336,47 @@ export function apply(ctx, config = {}) {
         : '无法建立存档前保护点，已停止提交。' + (protect.reason || '')
       return { ok: false, cwd, error: 'recovery-failed', message }
     }
-    try {
-      await attachRenames(executor, groups, protect.recovery, queued?.groups)
-    } catch (error) {
-      return { ok: false, cwd, error: 'rename-check', message: messageOf(error) }
-    }
+    if (protect.recovery.head !== preview.head || (queued && findProposal(queue, requestedId) !== queued)) return stale()
     const logs = []
     const completed = []
     const skipped = []
     let failed = null
     let needsConfig = null
-    let remainingGroups = []
+    // 保留未选组和未完成组在原方案中的顺序，保留改过的说明。
+    for (const group of groups) pending.set(key(group), group)
     let head = protect.recovery.head
-    for (let index = 0; index < groups.length; index += 1) {
-      const group = groups[index]
+    for (const group of groups) {
       let result
       try {
-        result = await commitGroup(executor, group, protect.recovery, head)
+        result = await commitGroup(executor, group, protect.recovery, head, preview)
       } catch (error) {
         failed = failureOf(group, { error }, '提交失败')
         needsConfig = failed.needsConfig
-        remainingGroups = groups.slice(index)
         break
       }
+      pending.delete(key(group))
       if (!result) {
         skipped.push({ message: group.message, paths: group.paths, reason: 'nothing-to-commit' })
         logs.push({ group: group.message, skipped: true })
         continue
       }
       head = result.hash
-      completed.push({ message: group.message, paths: group.paths, renames: group.renames, hash: head })
+      completed.push({ message: group.message, paths: result.paths, renames: group.renames, hash: head })
       logs.push({ group: group.message, hash: head })
       if (result.error) {
         failed = failureOf(group, null, result.error)
-        remainingGroups = groups.slice(index + 1)
         break
       }
     }
 
-    const remaining = [...untouched, ...remainingGroups]
+    const remaining = [...pending.values()]
     if (queued) {
       const target = findProposal(queue, queued.id)
       if (target) {
         if (remaining.length > 0) {
           target.groups = remaining
+          // 只推进我们刚创建的 HEAD，剩余组仍须匹配原审阅时的内容。
+          previous.head = head
           entry.hub.bump('proposal')
         } else {
           queue.items = queue.items.filter(proposal => proposal.id !== target.id)
@@ -1360,13 +1394,61 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  const isRollback = action => action === 'rollback' || action === 'rollbackSave'
+
+  // 读档计划只依赖目标版本。执行时在索引锁内核对目标、清单及备份，
+  // 无需在锁外另算一遍全仓 Diff 和存档范围。
+  async function planningSnapshot(service, action) {
+    // 快存计划直接使用本次候选树的范围，无需再次读取仅用于展示的全仓快照。
+    if (isRollback(action) || action === 'save') return {}
+    const snapshot = await service.snapshot()
+    if (snapshot.error) throw new Error(snapshot.plain)
+    return snapshot
+  }
+
+  async function executeAndRefresh(entry, queue, body, plan, options, proposal) {
+    const id = isRollback(plan.action) && typeof body.progressId === 'string' && body.progressId
+    if (id) {
+      queue.progress ||= new Map()
+      options.onProgress = step => queue.progress.set(id, step)
+    }
+    try {
+      const result = await GINTENT.executePlan(entry.executor, plan, options)
+      if (proposal && result.code === 'save-risk') return { result }
+      if (proposal && result.ok) removeProposal(queue, proposal.id)
+      entry.hub.bump('execute')
+      options.onProgress?.({ phase: 'refresh' })
+      return { result, fresh: await entry.service.snapshot() }
+    } finally {
+      if (id) queue.progress.delete(id)
+    }
+  }
+
   async function handleApi(body) {
     const action = typeof body?.action === 'string' ? body.action : ''
     const sessionId = typeof body?.sessionId === 'string' ? body.sessionId : ''
     const cwd = rootOf(sessionId)
     const entry = entryFor(cwd)
-    const { service, executor, hub } = entry
     const queue = queueFor(entry, sessionId)
+    const proposal = action === 'applyActionProposal' && findProposal(queue, String(body.id || ''))
+    const key = proposal ? proposal.actionKey : action === 'execute' && body.actionKey
+    const saving = action === 'applyCommitProposal' || action === 'amendLastSave' ||
+      key === 'save' || (key === 'switchBranch' && (body.input?.mode ?? proposal?.input?.mode) === 'save')
+    const run = () => handleRequest(entry, queue, body, action, sessionId)
+    if (!saving) return run()
+    if (entry.applyingCommits) {
+      return { ok: false, cwd, error: 'busy', message: '这个仓库正在存档，请等它完成后重试。' }
+    }
+    entry.applyingCommits = true
+    try {
+      return await run()
+    } finally {
+      entry.applyingCommits = false
+    }
+  }
+
+  async function handleRequest(entry, queue, body, action, sessionId) {
+    const { cwd, service, executor, hub } = entry
     switch (action) {
       case 'browse': {
         const sessionRoot = allowedRoot(sessionId)
@@ -1439,23 +1521,40 @@ export function apply(ctx, config = {}) {
         }
       }
       case 'snapshot': {
+        // 读取中途发生的变化必须留给下一次 waitChange，不可提前确认。
+        const version = hub.version()
         const snapshot = await service.snapshot()
+        if (snapshot.error) return { ok: false, cwd, error: { code: snapshot.kind || 'snapshot', message: snapshot.plain } }
         const agent = await protection.state(entry, sessionId, snapshot)
         return {
-          ok: true, cwd: entry.cwd, snapshot, version: hub.version(), config: await configFor(executor),
+          ok: true, cwd: entry.cwd, snapshot, version, config: await configFor(executor),
           proposals: currentProposals(queue),
           ...agent, aiAvailable,
           latestCommit: snapshot.head ? { subject: snapshot.head.subject, date: snapshot.head.date } : null,
         }
       }
-      case 'preSaveCheck': {
-        const snapshot = await service.snapshot()
-        if (!snapshot || !snapshot.repo) {
-          return { ok: false, cwd, error: 'not-repo', message: '当前目录不是 Git 仓库，无法做存档前安检。' }
+      case 'preSaveCheck':
+      case 'ignoreSaveWarnings': {
+        const inspect = async () => {
+          if (!body.amend) return savePlan.previewSave(executor)
+          const preview = await service.amendPreview(body)
+          if (!preview.ok) throw new Error(preview.plain)
+          return preview
         }
-        const files = (snapshot.entries || []).filter(e => e && !e.dir && !e.ignored && e.state !== 'clean')
-        const result = GSAFETY.scanPreSaveFiles(files, snapshot.root)
-        return { ok: true, cwd, safe: result.safe, warnings: result.warnings }
+        try {
+          const plan = await inspect()
+          await savePlan.checkView(executor, plan, body.expectedToken)
+          if (action === 'preSaveCheck') return { ok: true, cwd, ...plan }
+          savePlan.ignoreWarnings(executor, plan, body.token)
+          hub.bump('gitignore')
+          const next = await inspect()
+          if (plan.warnings.some(w => next.paths.includes(w.path))) {
+            return { ok: false, cwd, error: 'still-included', message: '写入忽略规则后仍有风险文件待提交，请检查工作区和暂存区。' }
+          }
+          return { ok: true, cwd, ...next }
+        } catch (error) {
+          return { ok: false, cwd, error: error.code || 'save-check', message: messageOf(error) }
+        }
       }
       case 'waitChange': {
         const waited = await hub.wait(body.version, body.timeoutMs)
@@ -1715,56 +1814,16 @@ export function apply(ctx, config = {}) {
         }
       }
       case 'amendLastSave': {
-        // 并入会改写 HEAD：有文件改动时先拍恢复点，纯改说明不动工作区则不拍。
-        // 执行时把预演范围交给服务端复核；范围变了会拒绝，避免新改动绕过恢复点。
-        const input = {
-          repo: body.repo,
-          branch: body.branch,
-          head: body.head,
-          message: body.message,
-        }
-        const preview = await service.amendPreview(input)
-        if (!preview || preview.ok !== true) {
-          const plain = (preview && preview.plain) || '无法预演并入，已停止并入。'
-          return {
-            ok: false, cwd,
-            error: (preview && preview.error) || 'amend-preview-failed',
-            message: plain, plain,
-          }
-        }
-        if (preview.scope === 'nothing') {
-          const plain = '没有可并入的改动。'
-          return { ok: false, cwd, error: 'nothing-to-amend', message: plain, plain }
-        }
-        let recoveryId = null
-        if (preview.scope !== 'message') {
-          const protect = await GINTENT.makeRecovery(executor, {
-            label: '并入存档前：' + String(body.head || '').slice(0, 7),
-          })
-          if (!protect || protect.ok !== true) {
-            const plain = '无法创建并入前的保护点，已停止并入。'
-            return { ok: false, cwd, error: 'recovery-failed', message: plain, plain }
-          }
-          recoveryId = protect.recoveryId || (protect.recovery && protect.recovery.id) || null
-        }
-        const amended = await service.amendLastSave({ ...input, expectedScope: preview.scope })
-        if (!amended || amended.ok !== true) {
-          const plain = (amended && amended.plain) || '并入失败。'
-          return {
-            ok: false, cwd,
-            error: (amended && amended.error) || 'amend-failed',
-            message: plain, plain,
-          }
-        }
+        // 必须核对抽屉展示过的候选树，不能用执行时新生成的预演替代。
+        const out = await service.amendLastSave({
+          repo: body.repo, branch: body.branch, head: body.head, message: body.message,
+          token: body.token || '', riskConfirmed: body.riskConfirmed,
+        })
+        if (!out.ok) return { ...out, cwd, message: out.plain }
         hub.bump('amend-last-save')
-        let snapshot = null
-        try { snapshot = await service.snapshot() } catch {}
         return {
-          ok: true, cwd,
-          amended: amended.amended,
-          snapshot,
-          version: hub.version(),
-          recoveryId,
+          ok: true, cwd, amended: out.amended, snapshot: out.snapshot,
+          version: hub.version(), recoveryId: out.recoveryId,
         }
       }
       case 'createTag': {
@@ -1807,7 +1866,7 @@ export function apply(ctx, config = {}) {
       case 'plan': {
         const actionKey = String(body.actionKey ?? '')
         const input = body.input && typeof body.input === 'object' ? body.input : {}
-        const snapshot = await service.snapshot()
+        const snapshot = await planningSnapshot(service, actionKey)
         const plan = await GINTENT.buildActionPlan(executor, actionKey, input, snapshot)
         return {
           ok: true, cwd, plan,
@@ -1817,57 +1876,52 @@ export function apply(ctx, config = {}) {
           tutor: GINTENT.GIT_TUTOR[actionKey] || null,
         }
       }
+      case 'rollbackProgress':
+        return { ok: true, progress: queue.progress?.get(body.progressId) || null }
       case 'execute': {
         const actionKey = String(body.actionKey ?? '')
         const input = body.input && typeof body.input === 'object' ? body.input : {}
         const confirmed = body.confirmed === true
-        const snapshot = await service.snapshot()
+        const snapshot = await planningSnapshot(service, actionKey)
         const plan = await GINTENT.buildActionPlan(executor, actionKey, input, snapshot)
+        const rejected = checkTarget(body, plan, input)
+        if (rejected) return { ...rejected, cwd, logs: [], snapshot }
         if (!plan.ok) {
           return {
             ok: false, cwd, needInput: true, missing: plan.missing || [],
             error: plan.error || 'bad-plan', plan,
           }
         }
-        if (body.previewScripts !== undefined && ['restore', 'revert', 'discard'].includes(actionKey) &&
+        if (body.previewScripts !== undefined && ['restore', 'revert', 'discard', 'stash'].includes(actionKey) &&
             JSON.stringify(body.previewScripts) !== JSON.stringify(plan.scripts)) {
           return { ok: false, cwd, result: { ok: false, error: '文件跟踪状态已变化，请重新确认。' }, logs: [], plan, snapshot }
         }
         const logs = []
-        const result = await GINTENT.executePlan(executor, plan, {
-          confirmed,
+        const { result, fresh } = await executeAndRefresh(entry, queue, body, plan, {
+          confirmed, token: body.token, riskConfirmed: confirmed && body.riskConfirmed,
           onStep(step) { logs.push(step) },
         })
-        hub.bump('execute')
-        const fresh = await service.snapshot()
         return {
           ok: result.ok, cwd, result, logs, plan, snapshot: fresh,
+          ...(result.code === 'save-risk' ? { error: result.code, message: result.error, token: result.token, warnings: result.warnings } : {}),
           needConfirm: result.needConfirm === true,
           danger: plan.danger || result.danger || null,
         }
       }
-      case 'applyCommitProposal': {
-        if (entry.applyingCommits) {
-          return { ok: false, cwd, error: 'busy', message: '这个仓库正在存档，请等它完成后重试。' }
-        }
-        entry.applyingCommits = true
-        try {
-          return await applyCommitProposal(entry, queue, body)
-        } finally {
-          entry.applyingCommits = false
-        }
-      }
+      case 'applyCommitProposal':
+        return applyCommitProposal(entry, queue, body)
       case 'applyActionProposal': {
         const id = String(body.id || '')
         const proposal = findProposal(queue, id)
         if (!proposal || proposal.kind !== 'action') {
           return { ok: false, cwd, error: 'not-found', message: '这条提议已经不存在了。' }
         }
-        const input = body.input && typeof body.input === 'object'
-          ? { ...(proposal.input || {}), ...body.input }
-          : proposal.input
-        const snapshot = await service.snapshot()
+        const original = GINTENT.STASH_ACTIONS.includes(proposal.actionKey) ? proposal.plan?.input : proposal.input
+        const input = { ...original, ...body.input }
+        const snapshot = await planningSnapshot(service, proposal.actionKey)
         const plan = await planFor(proposal.actionKey, input || {}, snapshot, executor)
+        const rejected = checkTarget(body, plan, input, proposal)
+        if (rejected) return { ...rejected, cwd, snapshot }
         if (!plan.ok) {
           return {
             ok: false, cwd, needInput: true, missing: plan.missing || [],
@@ -1878,10 +1932,15 @@ export function apply(ctx, config = {}) {
             JSON.stringify(proposal.plan.scripts) !== JSON.stringify(plan.scripts)) {
           return { ok: false, cwd, error: 'stale-plan', message: '文件跟踪状态已变化，请重新确认。' }
         }
-        const result = await GINTENT.executePlan(executor, plan, { confirmed: true })
-        if (result.ok) removeProposal(queue, id)
-        hub.bump('execute')
-        const fresh = await service.snapshot()
+        if (plan.save && plan.token !== proposal.plan?.token) {
+          return { ok: false, cwd, error: 'scope-changed', message: savePlan.stale().message }
+        }
+        const { result, fresh } = await executeAndRefresh(entry, queue, body, plan, {
+          confirmed: true, token: body.token, riskConfirmed: body.riskConfirmed,
+        }, proposal)
+        if (result.code === 'save-risk') {
+          return { ok: false, cwd, error: result.code, message: result.error, token: result.token, warnings: result.warnings }
+        }
         return {
           ok: result.ok, cwd, plan, result, snapshot: fresh,
           needsConfig: result.needsConfig || null,
@@ -1956,10 +2015,10 @@ export function apply(ctx, config = {}) {
       }
       case 'stashList': {
         const stashes = await service.stashList()
-        return { ok: true, cwd, stashes }
+        return { ok: !stashes.error, cwd, stashes }
       }
       case 'stashDetail': {
-        const detail = await service.stashDetail(String(body.ref ?? 'stash@{0}'))
+        const detail = await service.stashDetail(String(body.ref ?? 'stash@{0}'), body.oid, body.subject)
         return { ok: !detail.error, cwd, detail }
       }
       case 'repoConfig': {

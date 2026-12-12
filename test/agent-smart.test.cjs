@@ -374,6 +374,7 @@ test('applyCommitProposal：部分勾选保留未选组，中途失败保留失�
   commitAll(root, 'chore: base')
   fs.writeFileSync(path.join(root, 'good.txt'), 'good\n')
   fs.writeFileSync(path.join(root, 'later.txt'), 'later\n')
+  fs.writeFileSync(path.join(root, 'blocked.txt'), 'blocked\n')
   const { call, tools } = await startHost(root)
   const def = toolOf({ tools })
   const proposed = await def.execute({
@@ -381,6 +382,7 @@ test('applyCommitProposal：部分勾选保留未选组，中途失败保留失�
     groups: [
       { message: 'feat: good', paths: ['good.txt'] },
       { message: 'feat: later', paths: ['later.txt'] },
+      { message: 'feat: blocked', paths: ['blocked.txt'] },
     ],
   }, {})
 
@@ -392,23 +394,28 @@ test('applyCommitProposal：部分勾选保留未选组，中途失败保留失�
   assert.equal(firstOnly.ok, true)
   let snap = await snapshotOf(call)
   assert.equal(snap.proposals.length, 1)
-  assert.deepEqual(snap.proposals[0].groups.map(group => group.message), ['feat: later'])
+  assert.deepEqual(snap.proposals[0].groups.map(group => group.message), ['feat: later', 'feat: blocked'])
 
-  // 第二组指向不存在的文件：git add 失败，队列必须保留它。
-  fs.writeFileSync(path.join(root, 'later.txt'), 'later v2\n')
-  const badGroup = { message: 'feat: missing', paths: ['missing.txt'] }
+  // 提案之后追加路径或修改内容会在提交首笔前被拦下。用钩子稳定复现执行中失败。
+  git(root, ['config', 'core.hooksPath', '.git/hooks'])
+  const hook = path.join(root, '.git', 'hooks', 'pre-commit')
+  fs.mkdirSync(path.dirname(hook), { recursive: true })
+  fs.writeFileSync(hook, '#!/bin/sh\ngit diff --cached --quiet -- blocked.txt\n', { mode: 0o755 })
   const failed = await call({
     action: 'applyCommitProposal',
     id: snap.proposals[0].id,
-    groups: [snap.proposals[0].groups[0], badGroup],
+    groups: snap.proposals[0].groups,
   })
   assert.equal(failed.ok, false)
   assert.equal(failed.completed.length, 1)
+  assert.deepEqual(failed.completed[0].paths, ['later.txt'])
+  assert.equal(git(root, ['show', 'HEAD:later.txt']).trim(), 'later')
   assert.equal(failed.remaining.length, 1)
   assert.ok(failed.failed)
   snap = await snapshotOf(call)
   assert.equal(snap.proposals.length, 1)
-  assert.deepEqual(snap.proposals[0].groups[0].paths, ['missing.txt'])
+  assert.deepEqual(snap.proposals[0].groups[0].paths, ['blocked.txt'])
+  assert.equal(git(root, ['status', '--porcelain']).trim(), '?? blocked.txt')
 })
 
 test('applyCommitProposal：空仓库没有 HEAD 也能顺序完成多笔存档', async () => {

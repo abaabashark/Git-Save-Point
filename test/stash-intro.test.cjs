@@ -166,11 +166,12 @@ test('草稿清单：没有草稿也显示标题和空提示', () => {
 
 test('草稿清单：有草稿时显示数量、条目和操作', () => {
   const calls = []
+  const target = { ref: 'stash@{0}', oid: 'a'.repeat(40), subject: '切换分支前' }
   const tree = T.StashDrafts({
     t: tzh,
-    items: [{ ref: 'stash@{0}', subject: '切换分支前', files: 2, adds: 5, dels: 1, date: '2026-12-09T21:00:00+08:00' }],
+    items: [{ ...target, files: 2, adds: 5, dels: 1, date: '2026-12-09T21:00:00+08:00' }],
     busy: '',
-    onPreview: ref => calls.push(['preview', ref]),
+    onPreview: (ref, oid, subject) => calls.push(['preview', { ref, oid, subject }]),
     onRun: (key, input) => calls.push([key, input]),
   })
   const text = textOf(tree)
@@ -182,9 +183,12 @@ test('草稿清单：有草稿时显示数量、条目和操作', () => {
 
   const buttons = findAll(tree, n => n.type === 'button')
   buttons.find(n => textOf(n) === '看内容').props.onClick()
-  assert.deepEqual(calls, [['preview', 'stash@{0}']])
+  assert.deepEqual(calls, [['preview', target]])
   buttons.find(n => textOf(n) === '放回项目中').props.onClick()
-  assert.deepEqual(calls[1], ['stashPop', { ref: 'stash@{0}' }])
+  assert.deepEqual(calls[1], ['stashPop', target])
+  buttons.find(n => textOf(n) === zh['stash.apply']).props.onClick()
+  buttons.find(n => textOf(n) === zh['stash.drop']).props.onClick()
+  assert.deepEqual(calls.slice(2), [['stashApply', target], ['stashDrop', target]])
 })
 
 test('草稿箱常驻导览：动画与选文件区同时存在，不随列表清空', () => {

@@ -186,3 +186,56 @@ test('Git 子进程分块不截断跨块 UTF-8 字节', async () => {
     "const b=Buffer.from('中文🙂');process.stdout.write(b.subarray(0,2));setTimeout(()=>process.stdout.write(b.subarray(2)),80)"])
   assert.equal(result.stdout, '中文🙂')
 })
+
+test('38 读档实时报告保护、写入和清理进度，Git 启动次数不随文件数增长', async t => {
+  const counts = []
+  for (const total of [1, 100]) {
+    const { root, ex, write, read, head, git } = await fixture(t)
+    write('.git/info/exclude', '*.env\n')
+    write('d/[id].env', privateBytes)
+    write('a.txt', 'current\n')
+    for (let i = 0; i < total; i++) write('d/' + i + '.txt', i + '\n')
+    let calls = 0
+    const executor = { ...ex, runSafe(...args) { calls++; return ex.runSafe(...args) } }
+    const events = []
+    const plan = I.buildPlan('rollback', { hash: head })
+    const out = await I.executePlan(executor, plan, {
+      confirmed: true, onProgress: p => events.push({ ...p, target: read('a.txt').toString() }),
+    })
+    assert.ok(out.ok && out.recoveryId, JSON.stringify(out))
+    assert.equal(git('show', I.RECOVERY_PREFIX + out.recoveryId + ':a.txt'), 'current\n')
+    assert.equal(read('a.txt').toString(), 'base\n')
+    assert.deepEqual(fs.readdirSync(path.join(root, 'd')), ['[id].env'])
+    assert.deepEqual(read('d/[id].env'), privateBytes)
+    assert.deepEqual([...new Set(events.map(e => e.phase))], ['check', 'backup', 'checkout', 'prune'])
+    assert.equal(events.find(e => e.phase === 'backup').target, 'current\n')
+    assert.equal(events.at(-1).done, total)
+    assert.equal(events.at(-1).total, total)
+    if (total > 1) assert.ok(events.some(e => e.phase === 'prune' && e.done > 0 && e.done < total))
+    counts.push(calls)
+  }
+  assert.equal(counts[0], counts[1])
+})
+
+test('38 清理中断时能看到成功的文件和失败路径，保留备份与清单外文件', async t => {
+  const { ex, head, write, read, git } = await fixture(t)
+  write('a-new', 'one')
+  write('b-new', 'two')
+  const logs = []
+  const out = await I.executePlan(ex, I.buildPlan('rollback', { hash: head }), {
+    confirmed: true,
+    onStep(log) {
+      logs.push(log)
+      if (log.cmd.includes('checkout-index')) {
+        H.rmFile(ex.cwd, 'b-new')
+        write('b-new/late.txt', 'never delete')
+      }
+    },
+  })
+  assert.equal(out.ok, false)
+  assert.match(out.error, /b-new/)
+  assert.equal(git('show', I.RECOVERY_PREFIX + out.recoveryId + ':b-new'), 'two')
+  assert.equal(read('b-new/late.txt').toString(), 'never delete')
+  assert.ok(logs.some(l => l.cmd.includes('a-new') && l.code === 0))
+  assert.match(logs.at(-1).plain, /b-new/)
+})

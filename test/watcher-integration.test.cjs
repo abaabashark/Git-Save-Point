@@ -128,3 +128,17 @@ test('卸载时关掉监听：dispose 后不再有 watcher 拖着进程', async 
   assert.ok(fs.existsSync(root))
   H.cleanup(root)
 })
+
+test('31 只更新暂存区也能唤醒当前 Diff，不用等下一次工作区写入', async t => {
+  const root = H.makeRepo()
+  H.writeFile(root, 'tracked.txt', 'index change\n')
+  const h = await mountWithWatch(root)
+  t.after(() => { h.dispose(); H.cleanup(root) })
+  const base = (await h.call({ action: 'snapshot' })).version
+  H.gitSync(root, ['add', '--', 'tracked.txt'])
+  const result = await h.call({ action: 'waitChange', version: base, timeoutMs: 2500 })
+  assert.equal(result.changed, true)
+  assert.equal(result.reason, 'fs')
+  const { diff } = await h.call({ action: 'fileDiff', path: 'tracked.txt', mode: 'staged' })
+  assert.match(diff.text, /^\+index change$/m)
+})
