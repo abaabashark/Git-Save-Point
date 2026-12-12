@@ -31,14 +31,15 @@ async function setup(t) {
     connection: { fetch: { register: value => { route = value } } },
     effect: fn => t.after(fn()),
   })
+  const propose = groups => tool.execute({ action: 'propose_commits', groups }, {})
+  const apply = async id => (await route.fetch({ json: async () => ({ action: 'applyCommitProposal', id }) })).json()
   async function saveGroups(groups) {
-    const proposal = await tool.execute({ action: 'propose_commits', groups }, {})
+    const proposal = await propose(groups)
     assert.equal(proposal.ok, true, proposal.message)
-    const response = await route.fetch({ json: async () => ({ action: 'applyCommitProposal', id: proposal.proposalId }) })
-    return response.json()
+    return apply(proposal.proposalId)
   }
   const save = (...paths) => saveGroups([{ message: 'save selected', paths }])
-  return { git, write, read, hook, head, save, saveGroups }
+  return { git, write, read, hook, head, save, saveGroups, propose, apply }
 }
 
 test('AI 分组仅提交所选文件，未选文件的独立暂存版本同时保存在真索引和保护点', async t => {
@@ -90,6 +91,55 @@ test('AI 分组按字面提交方括号和前导空格，不扩大路径选择',
   assert.equal(out.ok, true, JSON.stringify(out.failed))
   assert.deepEqual(git('diff-tree', '--no-commit-id', '-r', '-z', '--name-only', 'HEAD').split('\0').filter(Boolean).sort(),
     [' 中文.txt', '[id].js'])
+})
+
+test('AI 仅收到重命名新路径时整组提交两端，其他文件的暂存和工作区字节不变', async t => {
+  const { git, write, read, save } = await setup(t)
+  for (const p of ['i.js', 'd.js']) write(p, 'original ' + p)
+  git('add', '-A')
+  git('commit', '-qm', 'siblings')
+  git('mv', 'a.txt', '[id].js')
+  for (const p of ['i.js', 'd.js']) write(p, 'index ' + p)
+  git('add', '-A')
+  for (const p of ['i.js', 'd.js']) write(p, 'disk ' + p)
+  const out = await save('[id].js')
+  assert.equal(out.ok, true, JSON.stringify(out.failed))
+  assert.deepEqual(git('ls-tree', '--name-only', '-z', 'HEAD').split('\0').filter(Boolean), ['[id].js', 'd.js', 'i.js'])
+  assert.equal(git('show', 'HEAD:[id].js'), 'base\n')
+  assert.deepEqual(git('diff', '--cached', '--name-only', '-z').split('\0').filter(Boolean), ['d.js', 'i.js'])
+  for (const p of ['i.js', 'd.js']) {
+    assert.equal(git('show', 'HEAD:' + p), 'original ' + p)
+    assert.equal(git('show', ':' + p), 'index ' + p)
+    assert.deepEqual(read(p), Buffer.from('disk ' + p))
+  }
+})
+
+test('AI 不把重命名旧位置重新创建的未选文件带入提交', async t => {
+  const { git, write, read, save } = await setup(t)
+  git('mv', 'a.txt', '新.txt')
+  write('a.txt', 'unrelated')
+  const out = await save('新.txt')
+  assert.equal(out.ok, true, JSON.stringify(out.failed))
+  assert.equal(git('ls-tree', '-z', '--name-only', 'HEAD'), '新.txt\0')
+  assert.equal(git('status', '--porcelain', '-z'), '?? a.txt\0')
+  assert.deepEqual(read('a.txt'), Buffer.from('unrelated'))
+})
+
+test('AI 审阅显示真实旧名；拒绝拆组，以及审阅后变化的重命名关系', async t => {
+  const { git, write, propose, apply, head } = await setup(t)
+  git('mv', 'a.txt', '新.txt')
+  const group = { message: '改名', paths: ['新.txt'] }
+  const split = await propose([group, { message: '删除', paths: ['a.txt'] }])
+  assert.equal(split.error, 'rename-check')
+  const pending = await propose([group])
+  assert.deepEqual(pending.proposal.groups[0].renames, [{ path: '新.txt', renameFrom: 'a.txt' }])
+  write('新.txt', 'unrelated\n')
+  git('add', '-A')
+  const before = git('ls-files', '-s', '-z')
+  const out = await apply(pending.proposalId)
+  assert.equal(out.error, 'rename-check')
+  assert.equal(git('rev-parse', 'HEAD').trim(), head)
+  assert.equal(git('ls-files', '-s', '-z'), before)
 })
 
 test('AI 提交期间另一个 Git 进程暂存的文件不混入提交，也不会被旧索引覆盖', async t => {

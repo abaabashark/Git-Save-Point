@@ -299,6 +299,24 @@ test('SettingsPanel：自动保护开关与三个快捷入口', () => {
   assert.deepEqual(calls.pop(), ['repo'])
 })
 
+test('18 自动保护失败、关闭或轮次不明时解释状态且没有撤回入口', () => {
+  const { st, render } = statefulPanel('protection-status')
+  st.snap = snap
+  for (const [status, zh, en] of [
+    ['failed', /自动备份失败.*EEXIST/, /backup failed.*EEXIST/i],
+    ['uncertain', /无法确认.*起点/, /cannot verify/i],
+    ['disabled', /自动保护已关闭/, /protection is off/i],
+  ]) {
+    st.agentProtection = { status, reason: 'EEXIST' }
+    for (const [lang, pattern] of [['zh', zh], ['en', en]]) {
+      const tr = key => T.DICTS[lang][key]
+      const tree = render(tr)
+      assert.match(textOf(pick(tree, 'gsp-command-dock')), pattern)
+      assert.equal(byText(tree, tr('bench.undo')).length, 0)
+    }
+  }
+})
+
 test('工作区兜底条只在有改动和恢复点时显示，退回必须先确认', () => {
   const { st, render } = statefulPanel('guard')
   const recovery = { id: 'r1', label: 'AI 改码前', createdAt: Date.now() }

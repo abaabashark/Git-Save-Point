@@ -96,6 +96,7 @@ test('buildActionPlan 只对 sync 探测 upstream，并把结果交给计划', a
     async runSafe(args) {
       this.calls.push(args.join(' '))
       if (args[0] === 'rev-parse') return { ok: false, error: { code: 128 } }
+      if (args[0] === 'check-ref-format') return { ok: true, stdout: 'exp\n' }
       return { ok: true, stdout: '', stderr: '' }
     },
   }
@@ -105,5 +106,5 @@ test('buildActionPlan 只对 sync 探测 upstream，并把结果交给计划', a
 
   const branch = await I.buildActionPlan(ex, 'branch', { branchName: 'exp' }, snap())
   assert.deepEqual(branch.scripts, ['git checkout -b exp'])
-  assert.equal(ex.calls.length, 2, '非 sync 动作不应额外调用 git')
+  assert.deepEqual(ex.calls.slice(2), ['check-ref-format --branch exp'], '分支操作只校验名称，不探测上游')
 })

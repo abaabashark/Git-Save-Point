@@ -50,18 +50,26 @@ async function setup(t) {
     git('add', '-A')
     git('commit', '-qm', 'fixture')
   }
-  function merge() {
+  function merge(n = 1, eol = '\n', operation = 'merge') {
     H.writeFile(root, sibling, 'committed\n')
-    commit('top\nbase\nfooter\n')
+    const content = side => ['top', ...Array.from({ length: n }, (_, i) =>
+      [side + (n === 1 ? '' : i), ...Array(n > 1 ? 8 : 0).fill('unchanged')]).flat(), 'footer', ''].join(eol)
+    commit(content('base'))
     const branch = git('branch', '--show-current').trim()
     git('checkout', '-qb', 'side')
-    commit('top\ntheirs\nfooter\n')
+    commit(content('theirs'))
     git('checkout', '-q', branch)
-    commit('top\nmine\nfooter\n')
-    assert.throws(() => git('merge', 'side'))
+    commit(content('mine'))
+    assert.throws(() => git(operation, 'side'))
     assert.equal(git('ls-files', '-u').trimEnd().split('\n').length, 3)
+    return { branch, content }
   }
-  return { root, git, write, read, call, commit, merge, tool }
+  const propose = async choices => {
+    const out = await tool.execute({ action: 'propose_conflict_resolution', path: file, decisions: choices }, {})
+    assert.equal(out.ok, true, out.message)
+    return out.proposal
+  }
+  return { root, git, write, read, call, commit, merge, tool, propose }
 }
 
 test('真实合并编辑后缺少 >>>>>>>，手动、批量和已有 AI 方案均保留原字节和三个冲突阶段', async t => {
@@ -92,12 +100,13 @@ test('真实合并编辑后缺少 >>>>>>>，手动、批量和已有 AI 方案�
 })
 
 test('AI 解决冲突备份失败时不覆盖也不暂存', async t => {
-  const { root, git, call, commit, write, read } = await setup(t)
+  const { root, git, call, commit, write, read, propose } = await setup(t)
   commit('original\n')
   write(conflict + 'footer\n')
   H.writeFile(root, '.git/git-save-point', 'blocked')
   const before = read()
-  const out = await call('applyConflictProposal', { decisions })
+  const proposal = await propose(decisions)
+  const out = await call('applyConflictProposal', { id: proposal.id, decisions })
   assert.equal(out.ok, false)
   assert.match(out.message, /EEXIST|ENOTDIR/)
   assert.deepEqual(read(), before)
@@ -204,4 +213,263 @@ test('正常合并从 Diff 按钮到真实 Git 暂存，路径 [id] 不匹配相
   git('commit', '-qm', 'merge')
   assert.equal(git('show', 'HEAD:' + file), expected)
   assert.equal(git('rev-list', '--parents', '-1', 'HEAD').trim().split(' ').length, 3)
+})
+
+function choices(n) {
+  return Array.from({ length: n }, (_, blockId) => ({ blockId, choice: 'custom', customText: 'merged' + blockId }))
+}
+
+test('真实合并先手选首块，再采纳对应第二块，备份可逐字节找回，暂存只包含选中的结果', async t => {
+  const { merge, git, call, read, propose } = await setup(t)
+  const { content } = merge(2, '\r\n')
+  const p = await propose(choices(2))
+  const first = await call('resolveConflict', { blockId: 0, choice: 'ours', version: p.version })
+  assert.equal(first.ok, true)
+  assert.equal(first.remaining, 1)
+  const before = read()
+  const [next] = (await call('snapshot')).proposals
+  assert.deepEqual(next.decisions.map(d => [d.blockId, d.customText]), [[0, 'merged1']])
+  assert.notEqual(next.version, p.version)
+  assert.equal(next.version, (await call('conflicts')).version)
+  assert.equal(next.decisions[0].blockKey, p.decisions[1].blockKey)
+  const stale = await call('applyConflictProposal', { id: p.id, decisions: [p.decisions[0]] })
+  assert.equal(stale.ok, false)
+  assert.deepEqual(read(), before)
+  assert.equal(git('ls-files', '-u').trimEnd().split('\n').length, 3)
+  const last = await call('applyConflictProposal', { id: p.id, decisions: next.decisions })
+  assert.equal(last.ok, true, last.message)
+  assert.equal(last.staged, true)
+  assert.deepEqual(fs.readFileSync(last.backupPath), before)
+  const expected = content('mine').replace('mine1', 'merged1')
+  assert.deepEqual(read(), Buffer.from(expected))
+  assert.equal(git('show', ':' + file), expected)
+  assert.equal(git('ls-files', '-u'), '')
+  assert.equal(git('show', git('write-tree').trim() + ':' + file), expected)
+  assert.deepEqual((await call('snapshot')).proposals, [])
+})
+
+test('真实 diff3 三块先采纳中间，再全选，过期批次不动磁盘或暂存区', async t => {
+  const { merge, git, call, read, propose } = await setup(t)
+  git('config', 'merge.conflictstyle', 'diff3')
+  const { content } = merge(3)
+  const p = await propose(choices(3))
+  const apply = decisions => call('applyConflictProposal', { id: p.id, decisions })
+  const first = await apply([p.decisions[1]])
+  assert.equal(first.ok, true, first.message)
+  assert.equal(first.remaining, 2)
+  assert.equal(first.written, true)
+  assert.equal(first.staged, false)
+  const [next] = (await call('snapshot')).proposals
+  assert.deepEqual(next.decisions.map(d => [d.blockId, d.customText]), [[0, 'merged0'], [1, 'merged2']])
+  const state = () => [read(), git('ls-files', '-s', '-z')]
+  const before = state()
+  for (const invalid of [p.decisions, [next.decisions[0], p.decisions[2]],
+    [next.decisions[0], { ...next.decisions[1], customText: 'wrong' }],
+    [next.decisions[0], { ...next.decisions[1], blockKey: 'wrong' }]]) {
+    const bad = await apply(invalid)
+    assert.equal(bad.ok, false)
+    assert.deepEqual(bad.applied, [])
+    assert.deepEqual(state(), before)
+  }
+  const last = await apply(next.decisions)
+  assert.equal(last.ok, true, last.message)
+  assert.equal(last.remaining, 0)
+  assert.equal(last.staged, true)
+  assert.deepEqual(read(), Buffer.from(content('merged')))
+  assert.equal(git('show', ':' + file), content('merged'))
+  assert.equal(git('ls-files', '-u'), '')
+})
+
+test('相同冲突块重编号后旧按钮和旧提议无法套用到后一块', async t => {
+  const { commit, call, read, propose } = await setup(t)
+  commit(conflict + 'middle\n' + conflict)
+  const p = await propose([{ blockId: 0, choice: 'ours' }, { blockId: 1, choice: 'ours' }])
+  const manual = () => call('resolveConflict', { version: p.version, blockId: 0, choice: 'theirs' })
+  assert.equal((await manual()).ok, true)
+  assert.equal((await manual()).ok, false)
+  const apply = decisions => call('applyConflictProposal', { id: p.id, decisions })
+  assert.equal((await apply([p.decisions[0]])).ok, false)
+  assert.equal(read().toString(), 'theirs\nmiddle\n' + conflict)
+  const [next] = (await call('snapshot')).proposals
+  assert.equal((await apply(next.decisions)).ok, true)
+  assert.equal(read().toString(), 'theirs\nmiddle\nmine\n')
+})
+
+test('外部改写冲突内或上下文后，过期建议和无队列请求均不写回', async t => {
+  const { git, commit, write, read, call, propose } = await setup(t)
+  commit('original\n')
+  const tree = git('write-tree')
+  for (const edited of [conflict.replace('mine', 'external'), 'external\n' + conflict]) {
+    write(conflict)
+    const p = await propose(decisions)
+    write(edited)
+    const out = await call('applyConflictProposal', { id: p.id, decisions: p.decisions })
+    assert.equal(out.ok, false)
+    assert.equal(out.error, 'stale-proposal')
+    assert.equal((await call('snapshot')).proposals.length, 0)
+    assert.equal((await call('applyConflictProposal', { decisions })).ok, false)
+    assert.deepEqual(read(), Buffer.from(edited))
+    assert.equal(git('write-tree'), tree)
+  }
+  write(conflict)
+  await propose(decisions)
+  write(conflict.replace('theirs', 'new'))
+  assert.equal((await call('snapshot')).proposals.length, 0)
+})
+
+test('智能冲突请求到 AI 回调之间文件变化，拒绝把请求绑定到新版本', async t => {
+  const { commit, tool, write, call } = await setup(t)
+  commit(conflict)
+  const task = await call('agentTask', { sessionId: 's', kind: 'smartConflict' })
+  assert.equal(task.ok, true)
+  write('changed\n' + conflict)
+  const out = await tool.execute({ action: 'propose_conflict_resolution', requestId: task.requestId, path: file, decisions }, { sessionId: 's' })
+  assert.equal(out.ok, false)
+  assert.equal(out.error, 'stale-proposal')
+  assert.deepEqual((await call('snapshot', { sessionId: 's' })).proposals, [])
+})
+
+test('未合并文件的 AI 备份创建失败，保留标记、队列和索引各阶段', async t => {
+  const { root, merge, git, call, propose, read } = await setup(t)
+  merge()
+  const p = await propose(decisions)
+  const before = [read(), git('ls-files', '-u')]
+  H.writeFile(root, '.git/git-save-point', 'blocked')
+  const out = await call('applyConflictProposal', { id: p.id, decisions: p.decisions })
+  assert.equal(out.error, 'recovery-failed')
+  assert.equal(out.written, false)
+  assert.deepEqual([read(), git('ls-files', '-u')], before)
+  assert.equal((await call('snapshot')).proposals[0].id, p.id)
+})
+
+test('索引锁存在时不写入并报告真实剩余数，重试后 CRLF 文件及暂存树与 HEAD 完全一致', async t => {
+  const { root, merge, git, call, read } = await setup(t)
+  merge(1, '\r\n')
+  const before = [read(), git('ls-files', '-u')]
+  const lock = H.writeFile(root, '.git/index.lock', 'owner')
+  const act = () => call('resolveAllConflicts', { choice: 'ours' })
+  const out = await act()
+  assert.equal(out.ok, false)
+  assert.equal(out.error, 'index-locked')
+  assert.equal(out.written, false)
+  assert.equal(out.staged, false)
+  assert.equal(out.remaining, 1)
+  assert.match(out.message, /锁.*重试/)
+  assert.deepEqual([read(), git('ls-files', '-u')], before)
+  assert.equal(fs.readFileSync(lock, 'utf8'), 'owner')
+  fs.unlinkSync(lock)
+  const done = await act()
+  assert.equal(done.ok, true)
+  assert.equal(done.written, true)
+  assert.equal(done.staged, true)
+  assert.equal(done.remaining, 0)
+  assert.equal(git('ls-files', '-u'), '')
+  assert.deepEqual(read(), Buffer.from(git('show', 'HEAD:' + file)))
+  assert.equal(git('write-tree'), git('rev-parse', 'HEAD^{tree}'))
+})
+
+for (const edit of ['none', 'disk', 'index']) {
+  test('写盘后 git add 失败，只能重试暂存相同文件和索引版本 ' + edit, async t => {
+    const { root, merge, git, call, read, write } = await setup(t)
+    merge()
+    const stages = git('ls-files', '-u')
+    git('config', 'filter.blocked.required', 'true')
+    const attributes = H.writeFile(root, '.git/info/attributes', '*.txt filter=blocked\n')
+    const out = await call('resolveConflict', { choice: 'theirs', blockId: 0 })
+    assert.equal(out.ok, false)
+    assert.equal(out.error, 'stage-failed')
+    assert.equal(out.written, true)
+    assert.equal(out.staged, false)
+    assert.equal(out.remaining, 0)
+    assert.match(out.message, /写入.*暂存/)
+    assert.match(out.stageError, /filter|clean/i)
+    assert.ok(out.retryToken)
+    assert.equal(git('ls-files', '-u'), stages)
+    assert.equal(read().toString(), 'top\ntheirs\nfooter\n')
+    fs.unlinkSync(attributes)
+    assert.equal((await call('conflicts')).retryToken, out.retryToken)
+    if (edit === 'disk') write('other\n')
+    if (edit === 'index') {
+      write('different stage\n')
+      git('add', '-A')
+      write('top\ntheirs\nfooter\n')
+    }
+    const bytes = read()
+    const index = git('ls-files', '-s')
+    const again = await call('retryConflictStage', { retryToken: out.retryToken })
+    assert.deepEqual(read(), bytes)
+    if (edit === 'none') {
+      assert.equal(again.ok, true, again.message)
+      assert.equal(again.staged, true)
+      assert.equal(git('ls-files', '-u'), '')
+      assert.equal(git('write-tree'), git('rev-parse', 'side^{tree}'))
+    } else {
+      assert.equal(again.ok, false)
+      assert.equal(git('ls-files', '-s'), index)
+    }
+    assert.equal((await call('retryConflictStage', { retryToken: out.retryToken })).ok, false)
+  })
+}
+
+test('变基的冲突卡和 AI 任务均区分上游与正在重放的本地提交', async t => {
+  const { merge, git, call, propose } = await setup(t)
+  const { branch } = merge(1, '\n', 'rebase')
+  const info = await call('conflicts')
+  assert.equal(info.rebasing, true)
+  assert.match(info.oursRef, /side/)
+  assert.ok(info.theirsRef.includes(branch))
+  assert.equal(info.blocks[0].oursText, 'theirs')
+  assert.equal(info.blocks[0].theirsText, 'mine')
+  const p = await propose(decisions)
+  assert.equal(p.rebasing, true)
+  const task = await call('agentTask', { sessionId: 's', kind: 'smartConflict' })
+  assert.match(task.prompt, /ours.*上游/)
+  assert.match(task.prompt, /theirs.*重放/)
+  const out = await call('resolveConflict', { version: info.version, choice: 'theirs', blockId: 0 })
+  assert.equal(out.staged, true)
+  assert.equal(git('ls-files', '-u'), '')
+  assert.equal(git('show', ':' + file), 'top\nmine\nfooter\n')
+})
+
+test('直接工具读取后外部改写不接受旧决策，重新读取后可微调并应用新版提议', async t => {
+  const { commit, tool, write, call, read } = await setup(t)
+  commit(conflict)
+  const context = { sessionId: 'direct' }
+  const query = () => tool.execute({ action: 'conflicts', path: file }, context)
+  const suggest = requestId => tool.execute({ action: 'propose_conflict_resolution', requestId, path: file, decisions }, context)
+  const first = await query()
+  write('new\n' + conflict)
+  assert.equal((await suggest()).error, 'stale-proposal')
+  const current = await query()
+  assert.notEqual(first.version, current.version)
+  const p = await suggest()
+  assert.equal(p.ok, true)
+  const task = await call('agentTask', { ...context, kind: 'refineProposal', proposalId: p.proposalId, instruction: '保守处理' })
+  assert.equal(task.ok, true, task.message)
+  const next = await suggest(task.requestId)
+  assert.equal(next.ok, true, next.message)
+  assert.equal(next.proposal.version, current.version)
+  assert.equal((await call('applyConflictProposal', { ...context, id: p.proposalId, decisions })).ok, false)
+  const out = await call('applyConflictProposal', { ...context, id: next.proposalId, decisions })
+  assert.equal(out.ok, true, out.message)
+  assert.equal(read().toString(), 'new\nmerged\n')
+})
+
+test('同文件多会话的建议各自更新，部分建议的计数等于可采纳的数量', async t => {
+  const { commit, tool, call, propose, read } = await setup(t)
+  commit(conflict + conflict + conflict)
+  const a = await propose([choices(3)[2]])
+  const session = { sessionId: 'other' }
+  const b = await tool.execute({ action: 'propose_conflict_resolution', path: file, decisions: choices(3) }, session)
+  assert.equal(a.count, 1)
+  assert.equal(b.proposal.count, 3)
+  assert.equal((await call('resolveConflict', { blockId: 1, choice: 'theirs' })).ok, true)
+  const [mine] = (await call('snapshot')).proposals
+  const [other] = (await call('snapshot', session)).proposals
+  assert.equal(mine.id, a.id)
+  assert.equal(other.id, b.proposalId)
+  assert.deepEqual(mine.decisions.map(d => d.blockId), [1])
+  assert.deepEqual(other.decisions.map(d => d.blockId), [0, 1])
+  assert.equal((await call('applyConflictProposal', { id: other.id, decisions: other.decisions })).ok, false)
+  assert.equal(read().toString(), conflict + 'theirs\n' + conflict)
 })

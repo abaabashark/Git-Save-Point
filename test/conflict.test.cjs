@@ -158,7 +158,7 @@ test('resolveBlocks：按 blockId 降序批量替换，行号不漂移', () => {
   assert.deepEqual(result.failed, [])
 })
 
-test('resolveBlocks：重复 blockId 以最后一条为准，坏 id 记入 failed', () => {
+test('resolveBlocks：重复 blockId 以最后一条为准，坏 id 记入 failed 并拒绝整批', () => {
   const dup = C.resolveBlocks(TWO_WAY, [
     { blockId: 0, choice: 'ours' },
     { blockId: 0, choice: 'theirs' },
@@ -172,10 +172,10 @@ test('resolveBlocks：重复 blockId 以最后一条为准，坏 id 记入 faile
     { blockId: 9, choice: 'theirs' },
   ])
   assert.equal(stale.ok, false)
-  assert.equal(stale.text, 'line one\nmy change\nline two')
-  assert.deepEqual(stale.applied.map(a => a.blockId), [0])
+  assert.equal(stale.text, TWO_WAY)
+  assert.deepEqual(stale.applied, [])
   assert.deepEqual(stale.failed, [{ blockId: 9, reason: 'not-found' }])
-  assert.equal(stale.remaining, 0)
+  assert.equal(stale.remaining, 1)
 })
 
 test('resolveBlocks：非法入参不改文本', () => {

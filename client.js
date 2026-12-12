@@ -66,6 +66,8 @@ window.__ModuleLoader__.load({
         'status.untracked': '未跟踪', 'status.renamed': '重命名', 'status.conflict': '冲突',
         'status.ignored': '已忽略', 'status.changed': '有变更', 'status.clean': '无变更',
         'status.stagedTag': '已暂存', 'status.untrackedTag': '新文件',
+        'status.unstagedTag': '未暂存', 'status.partialTag': '部分暂存',
+        'branch.invalidName': '分支名无效，请修改后重试。',
         'status.branch': '分支', 'status.ahead': '领先远程 {n} 个提交', 'status.behind': '落后远程 {n} 个提交',
         'conflict.title': '检测到 {n} 个文件的内容冲突',
         'conflict.body': '冲突的意思：两个人（或两次操作）改了同一个文件的同一个位置，Git 不知道听谁的，把两份都保留了下来，等你拍板。这不是出错，文件都还在。',
@@ -86,7 +88,9 @@ window.__ModuleLoader__.load({
         'diff.newFile': '全新文件，将整体加入存档',
         'diff.newFileTitle': '新文件全文（{n} 行）',
         'diff.ignored': '该文件被 .gitignore 忽略，不参与版本管理',
-        'diff.empty': '没有可显示的差异',
+        'diff.empty': '没有文本差异',
+        'diff.parseError': '无法解析差异，请核对 Git 的原始输出。',
+        'diff.combined': '联合差异的行号依次对应两侧版本和合并结果。',
         'diff.adds': '{n} 行新增', 'diff.dels': '{n} 行删除',
         'history.title': '提交历史',
         'history.title.git': '提交日志 git log',
@@ -216,6 +220,10 @@ window.__ModuleLoader__.load({
         'recovery.title': '安全回退点',
         'recovery.title.git': '恢复点 refs/git-save-point',
         'recovery.empty': '暂无恢复点记录',
+        'recovery.manual': '手动保护点',
+        'recovery.beforeAI': 'AI 改码前自动保护点',
+        'recovery.loadingFailed': '未能刷新恢复点列表。',
+        'recovery.inProgress': '无法完整备份正在进行的 Git 操作（{state}）。请先完成或取消该操作。',
         'recovery.restore': '恢复到这个点',
         'recovery.restoring': '恢复中…',
         'recovery.label': '备注',
@@ -266,6 +274,8 @@ window.__ModuleLoader__.load({
         'status.untracked': 'Untracked', 'status.renamed': 'Renamed', 'status.conflict': 'Conflict',
         'status.ignored': 'Ignored', 'status.changed': 'Changed', 'status.clean': 'Clean',
         'status.stagedTag': 'Staged', 'status.untrackedTag': 'New',
+        'status.unstagedTag': 'Unstaged', 'status.partialTag': 'Partially staged',
+        'branch.invalidName': 'Invalid branch name. Edit the name and try again.',
         'status.branch': 'Branch', 'status.ahead': '{n} commits ahead of remote', 'status.behind': '{n} commits behind remote',
         'conflict.title': '{n} file(s) have merge conflicts',
         'conflict.body': 'A conflict means two changes touched the same spot in one file. Git kept both versions and is waiting for you to decide. Nothing is lost — this is not an error.',
@@ -286,7 +296,9 @@ window.__ModuleLoader__.load({
         'diff.newFile': 'Brand-new file — will be saved whole',
         'diff.newFileTitle': 'New file contents ({n} lines)',
         'diff.ignored': 'This file is ignored by .gitignore and not versioned',
-        'diff.empty': 'No visible differences',
+        'diff.empty': 'No text differences',
+        'diff.parseError': 'Could not parse the diff. Check the raw Git output.',
+        'diff.combined': 'Combined diff line numbers show both parents followed by the result.',
         'diff.adds': '{n} lines added', 'diff.dels': '{n} lines deleted',
         'history.title': 'Commit history',
         'history.title.git': 'git log',
@@ -416,6 +428,10 @@ window.__ModuleLoader__.load({
         'recovery.title': 'Safety snapshots',
         'recovery.title.git': 'recovery points',
         'recovery.empty': 'No snapshots recorded yet',
+        'recovery.manual': 'Manual recovery point',
+        'recovery.beforeAI': 'Before AI edits',
+        'recovery.loadingFailed': 'Could not refresh the recovery list.',
+        'recovery.inProgress': 'A backup cannot preserve the Git operation in progress ({state}). Finish or abort it first.',
         'recovery.restore': 'Restore to this point',
         'recovery.restoring': 'Restoring…',
         'recovery.label': 'Note',
@@ -457,6 +473,23 @@ window.__ModuleLoader__.load({
       'conflict.keepBoth': '两边都留',
       'conflict.keepAllOurs': '全部保留我的',
       'conflict.keepAllTheirs': '全部保留对方的',
+      'conflict.upstream': '上游版本',
+      'conflict.local': '正在重放的本地提交',
+      'conflict.keepUpstream': '保留上游版本',
+      'conflict.keepLocal': '保留正在重放的本地提交',
+      'conflict.keepAllUpstream': '全部保留上游版本',
+      'conflict.keepAllLocal': '全部保留正在重放的本地提交',
+      'conflict.emptySide': '（此侧无内容）',
+      'conflict.stale': '文件或建议已变化。请核对当前内容，重新获取 AI 建议。',
+      'conflict.locked': 'Git 索引已锁定，未写入文件，也未暂存。请等其他 Git 操作完成后再试。',
+      'conflict.retryLocked': '文件已写入，冲突标记已清除，仍未暂存。Git 索引已锁定，请稍后重试。',
+      'conflict.retryChanged': '文件已写入，但暂存区发生变化。已停止重试，请核对暂存内容。',
+      'conflict.progress': '本轮已写入 {n} 块，剩余 {remaining} 块，未暂存。可继续处理剩余冲突。',
+      'conflict.staged': '已写入文件，冲突标记已清除，Git 已暂存。',
+      'conflict.stageFailed': '已写入文件，冲突标记已清除，Git 未暂存。',
+      'conflict.retry': '重试暂存',
+      'conflict.retry.git': '重试 git add',
+      'conflict.backup': '冲突原文备份保存在 {path}',
       'conflict.aiDoctor': '让 AI 帮我解决',
       'conflict.noBlocks': '这个文件里没有冲突标记了',
       'diagnose.button': '发给 AI 诊断',
@@ -465,7 +498,7 @@ window.__ModuleLoader__.load({
       'diagnose.selectAll': '当前会话不可直接写入，请复制下面的提示词到对话框',
       'diagnose.failed': '诊断请求失败，请稍后重试',
       'config.autoCheckpoint': 'AI 改代码前自动存档',
-      'config.autoCheckpointHint': '开启后，Agent 每次动你的文件前都会先拍一张快照，改坏了能一键撤回',
+      'config.autoCheckpointHint': '每轮 AI 首次写入前尝试备份，失败时 AI 仍会继续。',
       'config.on': '已开启',
       'config.off': '已关闭',
       'recovery.source.agent': 'AI 自动',
@@ -500,6 +533,23 @@ window.__ModuleLoader__.load({
       'conflict.keepBoth': 'Keep both',
       'conflict.keepAllOurs': 'Keep all mine',
       'conflict.keepAllTheirs': 'Keep all theirs',
+      'conflict.upstream': 'Upstream version',
+      'conflict.local': 'Local commit being replayed',
+      'conflict.keepUpstream': 'Keep upstream version',
+      'conflict.keepLocal': 'Keep local commit being replayed',
+      'conflict.keepAllUpstream': 'Keep all upstream changes',
+      'conflict.keepAllLocal': 'Keep all changes from the local commit being replayed',
+      'conflict.emptySide': '(Empty side)',
+      'conflict.stale': 'The file or proposal changed. Check the current contents and request fresh AI suggestions.',
+      'conflict.locked': 'The Git index is locked. Nothing was written or staged. Retry after the other Git operation finishes.',
+      'conflict.retryLocked': 'File written and conflict markers cleared. File not staged. The Git index is locked. Retry later.',
+      'conflict.retryChanged': 'File written. The index changed before staging could be retried. Check the staged contents.',
+      'conflict.progress': 'Wrote {n} block(s). {remaining} remaining. File not staged. Continue resolving the remaining blocks.',
+      'conflict.staged': 'File written, conflict markers cleared and file staged.',
+      'conflict.stageFailed': 'File written and conflict markers cleared. File not staged.',
+      'conflict.retry': 'Retry staging',
+      'conflict.retry.git': 'Retry git add',
+      'conflict.backup': 'Backup of the conflicted file saved to {path}',
       'conflict.aiDoctor': 'Ask AI to fix it',
       'conflict.noBlocks': 'No conflict markers left in this file',
       'diagnose.button': 'Ask AI to diagnose',
@@ -508,7 +558,7 @@ window.__ModuleLoader__.load({
       'diagnose.selectAll': 'Session injection unavailable; copy the prompt below',
       'diagnose.failed': 'Diagnose request failed',
       'config.autoCheckpoint': 'Snapshot before the AI edits',
-      'config.autoCheckpointHint': 'When on, every agent edit is preceded by a snapshot you can restore in one click',
+      'config.autoCheckpointHint': 'Try to back up before the first edit of each turn. The AI continues if backup fails.',
       'config.on': 'on',
       'config.off': 'off',
       'recovery.source.agent': 'AI auto',
@@ -625,7 +675,7 @@ window.__ModuleLoader__.load({
       'home.files.stage': '加入待存档',
       'home.files.stage.git': 'git add',
       'home.files.unstage': '移出',
-      'home.files.unstage.git': 'restore --staged',
+      'home.files.unstage.git': 'reset --',
       'home.files.restore': '恢复旧版',
       'home.files.restore.git': 'restore 旧版',
       'home.files.discard': '丢弃改动',
@@ -655,7 +705,11 @@ window.__ModuleLoader__.load({
       'home.nl.quick.stash': '先收进草稿箱',
       'home.nl.quick.stash.git': 'stash',
       'home.settings.autoTitle': 'AI 改文件前自动拍保护点',
-      'home.settings.autoHint': '每次 AI 修改文件前，先留一个可找回的恢复点。',
+      'home.settings.autoHint': '仅对当前工作树生效。每轮首次写入前尝试备份，失败时 AI 仍会继续。',
+      'home.guard.failed': '自动备份失败，AI 仍会继续。本轮没有可用的撤回起点。{reason}',
+      'home.guard.disabled': '本轮写入前自动保护已关闭，未备份。',
+      'home.guard.uncertain': '无法确认本轮 AI 改动的起点。请在保险箱查看已有恢复点。',
+      'home.guard.pending': '正在备份本轮 AI 改动前的文件…',
       'home.settings.identity': '配置提交身份',
       'home.settings.identity.git': 'git config user.name/email',
       'home.settings.identityHint': '设置提交作者的名字与邮箱',
@@ -852,7 +906,7 @@ window.__ModuleLoader__.load({
       'home.files.stage': 'Add to save',
       'home.files.stage.git': 'git add',
       'home.files.unstage': 'Remove',
-      'home.files.unstage.git': 'restore --staged',
+      'home.files.unstage.git': 'reset --',
       'home.files.restore': 'Restore old version',
       'home.files.restore.git': 'restore old version',
       'home.files.discard': 'Discard changes',
@@ -882,7 +936,11 @@ window.__ModuleLoader__.load({
       'home.nl.quick.stash': 'Move to drafts first',
       'home.nl.quick.stash.git': 'stash',
       'home.settings.autoTitle': 'Auto recovery point before AI edits',
-      'home.settings.autoHint': 'Leave a restore point before every AI file edit.',
+      'home.settings.autoHint': 'Applies to this working tree. The AI continues if the backup before its first edit of a turn fails.',
+      'home.guard.failed': 'Automatic backup failed. The AI can continue, but undo is unavailable for this turn. {reason}',
+      'home.guard.disabled': 'Automatic protection is off for this turn. No backup was taken.',
+      'home.guard.uncertain': 'Cannot verify the start of this AI turn. Check the Vault for recovery points.',
+      'home.guard.pending': 'Backing up before the first AI edit…',
       'home.settings.identity': 'Commit identity',
       'home.settings.identity.git': 'git config user.name/email',
       'home.settings.identityHint': 'Set the author name and email for commits',
@@ -1130,6 +1188,7 @@ window.__ModuleLoader__.load({
           openHome: null,
           latestCommit: null,
           latestAgentRecovery: null,
+          agentProtection: null,
           inflight: null,
           watching: false,
           tick: 0,
@@ -1176,7 +1235,7 @@ window.__ModuleLoader__.load({
     // click feedback. Only identical requests in the same session and repo share work.
     const requestLabels = {
       applyCommitProposal: 'busy.save', applyConflictProposal: 'busy.conflict',
-      resolveConflict: 'busy.conflict', resolveAllConflicts: 'busy.conflict',
+      resolveConflict: 'busy.conflict', resolveAllConflicts: 'busy.conflict', retryConflictStage: 'busy.conflict',
       restoreRecovery: 'busy.restore', restoreFile: 'busy.restore', createTag: 'busy.tag',
       selectRepo: 'busy.repo', initRepo: 'busy.repo', config: 'busy.update',
       dismissProposal: 'busy.update', appendGitignore: 'busy.update', applyActionProposal: 'busy.execute',
@@ -1186,7 +1245,7 @@ window.__ModuleLoader__.load({
     }
 
     function executionLabel(action) {
-      if (action === 'save' || action === 'checkpoint') return 'busy.save'
+      if (action === 'save') return 'busy.save'
       if (['push', 'pull', 'sync'].includes(action)) return 'busy.sync'
       return 'busy.execute'
     }
@@ -1214,7 +1273,8 @@ window.__ModuleLoader__.load({
       st.notice = null
       entry.promise = Promise.resolve().then(work).catch(requestFailure).then(out => {
         if ((st.snap?.root || '') !== root) return out
-        if ((out?.ok === false || out?.result?.ok === false) && !out.needInput) {
+        // 冲突面板单独报告写盘和暂存的结果，避免再显示笼统的失败提示。
+        if ((out?.ok === false || out?.result?.ok === false) && !out.needInput && (label !== 'busy.conflict' || missingReceipt(out))) {
           const message = out.message || out.failed?.error || out.result?.error || out.error?.message || out.error
           st.notice = { root, failed: true, uncertain: missingReceipt(out), action, label,
             preview: action === 'prepareAction' ? payload : null, text: typeof message === 'string' ? message : '' }
@@ -1238,6 +1298,10 @@ window.__ModuleLoader__.load({
     function applySnapshot(sessionId, snap, version, config, proposals, latestAgentRecovery) {
       if (!snap) return
       const st = storeFor(sessionId)
+      if (st.snap?.root !== snap.root || st.snap?.head?.hash !== snap.head?.hash || st.snap?.branch !== snap.branch) {
+        st.agentProtection = null
+        latestAgentRecovery = null
+      }
       if (st.snap?.root !== snap.root) {
         st.saveTask = null
         st.lastSaveRequest = null
@@ -1277,6 +1341,7 @@ window.__ModuleLoader__.load({
             st.saveTask = null
           }
           st.latestAgentRecovery = out.latestAgentRecovery || null
+          st.agentProtection = out.agentProtection || null
           notify(st)
         }
         return out
@@ -1610,6 +1675,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-files button.gsp-tree-row,.gsp-files button.gsp-tree-name{border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}.gsp-files button.gsp-tree-row{width:100%}.gsp-files button.gsp-tree-name{padding:0}.gsp-files button.gsp-dim{color:var(--gsp-text3)}
 .gsp-tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsp-tree-name.gsp-dim{color:var(--gsp-text3)}
+.gsp-tree-status{display:flex;flex-direction:column;align-items:center;flex:none;white-space:nowrap;font-size:11px;line-height:15px;color:var(--gsp-text2)}
+.gsp-rename{overflow-wrap:anywhere;font-family:var(--gsp-mono)}
 .gsp-tree-caret{display:inline-flex;align-items:center;justify-content:center;width:16px;flex:none;color:var(--gsp-text3)}
 .gsp-badge{display:inline-flex;align-items:center;font-size:11px;line-height:18px;padding:0 8px;border-radius:var(--gsp-radius-pill);color:color-mix(in srgb, var(--gsp-tone,var(--gsp-text2)) 80%, var(--gsp-text));background:color-mix(in srgb, var(--gsp-tone,var(--gsp-text2)) 12%, transparent);flex:none;white-space:nowrap}
 .gsp-dots{font-size:11px;color:var(--gsp-text2);flex:none;padding:2px 8px;cursor:pointer;width:100%;text-align:left;border:0;background:transparent}
@@ -1641,6 +1708,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-conflict-guide{margin:8px 0;padding:8px 12px;border-radius:var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-warn) 10%, var(--gsp-surface))}
 .gsp-note{font-size:12px;color:var(--gsp-text2);padding:4px 2px}
 .gsp-hist{padding:0 4px}
+.gsp-hist .gsp-err{overflow-wrap:anywhere}
 .gsp-hist-item{background:var(--gsp-surface);border-radius:var(--gsp-radius-card);margin-bottom:8px;overflow:hidden}
 .gsp-hist-row{display:flex;align-items:center;gap:8px;padding:12px 12px;cursor:pointer}
 .gsp-hist-row:hover{background:var(--gsp-elevated)}
@@ -1741,8 +1809,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-cblock{border-top:1px dashed var(--gsp-border);padding:6px 0}
 .gsp-cblock:first-of-type{border-top:0;padding-top:2px}
 .gsp-cblock-head{font-size:12px;color:var(--gsp-text2)}
-.gsp-cside{font-size:11.5px;color:var(--gsp-text3);margin-top:2px;display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden}
-.gsp-cprev{font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gsp-cside{font-size:11.5px;color:var(--gsp-text2);margin-top:6px;overflow-wrap:anywhere}
+.gsp-cprev{font-family:var(--gsp-mono);font-size:11.5px;color:var(--gsp-text);background:var(--gsp-bg);white-space:pre-wrap;margin:3px 0;padding:6px;max-height:16em;overflow:auto;overflow-wrap:anywhere}
+.gsp-conflict-card .gsp-btn{white-space:normal;height:auto;max-width:100%}
 .gsp-cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .gsp-pill.gsp-src{font-size:11px;padding:0 8px;line-height:16px}
 .gsp-pill.gsp-src.gsp-src-agent{color:var(--gsp-accent)}
@@ -2585,7 +2654,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }, 'Git'))
     }
 
-    function TreeRow({ node, depth, expanded, lazy, onToggleDir, onOpenFile, t, gitMode, showChangedOnly, picked, onPick }) {
+    function pathLabel(file) {
+      return file.renameFrom ? file.renameFrom + ' → ' + file.path : file.path
+    }
+
+    function TreeRow({ node, depth, expanded, lazy, onToggleDir, onOpenFile, t, gitMode, picked, onPick }) {
       const pad = { paddingLeft: (4 + depth * 16) + 'px' }
       const adds = node.stats && node.stats.adds
       const dels = node.stats && node.stats.dels
@@ -2625,11 +2698,16 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h(GspIcon, { key: 'c', name: 'file', className: 'gsp-tree-caret' }),
         h('button', {
           key: 'n', type: 'button', onClick: e => { e.stopPropagation(); onOpenFile(node) },
-          className: 'gsp-tree-name' + (node.state === 'clean' || node.ignored ? ' gsp-dim' : ''),
-        }, node.name, node.renameFrom && !showChangedOnly ? h('span', null,
-          ' ', h(GspIcon, { name: 'arrow', direction: 'left', size: 12 }), ' ', node.renameFrom.split('/').pop()) : null),
+          className: 'gsp-tree-name' + (node.state === 'clean' || node.ignored ? ' gsp-dim' : ''), title: pathLabel(node),
+        }, node.name, node.renameFrom ? h('span', null, ' ← ', node.renameFrom) : null),
       ]
-      if (node.state !== 'clean') rowChildren.push(h(StatusBadge, { key: 'b', state: node.state, t, gitMode }))
+      if (node.state !== 'clean') {
+        const stage = node.staged ? (node.unstaged ? 'status.partialTag' : 'status.stagedTag')
+          : (node.unstaged || node.untracked) ? 'status.unstagedTag' : null
+        rowChildren.push(h('span', { key: 'b', className: 'gsp-tree-status' },
+          h(StatusBadge, { state: node.state, t, gitMode }),
+          stage ? h('span', { className: node.staged ? 'gsp-ok' : undefined }, fmt(t, stage)) : null))
+      }
       if (Number.isFinite(adds) && adds > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-add', key: 'a' }, '+' + adds))
       if (Number.isFinite(dels) && dels > 0) rowChildren.push(h('span', { className: 'gsp-stat gsp-del', key: 'd' }, '-' + dels))
       return h('div', {
@@ -2674,19 +2752,21 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (hk.header) {
           out.push(h('div', { className: 'gsp-hunk-h', key: 'h' + hk.oldStart + '-' + hk.newStart }, hk.header))
         }
-        let oldNo = hk.oldStart
+        const parents = hk.combined ? [...hk.parentStarts] : [hk.oldStart]
         let newNo = hk.newStart
         for (const ln of hk.lines || []) {
-          // 冲突标记行（<<<<<<< / ======= / >>>>>>> / |||||||）整行高亮，
-          // 行首可能带 unified/combined diff 的前缀，先剥掉再判定。
-          const conflictLn = isConflictLine(ln)
-          const cls = conflictLn ? 'gsp-conflict' : ln.startsWith('+') ? 'gsp-add' : ln.startsWith('-') ? 'gsp-del' : ''
-          const oldCol = ln.startsWith('+') ? '' : String(oldNo)
-          const newCol = ln.startsWith('-') ? '' : String(newNo)
-          if (!ln.startsWith('+')) oldNo += 1
-          if (!ln.startsWith('-')) newNo += 1
+          // 联合差异每个父版本各占一列。删除行只推进标有 '-' 的父版本。
+          const prefix = ln.slice(0, parents.length)
+          const removed = prefix.includes('-')
+          const note = ln.startsWith('\\')
+          const cls = isConflictLine(ln) ? 'gsp-conflict' : removed ? 'gsp-del' : prefix.includes('+') ? 'gsp-add' : ''
+          const oldCols = parents.map((_, i) => {
+            const present = !note && (removed ? prefix[i] === '-' : prefix[i] !== '+')
+            return h('span', { className: 'gsp-dl-no', key: i }, present ? String(parents[i]++) : '')
+          })
+          const newCol = note || removed ? '' : String(newNo++)
           out.push(h('div', { className: 'gsp-dl ' + cls, key: out.length },
-            h('span', { className: 'gsp-dl-no' }, oldCol),
+            ...oldCols,
             h('span', { className: 'gsp-dl-no' }, newCol),
             h('span', { className: 'gsp-dl-c' }, ln)))
         }
@@ -2694,58 +2774,89 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       return h('div', { className: 'gsp-diff' }, out)
     }
 
+    function choiceLabel(t, gitMode, rebasing, choice) {
+      if (rebasing && choice === 'ours') return fmt(t, 'conflict.keepUpstream')
+      if (rebasing && choice === 'theirs') return fmt(t, 'conflict.keepLocal')
+      return tl(t, gitMode, 'diff.choice.' + choice)
+    }
+
+    function conflictPayload(proposal, path, decisions) {
+      return { id: proposal.id, path, ...(proposal.version ? { version: proposal.version } : {}), decisions }
+    }
+
+    function conflictStatus(t, out) {
+      let text
+      if (missingReceipt(out)) text = fmt(t, 'busy.network')
+      else if (out.staged) text = fmt(t, 'conflict.staged')
+      else if (out.error === 'index-locked') text = fmt(t, out.retryToken ? 'conflict.retryLocked' : 'conflict.locked')
+      else if (out.error === 'changed' && out.written) text = fmt(t, 'conflict.retryChanged')
+      else if (out.written && out.remaining > 0) {
+        text = fmt(t, 'conflict.progress', { n: out.rounds || out.applied?.length || 1, remaining: out.remaining })
+      } else if (out.written || out.retryToken) text = fmt(t, 'conflict.stageFailed')
+      else if (['changed', 'stale-proposal'].includes(out.error)) text = fmt(t, 'conflict.stale')
+      else text = out.message || out.error?.message || fmt(t, 'result.failed')
+      if (out.stageError) text += ' ' + focusErrorLines(out.stageError, 1000)
+      if (out.backupPath) text += ' ' + fmt(t, 'conflict.backup', { path: out.backupPath })
+      return text
+    }
+
     function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData, onAskContext, branch }) {
       const [conf, setConf] = useState(conflictData || null)
       const [busy, setBusy] = useState(false)
+      const [result, setResult] = useState(null)
+      const loading = useRef(0)
       const unclosed = conf?.blocks?.find(b => b.unclosed)
       const disabled = busy || Boolean(unclosed)
-      const aiDecisions = proposal && Array.isArray(proposal.decisions) ? proposal.decisions : []
-      const aiFor = id => aiDecisions.find(d => Number(d.blockId) === Number(id)) || null
+      const rebasing = conf?.rebasing
+      const decisions = Array.isArray(proposal?.decisions) ? proposal.decisions : []
+      const valid = conf && conf.version === proposal?.version && decisions.every(d => {
+        const block = conf.blocks?.[d.blockId]
+        return block && block.id === d.blockId && (block.blockKey === d.blockKey || (unclosed && !conf.version))
+      })
+      const aiDecisions = valid ? decisions : []
+      const aiByBlock = new Map(aiDecisions.map(d => [d.blockId, d]))
 
       // 冲突信息按「文件 + 模式」重新拉取：切到 staged 就只看暂存区内容。
-      const loadConf = useCallback(() => {
-        if (!api2 || !path || mode === 'staged') { setConf(null); return Promise.resolve(null) }
-        return api2('conflicts', { path })
-          .then(out => {
-            if (out && out.ok && out.count > 0) setConf({ count: out.count, blocks: out.blocks || [], text: out.text || '' })
-            else setConf(null)
-            return out
-          })
-          .catch(() => { setConf(null); return null })
+      const loadConf = useCallback(async () => {
+        const request = ++loading.current
+        if (!api2 || !path || mode === 'staged') { setConf(null); return }
+        const out = await api2('conflicts', { path }).catch(requestFailure)
+        if (request === loading.current) setConf(out?.ok ? out : null)
       }, [api2, path, mode])
-      useEffect(() => { loadConf() }, [loadConf])
+      useEffect(() => {
+        loadConf()
+        return () => { loading.current++ }
+      }, [loadConf, proposal?.version])
 
-      const resolve = useCallback(async (blockId, choice) => {
-        if (!api2 || busy) return
+      async function resolve(action, args) {
+        if (disabled) return
         setBusy(true)
-        const out = await api2('resolveConflict', { path, blockId, choice })
-        setBusy(false)
-        await loadConf()
-        if (!out?.ok) return
-        if (onMutated) onMutated()
-      }, [api2, busy, path, loadConf, onMutated])
-
-      const resolveAll = useCallback(async (choice) => {
-        if (!api2 || busy) return
-        setBusy(true)
-        const out = await api2('resolveAllConflicts', { path, choice })
-        setBusy(false)
-        await loadConf()
-        if (!out?.ok) return
-        if (onMutated) onMutated()
-      }, [api2, busy, path, loadConf, onMutated])
-
-      const applyAI = useCallback(async (payload) => {
-        if (!onApplyConflict || busy) return null
-        setBusy(true)
-        const out = await onApplyConflict(payload)
-        setBusy(false)
-        await loadConf()
-        if (out && out.ok) {
-          if (onMutated) onMutated()
+        setResult(null)
+        try {
+          const out = action === 'applyConflictProposal' && onApplyConflict
+            ? await onApplyConflict(args)
+            : await api2(action, args)
+          setResult(out)
+          onMutated?.(out)
+          await loadConf()
+          return out
+        } finally {
+          setBusy(false)
         }
-        return out
-      }, [busy, onApplyConflict, loadConf, onMutated])
+      }
+      const pick = (blockId, choice) => resolve('resolveConflict', { path, version: conf.version, blockId, choice })
+      const resolveAll = choice => resolve('resolveAllConflicts', { path, version: conf.version, choice })
+      const applyAI = selected => resolve('applyConflictProposal', conflictPayload(proposal, path, selected))
+
+      const side = (block, key, label) => {
+        const refs = [...new Set([conf[key + 'Ref'], block[key + 'Label']].filter(Boolean))]
+        const text = block[key + 'Text'] ?? block[key + 'Preview']
+        return h('div', { className: 'gsp-cside' },
+          h('strong', null, fmt(t, label)),
+          gitMode && key !== 'base' ? ' · ' + key : '',
+          refs.length ? ' · ' + refs.join(' · ') : '',
+          h('pre', { className: 'gsp-cprev' }, text || (block[key + 'Lines'] ? '\n' : fmt(t, 'conflict.emptySide'))))
+      }
 
       const head = [
         h('button', { className: 'gsp-btn', onClick: onBack, key: 'back' }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), fmt(t, 'diff.back')),
@@ -2771,37 +2882,40 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       const view = normalizeNewFileDiff(diff)
       const notes = []
+      if (view.renameFrom) notes.push(h('div', { className: 'gsp-note gsp-rename', key: 'rename' }, pathLabel(view)))
       if (view.binary) notes.push(h('div', { className: 'gsp-note', key: 'bin' }, fmt(t, 'diff.binary')))
       if (view.truncated) notes.push(h('div', { className: 'gsp-note', key: 'trunc' }, fmt(t, 'diff.truncated')))
       if (view.mode === 'new' && !view.binary) {
         notes.push(h('div', { className: 'gsp-note', key: 'new' }, fmt(t, 'diff.newFile')))
         if (view.lineCount) notes.push(h('div', { className: 'gsp-note', key: 'newn' }, fmt(t, 'diff.newFileTitle', { n: view.lineCount })))
       }
-      if (view.error && view.plain) notes.push(h('div', { className: 'gsp-err', key: 'err' }, view.plain))
+      if (view.error === 'parse') {
+        notes.push(h('div', { className: 'gsp-err', key: 'parse' }, fmt(t, 'diff.parseError'),
+          view.text ? h('pre', { className: 'gsp-cprev' }, view.text) : null))
+      } else if (view.error && view.plain && !(view.error === 'git' && (result?.stageError || conf?.retryToken))) {
+        notes.push(h('div', { className: 'gsp-err', key: 'err' }, view.plain))
+      }
 
-      // 冲突是"选择"，不是"报错"：每个块给三个按钮，选完立刻写回文件。
-      const conflictCard = conf && conf.count > 0 ? h('div', { className: 'gsp-conflict-card' },
+      const conflictCard = mode !== 'staged' && !view.binary && conf?.count > 0 ? h('div', { className: 'gsp-conflict-card' },
         unclosed
           ? h('div', { className: 'gsp-err', role: 'alert' }, fmt(t, 'conflict.unclosed', { n: unclosed.startLine }))
           : h('div', { className: 'gsp-cblock-head', style: { fontWeight: 600 } }, fmt(t, 'conflict.resolveTitle', { n: conf.count })),
+        decisions.length && !valid ? h('div', { className: 'gsp-note' }, fmt(t, 'conflict.stale')) : null,
         conf.blocks.map(b => h('div', { className: 'gsp-cblock', key: 'cb' + b.id },
           h('div', { className: 'gsp-cblock-head' },
             fmt(t, 'conflict.block', { n: (b.id || 0) + 1 }) + ' · L' + b.startLine + '–' + b.endLine),
-          h('div', { className: 'gsp-cside' },
-            h('span', null, fmt(t, 'conflict.oursLabel') + (b.oursLabel ? '（' + b.oursLabel + '）' : '') + '：'),
-            h('span', { className: 'gsp-cprev' }, b.oursPreview || '…')),
-          h('div', { className: 'gsp-cside' },
-            h('span', null, fmt(t, 'conflict.theirsLabel') + (b.theirsLabel ? '（' + b.theirsLabel + '）' : '') + '：'),
-            h('span', { className: 'gsp-cprev' }, b.theirsPreview || '…')),
+          side(b, 'ours', rebasing ? 'conflict.upstream' : 'conflict.oursLabel'),
+          b.kind === 'diff3' ? side(b, 'base', 'conflict.baseLabel') : null,
+          side(b, 'theirs', rebasing ? 'conflict.local' : 'conflict.theirsLabel'),
           h('div', { className: 'gsp-cbtns' },
-            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
-            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
-            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => pick(b.id, 'ours') }, fmt(t, rebasing ? 'conflict.keepUpstream' : 'conflict.keepOurs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => pick(b.id, 'theirs') }, fmt(t, rebasing ? 'conflict.keepLocal' : 'conflict.keepTheirs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => pick(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
           (() => {
-            const d = aiFor(b.id)
+            const d = aiByBlock.get(b.id)
             if (!d) return null
             return h('div', { className: 'gsp-cai' },
-              h('span', { className: 'gsp-ai-badge' }, h(GspIcon, { name: 'sparkles', size: 14 }), fmt(t, 'diff.aiRecommend', { choice: tl(t, gitMode, 'diff.choice.' + d.choice) })),
+              h('span', { className: 'gsp-ai-badge' }, h(GspIcon, { name: 'sparkles', size: 14 }), fmt(t, 'diff.aiRecommend', { choice: choiceLabel(t, gitMode, rebasing, d.choice) })),
               d.reason ? h('div', { className: 'gsp-ai-reason' }, fmt(t, 'diff.aiReason', { text: d.reason })) : null,
               d.choice === 'custom'
                 ? h('div', null,
@@ -2811,12 +2925,12 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               h('div', { className: 'gsp-cai-actions' },
                 h('button', {
                   className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
-                  onClick: () => applyAI({ id: proposal.id, path, decisions: [d] }),
+                  onClick: () => applyAI([d]),
                 }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAccept'))))
           })())),
         h('div', { className: 'gsp-cbtns' },
-          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
-          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
+          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('ours') }, fmt(t, rebasing ? 'conflict.keepAllUpstream' : 'conflict.keepAllOurs')),
+          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('theirs') }, fmt(t, rebasing ? 'conflict.keepAllLocal' : 'conflict.keepAllTheirs')),
           h('button', {
             className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
             onClick: () => onAgentTask && onAgentTask('smartConflict', { path }),
@@ -2824,21 +2938,29 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           proposal && aiDecisions.length > 0
             ? h('button', {
               className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
-              onClick: () => applyAI({ id: proposal.id, path, decisions: aiDecisions }),
+              onClick: () => applyAI(aiDecisions),
             }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAcceptAll'))
             : null,
           h(DiagnoseButton, {
             t, api2, className: 'gsp-btn gsp-small gsp-go',
             label: fmt(t, 'conflict.aiDoctor'),
-            payload: { kind: 'conflict', path, count: conf.count, text: conf.text || '' },
+            payload: { kind: 'conflict', path, rebasing, count: conf.count, text: conf.text || '' },
           }))) : null
 
       const hunks = view.hunks || []
-      if (!view.error && !view.binary && hunks.length === 0) {
+      if (hunks.some(hk => hk.combined)) notes.push(h('div', { className: 'gsp-note', key: 'combined' }, fmt(t, 'diff.combined')))
+      if (!view.error && !view.binary && !view.renameFrom && !conflictCard && hunks.length === 0) {
         notes.push(h('div', { className: 'gsp-note', key: 'empty' }, fmt(t, 'diff.empty')))
       }
+      const retryToken = mode !== 'staged' && conf?.retryToken
       return h('div', { className: 'gsp-body' },
         h('div', { className: 'gsp-diff-head' }, head),
+        result || retryToken ? h('div', {
+          role: result?.ok ? 'status' : 'alert', className: result?.ok ? 'gsp-note' : 'gsp-err', style: { overflowWrap: 'anywhere' },
+        }, result ? conflictStatus(t, result) : fmt(t, 'conflict.stageFailed'),
+        retryToken ? h('button', {
+          className: 'gsp-btn gsp-small', disabled, onClick: () => resolve('retryConflictStage', { path, retryToken }),
+        }, tl(t, gitMode, 'conflict.retry')) : null) : null,
         conflictCard,
         notes,
         view.binary || hunks.length === 0 ? null : h(DiffLines, { hunks }),
@@ -3260,7 +3382,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               },
                 h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
                 h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-                h('span', { className: 'gsp-dots2' }, f.path),
+                h('span', { className: 'gsp-dots2', title: pathLabel(f) }, pathLabel(f)),
                 f.binary ? null : h('button', {
                   className: 'gsp-viewbtn gsp-small', type: 'button',
                   disabled: busyPath === f.path,
@@ -3292,11 +3414,15 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }, [api2, hash, path, parents])
       if (!diff) return h('div', { className: 'gsp-note' }, fmt(t, 'common.loading'))
       if (!diff.ok) return h('div', { className: 'gsp-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
+      return h('div', { className: 'gsp-diff', style: { padding: '2px 0 6px' } }, historyDiffBody(diff, t))
+    }
+
+    function historyDiffBody(diff, t) {
       const view = diff.file || diff.diff || {}
       if (view.binary) return h('div', { className: 'gsp-note' }, fmt(t, 'diff.binary'))
-      const hunks = view.hunks || []
-      if (hunks.length === 0) return h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))
-      return h('div', { className: 'gsp-diff', style: { padding: '2px 0 6px' } }, h(DiffLines, { hunks, t }))
+      if (view.hunks?.length) return h(DiffLines, { hunks: view.hunks, t })
+      if (view.renameFrom) return h('div', { className: 'gsp-note gsp-rename' }, pathLabel(view))
+      return h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty'))
     }
 
     // ── 版本树：穿越对比 ────────────────────────────────────────────────────────
@@ -3331,13 +3457,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             },
               h('span', { className: 'gsp-stat gsp-add' }, f.binary ? '·bin' : '+' + (f.adds || 0)),
               h('span', { className: 'gsp-stat gsp-del' }, f.binary ? '     ' : '-' + (f.dels || 0)),
-              h('span', { className: 'gsp-dots2' }, f.path)))),
+              h('span', { className: 'gsp-dots2', title: pathLabel(f) }, pathLabel(f))))),
             path ? h('div', { className: 'gsp-diff', key: 'diff' },
               !diff ? h('div', { className: 'gsp-note' }, fmt(t, 'common.loading'))
                 : !diff.ok ? h('div', { className: 'gsp-err' }, (diff.error && diff.error.message) || fmt(t, 'common.error'))
-                  : ((diff.file || diff.diff) && (diff.file || diff.diff).hunks && (diff.file || diff.diff).hunks.length
-                    ? h(DiffLines, { hunks: (diff.file || diff.diff).hunks, t })
-                    : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty')))) : null,
+                  : historyDiffBody(diff, t)) : null,
           ])
     }
 
@@ -3755,7 +3879,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const kind = payload.kind === 'conflict' ? 'conflict' : payload.kind === 'nl' ? 'nl' : 'error'
       if (kind === 'conflict') {
         return [
-          `我在 Git Save Point 里解决合并冲突时卡住了：${String(payload.path || '')}（还有 ${Number(payload.count || 0)} 个冲突块）。`,
+          `我在 Git Save Point 里解决${payload.rebasing ? '变基' : '合并'}冲突时卡住了：${String(payload.path || '')}（还有 ${Number(payload.count || 0)} 个冲突块）。`,
+          payload.rebasing ? '变基时 ours 是上游版本，theirs 是正在重放的本地提交。' : '',
           payload.text ? `冲突内容：\n${String(payload.text).slice(0, 2000)}` : '',
           '请用中文告诉我怎么逐块选择，以及处理完后如何继续。',
         ].filter(Boolean).join('\n')
@@ -4042,6 +4167,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setNote('')
         const out = await onSave(patch)
         setBusy(false)
+        if (!out || out.ok === false) setPicked(active)
         setNote(fmt(t, out && out.ok !== false ? 'style.saved' : 'style.failed'))
         return out
       }
@@ -4317,16 +4443,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }
       }
 
-      if (missing.length > 0) {
+      const invalidBranch = isBranch && plan.error === 'invalid-branch-name'
+      if (invalidBranch) {
+        rows.push(h('div', { className: 'gsp-err', role: 'alert', key: 'badBranch' },
+          fmt(t, 'branch.invalidName'), plan.message ? '\n' + plan.message : null))
+      } else if (missing.length > 0) {
         rows.push(h('div', { className: 'gsp-note', key: 'miss' }, fmt(t, 'confirm.needInfo', { what: missing.join(' / ') })))
       }
 
-      rows.push(h('button', {
+      if (!invalidBranch) rows.push(h('button', {
         className: 'gsp-viewbtn', key: 'scripts',
         onClick: () => setShowScripts(s => !s),
       }, fmt(t, showScripts ? 'confirm.scriptsHide' : 'confirm.scriptsShow')))
 
-      if (showScripts) {
+      if (showScripts && !invalidBranch) {
         rows.push(h('div', { className: 'gsp-term', key: 'preview' },
           h('div', { className: 'gsp-note' }, fmt(t, 'confirm.scriptsTitle')),
           (plan.scripts || []).length > 0
@@ -4340,7 +4470,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h('button', { className: 'gsp-btn gsp-ghost', disabled: flow.busy, onClick: onCancel }, fmt(t, 'confirm.cancel')),
         h('button', {
           className: 'gsp-btn gsp-go',
-          disabled: flow.busy || missing.length > 0,
+          disabled: flow.busy || missing.length > 0 || invalidBranch,
           onClick: onConfirm,
           'aria-busy': !!flow.busy,
         }, flow.busy ? fmt(t, executionLabel(flow.afterRemote?.actionKey || actionKey))
@@ -4543,27 +4673,61 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         h(StashDrafts, { t, items, busy, onPreview: preview, onRun: run }))
     }
 
+    function recoveryLabel(t, point) {
+      return point?.source === 'agent' && point.label === 'AI 改码前自动保护点'
+        ? fmt(t, 'recovery.beforeAI') : point?.label || ''
+    }
+
     /** 恢复点面板：列出安全回退点，可看内容、一键找回。*/
     function RecoveryPanel({ api2, t, gitMode, onMutated, refreshKey }) {
       const [list, setList] = useState(null)
       const [busyId, setBusyId] = useState('')
       const [detail, setDetail] = useState(null)
+      const [notice, setNotice] = useState(null)
+      const [loadError, setLoadError] = useState('')
+      const loadSequence = useRef(0)
+      const writing = useRef(false)
       const load = useCallback(async () => {
+        const request = ++loadSequence.current
         const out = await api2('recoveries')
-        setList((out && out.list) || [])
+        if (request !== loadSequence.current) return
+        if (!out?.ok || !Array.isArray(out.list)) {
+          setLoadError(out?.message || out?.reason || out?.error?.message || out?.error || true)
+          return
+        }
+        setLoadError('')
+        setList(out.list)
       }, [api2])
       useEffect(() => { load() }, [load, refreshKey])
-      if (!list) return h('div', { className: 'gsp-body' }, h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
-      if (list.length === 0) {
-        return h('div', { className: 'gsp-empty' },
-          h('h4', null, tl(t, gitMode, 'recovery.title')),
-          h('p', null, fmt(t, 'recovery.empty')))
-      }
-      const restore = async (id) => {
-        setBusyId(id)
-        const out = await api2('restoreRecovery', { id })
-        setBusyId('')
-        if (out && out.ok) { onMutated(); load() } else alertFallback((out && out.applied && (out.applied.reason + (out.applied.hint ? '\n' + out.applied.hint : ''))) || fmt(t, 'result.failed'))
+      const writeRecovery = async id => {
+        if (writing.current) return
+        writing.current = true
+        setBusyId(id || 'checkpoint')
+        setNotice(null)
+        try {
+          const out = id ? await api2('restoreRecovery', { id })
+            : await api2('checkpoint', { label: fmt(t, 'recovery.manual') })
+          if (out?.ok && !id && out.reason === 'nothing-to-save') {
+            setNotice({ text: fmt(t, 'common.noChanges') })
+            return
+          }
+          if (!out?.ok || (!id && !out.recovery?.id)) {
+            const reason = out?.applied?.reason || out?.reason || out?.message || out?.error?.message || out?.error
+            const state = String(reason).match(/\b(MERGE_HEAD|REBASE_HEAD|rebase-merge|rebase-apply|CHERRY_PICK_HEAD|REVERT_HEAD)\b/)
+            const text = state ? fmt(t, 'recovery.inProgress', { state: state[1] })
+              : [fmt(t, 'result.failed'), reason, out?.applied?.hint].filter(Boolean).join(' · ')
+            // A missing response may still have created a reference. Recheck before repeating the write.
+            setNotice(missingReceipt(out) ? { text: fmt(t, 'busy.network'), check: true, error: true }
+              : { text, retry: !id, error: true })
+            return
+          }
+          if (id) onMutated()
+          else setList(prev => [...(prev || []).filter(r => r.id !== out.recovery.id), out.recovery])
+          await load()
+        } finally {
+          writing.current = false
+          setBusyId('')
+        }
       }
       const showDetail = async (id) => {
         if (detail && detail.id === id) { setDetail(null); return }
@@ -4572,19 +4736,31 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setDetail({ id, loading: false, detail: (out && out.detail) || null })
       }
       return h('div', { className: 'gsp-body gsp-hist' },
-        h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'recovery.title')),
-        list.slice().reverse().map(r => h('div', { className: 'gsp-hist-item', key: r.id },
+        h('div', { className: 'gsp-vault-head' },
+          h('h4', { className: 'gsp-sec-h' }, tl(t, gitMode, 'recovery.title')),
+          h('button', { type: 'button', className: 'gsp-text-btn', disabled: !!busyId, onClick: () => writeRecovery() },
+            h(GspIcon, { name: 'plus', size: 14 }), fmt(t, busyId === 'checkpoint' ? 'busy.save' : 'home.recovery.add'))),
+        notice ? h('div', { className: notice.error ? 'gsp-err' : 'gsp-note', role: notice.error ? 'alert' : 'status' },
+          notice.text, notice.retry || notice.check ? h('button', { type: 'button', className: 'gsp-btn gsp-small',
+            onClick: notice.check ? () => { setNotice(null); return load() } : () => writeRecovery() },
+            fmt(t, notice.check ? 'busy.check' : 'result.retry')) : null) : null,
+        loadError ? h('div', { className: 'gsp-err', role: 'alert' },
+          fmt(t, 'recovery.loadingFailed'), typeof loadError === 'string' ? ' ' + loadError : '',
+          h('button', { type: 'button', className: 'gsp-btn gsp-small', onClick: load }, fmt(t, 'result.retry'))) : null,
+        !list ? (loadError ? null : h('div', { className: 'gsp-loading' }, fmt(t, 'common.loading')))
+          : !list.length ? h('div', { className: 'gsp-empty' }, fmt(t, 'recovery.empty'))
+          : list.slice().reverse().map(r => h('div', { className: 'gsp-hist-item', key: r.id },
           h('div', { className: 'gsp-hist-row' },
             h(GspIcon, { name: 'recovery', className: 'gsp-recovery-icon' }),
-            h('span', { className: 'gsp-hist-subj' }, r.label || tl(t, gitMode, 'recovery.title')),
+            h('span', { className: 'gsp-hist-subj' }, recoveryLabel(t, r) || tl(t, gitMode, 'recovery.title')),
             h('span', { className: 'gsp-pill gsp-src' + (r.source === 'agent' ? ' gsp-src-agent' : '') },
               fmt(t, 'recovery.source.' + (r.source === 'agent' ? 'agent' : r.source === 'auto' ? 'auto' : 'manual'))),
             h('span', { className: 'gsp-hist-meta' },
-              (r.kind === 'stash' ? fmt(t, 'recovery.legacy') + ' · ' : '') +
-              fmt(t, 'recovery.at', { time: shortDate(new Date(r.createdAt).toISOString()) }))),
+              [r.kind === 'stash' && fmt(t, 'recovery.legacy'),
+                r.createdAt && fmt(t, 'recovery.at', { time: shortDate(r.createdAt) })].filter(Boolean).join(' · '))),
           h('div', { className: 'gsp-hist-detail' },
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-              h('button', { className: 'gsp-btn gsp-go', disabled: busyId === r.id, onClick: () => restore(r.id) },
+              h('button', { className: 'gsp-btn gsp-go', disabled: !!busyId, onClick: () => writeRecovery(r.id) },
                 busyId === r.id ? fmt(t, 'recovery.restoring') : fmt(t, 'recovery.restore')),
               h('button', { className: 'gsp-btn gsp-small', onClick: () => showDetail(r.id) }, fmt(t, 'recovery.detail'))),
             detail && detail.id === r.id
@@ -4599,11 +4775,6 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                       h('span', { className: 'gsp-dots2' }, f.path))))
                   : h('div', { className: 'gsp-note' }, (detail.detail && detail.detail.plain) || fmt(t, 'recovery.empty'))))
               : null))))
-    }
-
-    /** 弹不了原生 alert 时的兜底（面板内提示由调用方处理）。*/
-    function alertFallback(msg) {
-      try { window.alert(msg) } catch { /* no-op */ }
     }
 
     // ── not-a-repo guide ───────────────────────────────────────────────────────
@@ -4756,8 +4927,15 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       try { return new Date(ms).toLocaleString() } catch { return '' }
     }
 
+    function ProtectionStatus({ t, protection }) {
+      const status = protection?.status
+      if (!status || status === 'protected') return null
+      return h('div', { role: 'status', className: status === 'failed' ? 'gsp-err' : 'gsp-note',
+        style: { overflowWrap: 'anywhere' } }, fmt(t, 'home.guard.' + status, { reason: protection.reason || '' }))
+    }
+
     function AgentGuard({ t, recovery, summary, onRestore, open, onOpenChange, onSummarize }) {
-      const label = (recovery && recovery.label) || ''
+      const label = recoveryLabel(t, recovery)
       const when = recoveryClock(recovery && recovery.createdAt)
       if (!recovery) return null
       if (open) {
@@ -5356,7 +5534,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return { action: 'branchDelete', input: { branchName: input.branchName || '' } }
       }
       if (/^git\s/.test(text)) {
-        const branch = /^git (switch -c|checkout -b|branch -d|switch|checkout) ([\w][\w./-]*)$/.exec(text)
+        const branch = /^git (switch -c|checkout -b|branch -d|switch|checkout) ((?!-)\S+)$/.exec(text)
         if (branch) {
           const actions = { 'switch -c': 'branch', 'checkout -b': 'branch', 'branch -d': 'branchDelete', switch: 'switchBranch', checkout: 'switchBranch' }
           return { action: actions[branch[1]], input: { branchName: branch[2] } }
@@ -5583,6 +5761,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setNote('')
       }, [p.id, groupSig])
       const count = groups.filter((g, i) => picked[i]).length
+      const fileLabels = (group, showAll) => {
+        const paths = group.paths || []
+        const renames = new Map((group.renames || []).map(file => [file.path, pathLabel(file)]))
+        return (showAll ? paths : paths.slice(0, 8)).map(path => {
+          const label = renames.get(path) || path
+          return h('span', { className: 'gsp-prop-file', key: path, title: label }, label)
+        })
+      }
       const build = indexes => indexes.map(i => ({
         ...(groups[i].id ? { id: groups[i].id } : {}),
         message: String(msgs[i] || groups[i].message || '').trim(),
@@ -5650,8 +5836,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 onClick: () => submit([i]),
               }, fmt(t, 'proposal.commits.one'))),
             g.reason ? h('div', { className: 'gsp-prop-reason' }, g.reason) : null,
-            h('div', { className: 'gsp-prop-files' },
-              (expanded[i] ? (g.paths || []) : (g.paths || []).slice(0, 8)).map(path => h('span', { className: 'gsp-prop-file', key: path, title: path }, path))),
+            h('div', { className: 'gsp-prop-files' }, fileLabels(g, expanded[i])),
             (g.paths || []).length > 8
               ? h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => setExpanded(v => ({ ...v, [i]: !v[i] })) },
                 fmt(t, expanded[i] ? 'proposal.collapse' : 'proposal.expand', { n: (g.paths || []).length }))
@@ -5718,7 +5903,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 h('button', { className: 'gsp-btn gsp-ghost gsp-small', onClick: () => onDismiss(p.id), 'aria-label': fmt(t, 'proposal.close') }, h(GspIcon, { name: 'close', size: 14 }))),
               h('div', { className: 'gsp-prop-reason' }, fmt(t, 'proposal.conflict.path', { path: p.path || '' })),
               h('div', { className: 'gsp-prop-files' }, decisions.map(d => h('span', { className: 'gsp-prop-file', key: String(d.blockId) },
-                '#' + (Number(d.blockId) + 1) + ' ' + tl(t, gitMode, 'diff.choice.' + d.choice)))),
+                '#' + (Number(d.blockId) + 1) + ' ' + choiceLabel(t, gitMode, p.rebasing, d.choice)))),
               h(ProposalRefine, {
                 t, gitMode, p, proposalType: 'conflict',
                 chips: CONFLICT_REFINE_CHIPS, onRefine, onExplain: onExplainProposal,
@@ -5727,7 +5912,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 h('button', { className: 'gsp-btn gsp-small gsp-btn-view', onClick: () => onOpenDiff(p.path) }, h(GspIcon, { name: 'diff', size: 14 }), tl(t, gitMode, 'proposal.conflict.view')),
                 h('button', {
                   className: 'gsp-btn gsp-small gsp-tone-save',
-                  onClick: () => onApplyConflict({ id: p.id, path: p.path, decisions }),
+                  onClick: () => onApplyConflict(conflictPayload(p, p.path, decisions)),
                 }, h(GspIcon, { name: 'check', size: 14 }), tl(t, gitMode, 'proposal.conflict.apply')),
                 h('button', { className: 'gsp-btn gsp-small gsp-prop-ignore', onClick: () => onDismiss(p.id) }, fmt(t, 'proposal.ignore'))))
           }
@@ -5878,6 +6063,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [diffPath, setDiffPath] = useState(null)
       const [diffMode, setDiffMode] = useState('worktree')
       const [diff, setDiff] = useState(null)
+      const [diffRevision, setDiffRevision] = useState(0)
+      const currentPage = useRef(null)
+      currentPage.current = { view, diffPath }
       const [expanded, setExpanded] = useState(() => new Set())
       const [lazy, setLazy] = useState(() => new Map())
       const [selected, setSelected] = useState(() => new Set())
@@ -5945,12 +6133,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           else setDiff({ error: 'api', plain: (out && out.error && out.error.message) || 'API error' })
         })
         return () => { alive = false }
-      }, [view, diffPath, diffMode, api2])
+      }, [view, diffPath, diffMode, diffRevision, api2])
 
       const openFile = useCallback((node) => {
+        setDiffMode(node.staged && !node.unstaged ? 'staged' : 'worktree')
         setDiffPath(node.path)
         setView('diff')
-      }, [])
+      }, [setView])
 
       const loadDir = useCallback(async (node) => {
         setLazy(prev => {
@@ -6020,7 +6209,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setFlow(null)
         setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
         if (out && out.ok && out.result && out.result.ok) {
-          if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop' || actionKey === 'checkpoint') {
+          if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop') {
             setVaultRefresh(n => n + 1)
           }
           if (out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config, st.proposals, st.latestAgentRecovery)
@@ -6303,14 +6492,30 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return out
       }, [api2, sessionId, st, t])
 
-      const applyConflict = useCallback(async (payload) => {
+      const afterConflict = useCallback(out => {
+        if (st.snap?.root !== rootKey) return
+        setAgentNote(note => note?.conflict ? null : note)
+        if (out?.snapshot || Array.isArray(out?.proposals)) {
+          applySnapshot(sessionId, out.snapshot || st.snap, out.version, out.config,
+            out.proposals || st.proposals, st.latestAgentRecovery)
+        }
+        if (currentPage.current.view === 'diff' && currentPage.current.diffPath === out?.path) setDiffRevision(n => n + 1)
+        if (out?.written || out?.staged) onMutated()
+        else refreshSnapshot(sessionId, 'conflict')
+      }, [st, rootKey, sessionId, onMutated])
+
+      const applyFromTray = useCallback(async (payload) => {
         const out = await api2('applyConflictProposal', payload)
-        if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
-        refreshSnapshot(sessionId, 'proposal-conflict')
-        setResult(outcome(out, 'applyConflictProposal', payload))
-        if (out && out.ok) onMutated()
+        if (st.snap?.root !== rootKey) return out
+        afterConflict(out)
+        setAgentNote({ ok: out.ok, root: rootKey, sessionId, conflict: true, text: payload.path + ' · ' + conflictStatus(t, out) })
+        if (currentPage.current.view === 'proposals' && (out.retryToken || (out.written && out.remaining > 0))) {
+          setDiffMode('worktree')
+          setDiffPath(payload.path)
+          setView('diff')
+        }
         return out
-      }, [api2, sessionId, onMutated])
+      }, [api2, st, rootKey, sessionId, t, afterConflict, setView])
 
       const applyAction = useCallback(async (payload) => {
         const out = await api2('applyActionProposal', payload)
@@ -6375,20 +6580,28 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       }, [st, startAction])
 
       const restoreAgentRecovery = useCallback(async (recovery) => {
-        const out = await api2('restoreRecovery', { id: recovery.id })
+        const root = st.snap?.root
+        const out = await api2('restoreRecovery', { id: recovery.id, agentTurn: true })
+        if (st.snap?.root !== root) return
         if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
         if (out && out.ok) {
           setAgentNote({ ok: true, text: fmt(t, 'agent.restored') })
           onMutated()
         } else {
-          setAgentNote({ ok: false, text: fmt(t, 'agent.restoreFailed') })
-          setResult(outcome(out, 'restoreRecovery', { id: recovery.id }))
+          const stale = out?.error === 'stale-agent-recovery'
+          const message = stale ? fmt(t, 'home.guard.uncertain') : out?.applied?.reason || out?.message || fmt(t, 'agent.restoreFailed')
+          setAgentNote({ ok: false, text: message })
+          setResult(outcome({ ...out, message }, 'restoreRecovery', { id: recovery.id }))
+          refreshSnapshot(sessionId, 'recovery')
         }
         return out
-      }, [api2, sessionId, onMutated])
+      }, [api2, sessionId, onMutated, st, t])
 
       const onCardInput = useCallback((patch) => {
-        setFlow(f => (f ? { ...f, input: { ...(f.input || {}), ...patch } } : f))
+        setFlow(f => (f ? {
+          ...f, input: { ...(f.input || {}), ...patch },
+          plan: patch.branchName !== undefined && f.plan?.error === 'invalid-branch-name' ? null : f.plan,
+        } : f))
       }, [])
 
       // switchBranch 的模式/分支变化后重算计划，让命令预览与真正执行保持一致。
@@ -6404,7 +6617,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         return () => { alive = false }
       }, [flow && flow.actionKey === 'switchBranch' ? (flow.input.branchName || '') + '|' + (flow.input.mode || '') : '', api2])
 
-      const treeCtx = { expanded, lazy, t, gitMode, showChangedOnly, onToggleDir: toggleDir, onOpenFile: openFile, picked: selected, onPick: pickFile }
+      const treeCtx = { expanded, lazy, t, gitMode, onToggleDir: toggleDir, onOpenFile: openFile, picked: selected, onPick: pickFile }
 
       const autoCp = !(st.config && st.config.autoCheckpointBeforeAgent === false)
       const pending = activeRequests(st)
@@ -6428,14 +6641,16 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       !active ? h('button', { type: 'button', className: 'gsp-btn gsp-small', 'aria-label': fmt(t, 'busy.close'),
         onClick: () => { st.notice = null; notify(st) } }, h(GspIcon, { name: 'close', size: 14 })) : null) : null
       const toggleAutoCp = async (next) => {
+        const root = st.snap?.root
         const out = await api2('config', { autoCheckpointBeforeAgent: next === undefined ? !autoCp : !!next })
-        if (out && out.config) { st.config = out.config; notify(st) }
+        if (out?.ok && out.config && st.snap?.root === root) { st.config = out.config; notify(st) }
       }
       const commitStyle = (st.config && st.config.commitStyle) || 'zh-summary'
       const commitStyleCustom = (st.config && st.config.commitStyleCustom) || ''
       const saveCommitStyle = useCallback(async (patch) => {
+        const root = st.snap?.root
         const out = await api2('config', patch)
-        if (out && out.config) { st.config = out.config; notify(st) }
+        if (out?.ok && out.config && st.snap?.root === root) { st.config = out.config; notify(st) }
         return out
       }, [api2, st])
 
@@ -6469,7 +6684,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         !proposals.some(p => p.requestId && p.requestId === agentNote.requestId)
         ? h('div', { role: 'status', className: 'gsp-agent-note' + (agentNote.ok ? ' gsp-ok' : '') + (agentNote.prompt ? ' gsp-pre' : '') },
           h('div', { className: 'gsp-agent-note-head' },
-            h('span', null, agentNote.text),
+            h('span', { style: { overflowWrap: 'anywhere' } }, agentNote.text),
             h('button', { type: 'button', className: 'gsp-btn gsp-ghost gsp-small', 'aria-label': fmt(t, 'proposal.close'),
               onClick: () => setAgentNote(null) }, h(GspIcon, { name: 'close', size: 14 }))),
           agentNote.prompt
@@ -6490,7 +6705,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         t, gitMode, proposals: reviewId ? [...proposals.filter(p => p.id === reviewId), ...proposals.filter(p => p.id !== reviewId)] : proposals,
         onDismiss: dismissProposal,
         onApplyCommits: applyCommits,
-        onApplyConflict: applyConflict,
+        onApplyConflict: applyFromTray,
         onApplyAction: p => applyAction({ id: p.id }),
         onOpenAction: openProposalAction,
         onOpenDiff: openProposalDiff,
@@ -6535,7 +6750,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const openConflict = () => {
         const file = snap.entries?.find(e => e.state === 'conflict')
         setShowChangedOnly(true)
-        if (file) { setDiffMode('worktree'); openFile(file) }
+        if (file) openFile(file)
         else if (typeof document !== 'undefined') document.getElementById(id + '-files')?.scrollIntoView({ block: 'start' })
       }
       const alerts = view === 'workspace' ? [
@@ -6555,12 +6770,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       } else if (view === 'vault') {
         body = h('div', { className: 'gsp-subpage' },
           h('div', { className: 'gsp-vault-head' },
-            h(SegmentedTabs, { items: VAULT_VIEWS, t, label: fmt(t, 'bench.vault'), id: id + '-vault', active: vault, onChange: setVault }),
-            vault === 'recovery' ? h('button', { className: 'gsp-text-btn', onClick: () => executeAction('checkpoint', {}) },
-              h(GspIcon, { name: 'plus', size: 14 }), fmt(t, 'home.recovery.add')) : null),
+            h(SegmentedTabs, { items: VAULT_VIEWS, t, label: fmt(t, 'bench.vault'), id: id + '-vault', active: vault, onChange: setVault })),
           h('div', { className: 'gsp-subpage', role: 'tabpanel', id: id + '-vault-panel', 'aria-labelledby': id + '-vault-' + vault },
             vault === 'stash' ? h(StashPanel, { api2, t, gitMode, snap, refreshKey: vaultRefresh, onStart: startAction })
-              : h(RecoveryPanel, { api2, t, gitMode, onMutated, refreshKey: vaultRefresh })))
+              : h(RecoveryPanel, { key: scope, api2, t, gitMode, onMutated, refreshKey: vaultRefresh })))
       } else if (view === 'proposals') {
         body = h('div', { className: 'gsp-subpage gsp-review-page' },
           h(DetailBar, { title: fmt(t, 'bench.proposals'), onBack: back, backLabel }),
@@ -6571,8 +6784,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           onRefresh: refresh, refreshing: pending.some(op => op.action === 'refresh'), onOpenRepo: () => setMenu('repo') })
       } else if (view === 'diff' && diffPath) {
         body = h(DiffView, {
-          key: diffPath, diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
-          api2, onMutated, onAgentTask: runAgentTask, onApplyConflict: applyConflict,
+          key: JSON.stringify([scope, diffPath, diffMode]), diff, path: diffPath, t, gitMode, mode: diffMode, onDiffMode: setDiffMode, canStage: true,
+          api2, onMutated: afterConflict, onAgentTask: runAgentTask,
           proposal: proposals.find(p => p.kind === 'conflict' && p.path === diffPath) || null,
           onAskContext: askContext, branch: snap.branch,
           onBack: () => { setView('workspace'); setDiffPath(null) },
@@ -6586,7 +6799,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             selectedCount: selected.size, onConflict: openConflict, commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
             guard: recoveryId ? h(AgentGuard, { t, recovery: latestAgentRecovery, summary: snap.summary, open: guardId === recoveryId,
               onOpenChange: open => setGuardId(open ? recoveryId : null), onRestore: restoreAgentRecovery,
-              onSummarize: () => aiTask('summarizeAgentTurn', {}) }) : null }),
+              onSummarize: () => aiTask('summarizeAgentTurn', {}) }) : h(ProtectionStatus, { t, protection: st.agentProtection }) }),
           h(FilesPanel, { key: 'files', id: id + '-files', t, gitMode, snap, showChangedOnly, onToggleChanged: setShowChangedOnly,
             selected, treeCtx, onStart: startAction, onOpenStash: openStash, onStashUnselected: stashUnselected, latest: snap.head || st.latestCommit, onOpenLatest: hash => setView('history', hash) }),
         ]

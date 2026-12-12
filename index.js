@@ -21,16 +21,17 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const { createGitExecutor } = require('./lib/git-exec.cjs')
-const { createRepository } = require('./lib/repository.cjs')
+const { createRepository, inProgressMode } = require('./lib/repository.cjs')
 const { createGitSavePointService } = require('./lib/service.cjs')
 const { createVersionHub } = require('./lib/hub.cjs')
-const { metadataPath } = require('./lib/storage-names.cjs')
+const { gitDirPath, metadataPath } = require('./lib/storage-names.cjs')
 const GINTENT = require('./lib/intent.cjs')
+const { createAgentProtection, sessionIds } = require('./lib/agent-protection.cjs')
 const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
 const guard = require('./lib/write-guard.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
-const { commitGroup } = require('./lib/commit-group.cjs')
+const { attachRenames, commitGroup } = require('./lib/commit-group.cjs')
 const GSAFETY = require('./lib/safety-scan.cjs')
 const GSTYLE = require('./lib/commit-style.cjs')
 
@@ -53,7 +54,6 @@ const SAFE_TOOL_ACTIONS = new Set([
   'suggest_message', 'status', 'stashList', 'conflicts', 'recoveries',
 ])
 
-const CHECKPOINT_COOLDOWN_MS = 20000
 const FALLBACK_POLL_MS = 8000
 // 每个仓库的每个会话最多保留 10 条提议。
 const PROPOSAL_LIMIT = 10
@@ -68,8 +68,6 @@ function expectedProposalAction(request) {
   return PROPOSAL_ACTION[request.kind] || ''
 }
 const READ_TOOL_ACTIONS = new Set(['snapshot', 'log', 'diff', 'branches', 'conflicts', 'recoveries', 'stashList', 'graph', 'compare', 'suggest_message'])
-// 「AI 保护点」只在 24 小时内、且晚于最新提交时提示用户。
-const AGENT_RECOVERY_TTL_MS = 24 * 60 * 60 * 1000
 // `.git/**` 是自激噪声源（每一次 status/write-tree 都会写 objects）：整体忽略。
 // 真正的 ref/index 变化会伴随工作区变化，且还有 agent 事件与低频兜底轮询。
 const WATCH_IGNORE_RE = /(^|[\\/])\.git([\\/]|$)/
@@ -86,9 +84,7 @@ function within(root, target) {
 }
 
 export function apply(ctx, config = {}) {
-  const settings = {
-    autoCheckpointBeforeAgent: config.autoCheckpointBeforeAgent !== false,
-  }
+  const autoCheckpointDefault = config.autoCheckpointBeforeAgent !== false
 
   // 可选服务：优先 ctx.get（Cordis 的非守卫查询），拿不到再退回直接属性。
   // 直接读 ctx.tools 在真实宿主里会被注入守卫抛错（cannot get property "tools"
@@ -109,7 +105,7 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  /** cwd -> { service, executor, repository, hub, stopWatch, pollTimer, lastCheckpointAt, configPath } */
+  /** 每个工作树独立管理服务、刷新通知和最近的 AI 写入。 */
   const entries = new Map()
 
   /** 用户手动选中的仓库目录（会话级）：sessionId -> 绝对路径 */
@@ -169,45 +165,49 @@ export function apply(ctx, config = {}) {
     return allowedRoot(sessionId)
   }
 
-  function readConfig(cwd) {
-    const file = metadataPath(path.join(cwd, '.git'), 'config', true)
-    try {
-      const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
-      if (raw && typeof raw === 'object') return raw
-    } catch {
-      /* 没有配置文件就是默认值 */
-    }
-    return {}
+  function readConfig(dir) {
+    if (!dir) return {}
+    const file = metadataPath(dir, 'config', true)
+    const stat = fs.lstatSync(file, { throwIfNoEntry: false })
+    if (!stat) return {}
+    if (!stat.isFile()) throw new Error('仓库配置不是普通文件。')
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('仓库配置格式无效。')
+    return raw
   }
 
-  function writeConfig(cwd, patch) {
-    const dir = path.join(cwd, '.git')
-    try {
-      fs.mkdirSync(dir, { recursive: true })
-    } catch {
-      return false
-    }
-    const next = { ...readConfig(cwd), ...patch }
+  function writeConfig(dir, patch) {
+    if (!dir) throw new Error('找不到 Git 管理目录。')
     const file = metadataPath(dir, 'config')
-    const tmp = `${file}.${process.pid}.tmp`
+    const lock = file + '.lock'
+    const fd = fs.openSync(lock, 'wx')
     try {
-      fs.writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf8')
-      fs.renameSync(tmp, file)
-      return true
-    } catch {
-      try { fs.rmSync(tmp, { force: true }) } catch { /* best effort */ }
-      return false
+      try {
+        const next = { ...readConfig(dir), ...patch }
+        fs.writeFileSync(fd, JSON.stringify(next, null, 2), 'utf8')
+      } finally {
+        fs.closeSync(fd)
+      }
+      fs.renameSync(lock, file)
+    } catch (err) {
+      fs.rmSync(lock, { force: true })
+      throw err
     }
   }
 
-  function configFor(cwd) {
-    const saved = readConfig(cwd)
+  async function configFor(executor) {
+    let saved = {}
+    try {
+      saved = readConfig(await gitDirPath(executor))
+    } catch {
+      // 配置损坏仍允许浏览仓库。写入时严格检查，绝不覆盖无法读取的配置。
+    }
     const style = GSTYLE.normalizeCommitStyle(saved)
     return {
       autoCheckpointBeforeAgent:
         typeof saved.autoCheckpointBeforeAgent === 'boolean'
           ? saved.autoCheckpointBeforeAgent
-          : settings.autoCheckpointBeforeAgent,
+          : autoCheckpointDefault,
       commitStyle: style.commitStyle,
       commitStyleCustom: style.commitStyleCustom,
     }
@@ -253,7 +253,7 @@ export function apply(ctx, config = {}) {
     const hub = createVersionHub({ debounceMs: 250 })
     entry = {
       cwd: resolved, service, executor, repository, hub,
-      stopWatch: null, pollTimer: null, lastCheckpointAt: 0,
+      stopWatch: null, pollTimer: null, lastAgentWrite: null,
       proposalQueues: new Map(),
     }
     entries.set(key, entry)
@@ -264,7 +264,7 @@ export function apply(ctx, config = {}) {
   function queueFor(entry, sessionId) {
     let queue = entry.proposalQueues.get(sessionId)
     if (!queue) {
-      queue = { items: [], hub: entry.hub, sessionId, cwd: entry.cwd }
+      queue = { items: [], hub: entry.hub, sessionId, cwd: entry.cwd, stageRetries: new Map(), conflictReads: new Map() }
       entry.proposalQueues.set(sessionId, queue)
     }
     return queue
@@ -308,67 +308,7 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  function gitStateExists(cwd, name) {
-    try {
-      fs.statSync(path.join(cwd, '.git', name))
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  function mergeInProgress(cwd) {
-    return gitStateExists(cwd, 'MERGE_HEAD')
-      || gitStateExists(cwd, 'REBASE_HEAD')
-      || gitStateExists(cwd, 'CHERRY_PICK_HEAD')
-  }
-
-  /** 最新的 AI 保护点：必须晚于最新提交，且不超过 24 小时。 */
-  async function latestAgentRecoveryFor(entry, snapshot) {
-    let list = []
-    try {
-      list = await GINTENT.loadRecoveries(entry.executor)
-    } catch {
-      return null
-    }
-    const now = Date.now()
-    const agents = (Array.isArray(list) ? list : [])
-      .filter(item => item && item.source === 'agent')
-      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
-    for (const recovery of agents) {
-      const createdAt = Number(recovery.createdAt)
-      if (!Number.isFinite(createdAt)) continue
-      if (createdAt > now + 5 * 60 * 1000) continue
-      if (now - createdAt > AGENT_RECOVERY_TTL_MS) continue
-      if (snapshot?.emptyRepo || !snapshot?.head) return recovery
-      // 恢复点提交的父提交就是拍摄时的 HEAD：父不同，说明之后又有了新提交。
-      if (recovery.commit) {
-        const parent = await entry.executor.runSafe(
-          ['rev-parse', '-q', '--verify', `${recovery.commit}^`])
-        if (parent.ok && String(parent.stdout || '').trim() !== snapshot.head.hash) continue
-        if (parent.ok) return recovery
-      }
-      const latestAt = snapshot.head.date ? Date.parse(snapshot.head.date) : NaN
-      if (Number.isFinite(latestAt) && createdAt <= latestAt + 1000) continue
-      return recovery
-    }
-    return null
-  }
-
-  /** 新建一条「AI 改码前自动保护点」，带节流，避免每个工具调用都拍一张。 */
-  async function ensureAgentCheckpoint(cwd, label) {
-    const entry = entryFor(cwd)
-    if (!configFor(cwd).autoCheckpointBeforeAgent) return { ok: true, skipped: 'disabled' }
-    const now = Date.now()
-    if (now - entry.lastCheckpointAt < CHECKPOINT_COOLDOWN_MS) return { ok: true, skipped: 'cooldown' }
-    entry.lastCheckpointAt = now
-    const result = await GINTENT.makeRecovery(entry.executor, {
-      label: label || 'AI 改码前自动保护点',
-      source: 'agent',
-    })
-    if (result?.recovery) entry.hub.bump('checkpoint')
-    return result
-  }
+  const protection = createAgentProtection(id => entryFor(rootOf(id)), configFor)
 
   function touchAll(reason) {
     for (const entry of entries.values()) entry.hub.touch(reason)
@@ -408,9 +348,19 @@ export function apply(ctx, config = {}) {
     if (off) teardown.push(off)
   }
 
-  // 一轮对话结束：即便没有任何工具事件，也刷一次（兜底 + 让"这一轮改了什么"立刻可见）。
+  // 轮次来自宿主事件。原样传递宿主的 pre-step 决策。
   {
-    const off = onHostEvent('agent/turn-stopping', () => touchAll('agent'))
+    const off = onHostEvent('agent/pre-step', (event, next) => {
+      protection.step(event)
+      return next?.()
+    })
+    if (off) teardown.push(off)
+  }
+  {
+    const off = onHostEvent('agent/turn-stopping', event => {
+      protection.stop(event)
+      touchAll('agent')
+    })
     if (off) teardown.push(off)
   }
 
@@ -420,8 +370,7 @@ export function apply(ctx, config = {}) {
       try {
         const toolName = String(exec?.toolName || exec?.name || exec?.tool?.name || '')
         if (WRITE_TOOL_RE.test(toolName)) {
-          const cwd = rootOf(exec?.agent?.id || exec?.sessionId || exec?.session?.id || '')
-          await ensureAgentCheckpoint(cwd)
+          await protection.beforeWrite(exec)
         }
       } catch {
         /* 检查点失败绝不阻断 Agent */
@@ -444,7 +393,7 @@ export function apply(ctx, config = {}) {
         return { ok: false, error: 'too-large', message: '文件太大了（超过 2MB），冲突工具只处理普通源码文件。' }
       }
       const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(abs))
-      return { ok: true, path: relPath, abs, text }
+      return { ok: true, path: relPath, abs, text, version: GPROPOSALS.conflictVersion(text) }
     } catch (err) {
       return { ok: false, error: 'read', message: messageOf(err) }
     }
@@ -462,46 +411,198 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  async function writeConflict(entry, file, result, ai = false) {
-    const { cwd, executor } = entry
-    const fail = (error, message, extra) => ({ ok: false, cwd, path: file.path, error, message, ...extra })
-    if (result.reason === 'unclosed') {
-      return fail('unclosed', file.path + ' 第 ' + result.startLine + ' 行开始的冲突缺少结束标记 >>>>>>>，请先检查原文。',
-        { startLine: result.startLine, blockId: result.blockId, applied: [], failed: result.failed })
+  // 普通合并由标记提供对方分支名。变基时 HEAD 指上游及已重放的提交。
+  async function conflictSides(executor) {
+    const dir = await gitDirPath(executor)
+    if (!dir) return {}
+    const read = name => {
+      try { return fs.readFileSync(path.join(dir, name), 'utf8').trim() } catch { return '' }
     }
-    if (!result.ok || result.rounds === 0 || !result.text.isWellFormed()) {
+    const state = ['rebase-merge', 'rebase-apply'].find(name => fs.existsSync(path.join(dir, name)))
+    const replay = read('REBASE_HEAD')
+    const head = read('HEAD').replace(/^ref: refs\/heads\//, '')
+    if (!state && !replay) return { rebasing: false, oursRef: head }
+    const onto = state && read(state + '/onto')
+    const branch = state && read(state + '/head-name').replace(/^refs\/heads\//, '')
+    const refs = onto && await executor.runSafe(['for-each-ref', '--points-at=' + onto, '--format=%(refname:short)', 'refs/heads', 'refs/remotes'])
+    const upstream = refs?.ok && refs.stdout.trim().split('\n').join(', ')
+    return {
+      rebasing: true,
+      oursRef: [upstream || onto?.slice(0, 10), head !== onto && head.slice(0, 10)].filter(Boolean).join(' · '),
+      theirsRef: [branch, replay.slice(0, 10)].filter(Boolean).join(' · '),
+    }
+  }
+
+  // 未合并索引不能写成整仓恢复树。只备份即将被 AI 覆盖的文件及其原始阶段清单，
+  // 不把它登记为可整仓还原的恢复点。普通文件仍走包含独立暂存版本的恢复点。
+  async function backupUnmerged(executor, file, rows) {
+    const dir = await gitDirPath(executor)
+    if (!dir) throw new Error('无法定位 Git 管理目录。')
+    const base = path.join(dir, 'git-save-point')
+    fs.mkdirSync(base, { recursive: true })
+    if (!fs.lstatSync(base).isDirectory()) throw new Error('备份目录不可用。')
+    const backup = fs.mkdtempSync(path.join(base, 'conflict-'))
+    const backupPath = path.join(backup, 'worktree')
+    const opts = { flag: 'wx', mode: 0o600 }
+    fs.writeFileSync(path.join(backup, 'stages'), rows, opts)
+    fs.writeFileSync(backupPath, file.text, opts)
+    if (fs.readFileSync(backupPath, 'utf8') !== file.text) throw new Error('冲突备份校验失败。')
+    return backupPath
+  }
+
+  function refreshConflictQueues(entry, file, result) {
+    for (const queue of entry.proposalQueues.values()) {
+      queue.items = queue.items.map(p => {
+        if (p.kind !== 'conflict' || p.path !== file.path) return p
+        return GPROPOSALS.advanceConflictProposal(p, file.text, result)
+      }).filter(Boolean)
+      queue.stageRetries.delete(file.path)
+    }
+  }
+
+  async function writeConflict(entry, queue, file, result, proposal, retry) {
+    const { cwd, executor } = entry
+    const state = {
+      cwd, path: file.path, written: Boolean(retry), staged: false, partial: false,
+      remaining: GCONFLICT.conflictCount(file.text), applied: [], failed: result.failed || [],
+    }
+    const fail = (error, message, extra) => ({ ok: false, error, message, ...state, ...extra })
+    if (!result.ok || result.rounds === 0 || !result.text.isWellFormed() || Buffer.byteLength(result.text) > 2 * 1024 * 1024) {
       return fail(result.reason || 'no-applied', '无法安全应用冲突选择，请刷新后重试。', { applied: [], failed: result.failed })
     }
+    let originalRows
     try {
-      return await guard.withLockedIndex(executor, async env => {
+      const out = await guard.withLockedIndex(executor, async env => {
         const rows = await guard.git(executor,
           ['ls-files', '--stage', '--others', '--exclude-standard', '-z', '--', file.path], { env })
+        originalRows = rows
+        if (retry && (rows !== retry.rows || queue.stageRetries.get(file.path) !== retry)) {
+          queue.stageRetries.delete(file.path)
+          return fail('changed', '暂存区已变化，请重新检查文件。')
+        }
         const entries = rows.split('\0')
         if (entries.pop() !== '' || !entries.length || entries.some(r =>
           r !== file.path && r.slice(r.indexOf('\t') + 1) !== file.path)) {
           return fail('bad-path', '文件已被忽略或无法确认路径，已停止写入。')
         }
-        // 手动选择可直接解决 Git 的未合并条目。普通文件的独立暂存版及 AI 写回必须先保护。
         const unmerged = entries.some(r => /^\d+ [a-f0-9]+ [123]\t/.test(r) && r !== file.path)
-        let recovery = null
-        if (ai || !unmerged) {
+        // Git 为了换行放置标记可能给末行补了换行。只核对目标阶段，避免误删手改正文。
+        const end = !retry && unmerged && GCONFLICT.selectedEnd(file.text, result)
+        if (end) {
+          const row = entries.find(r => r.slice(0, r.indexOf('\t')).endsWith(' ' + end.stage))
+          if (row) {
+            const oid = row.split(' ')[1]
+            result.text = end.preserve(await guard.git(executor, ['cat-file', 'blob', oid]))
+          }
+        }
+        if (proposal && unmerged) {
+          try {
+            state.backupPath = await backupUnmerged(executor, file, rows)
+          } catch (err) {
+            return fail('recovery-failed', '无法备份，已停止写入。' + messageOf(err))
+          }
+        } else if (!retry && !unmerged) {
           const protect = await GINTENT.makeRecovery(executor, {
-            label: (ai ? 'AI 解决冲突前：' : '解决冲突前：') + file.path, source: 'auto',
+            label: (proposal ? 'AI 解决冲突前：' : '解决冲突前：') + file.path, source: 'auto',
           })
-          if (!protect.ok) return fail('recovery-failed', '无法备份，已停止写入。' + protect.reason +
-            (unmerged ? '可以手动选择要保留的内容。' : ''))
-          recovery = protect.recovery
+          if (!protect.ok) return fail('recovery-failed', '无法备份，已停止写入。' + protect.reason)
+          state.recovery = protect.recovery
         }
         const current = readWorkspaceFile(cwd, file.path)
         if (!current.ok || current.text !== file.text) return fail('changed', '冲突文件已变化，请刷新后重试。')
-        const written = writeWorkspaceFile(file.abs, result.text)
-        if (!written.ok) return fail('write', written.error)
-        if (result.remaining === 0) await guard.git(executor, ['add', '--', file.path], { env })
-        return { ok: true, recovery }
+        if (proposal && findProposal(queue, proposal.id) !== proposal) return fail('stale-proposal', '建议已被替换，请刷新后重试。')
+        if (!retry) {
+          const written = writeWorkspaceFile(file.abs, result.text)
+          if (!written.ok) return fail('write', written.error)
+          Object.assign(state, {
+            written: true, remaining: result.remaining, applied: result.applied,
+            resolved: result.resolved, rounds: result.rounds, partial: result.remaining > 0,
+          })
+          refreshConflictQueues(entry, file, result)
+        }
+        if (result.remaining === 0) {
+          await guard.git(executor, ['add', '--', file.path], { env })
+          const staged = await guard.git(executor, ['ls-files', '--stage', '-z', '--', file.path], { env })
+          if (!/^\d+ [a-f0-9]+ 0\t/.test(staged) || staged.slice(staged.indexOf('\t') + 1) !== file.path + '\0' ||
+              readWorkspaceFile(cwd, file.path).text !== result.text) throw new Error('暂存内容或磁盘文件已变化。')
+        }
+        return { ok: true }
       })
+      if (!out.ok) return out
+      queue.stageRetries.delete(file.path)
+      const staged = state.remaining === 0
+      const message = staged ? '冲突标记已清除，文件已写入并已暂存。'
+        : '已写入 ' + state.applied.length + ' 块，剩余 ' + state.remaining + ' 块，尚未暂存。请继续处理。'
+      return { ...state, ok: true, staged, message }
     } catch (err) {
+      if (err.code === 'EEXIST' && !originalRows) {
+        return fail('index-locked', 'Git 索引被锁定，' + (retry ? '尚未暂存' : '未写入，未暂存') + '。请等待锁释放后重试。',
+          { retryToken: retry?.token })
+      }
+      if (state.written && originalRows && !state.remaining) {
+        const pending = retry || { token: randomUUID(), version: GPROPOSALS.conflictVersion(result.text), rows: originalRows }
+        queue.stageRetries.set(file.path, pending)
+        return fail('stage-failed', '文件已写入，冲突标记已清除，但暂存失败。请重试暂存。' + messageOf(err),
+          { retryToken: pending.token, stageError: messageOf(err) })
+      }
       return fail('conflict-write', messageOf(err))
+    } finally {
+      if (state.written) entry.hub.bump('conflict')
     }
+  }
+
+  function currentProposals(queue) {
+    queue.items = queue.items.filter(p => p.kind !== 'conflict' ||
+      readWorkspaceFile(queue.cwd, p.path).version === p.version)
+    return queue.items
+  }
+
+  async function resolveFile(entry, queue, body) {
+    const { cwd } = entry
+    const file = readWorkspaceFile(cwd, body.path)
+    const refuse = (error, message, extra) => ({
+      ok: false, cwd, path: body.path, error, message, written: false, staged: false, applied: [], ...extra,
+    })
+    if (!file.ok) return refuse(file.error, file.message)
+    const parsed = GCONFLICT.parseConflicts(file.text)
+    const broken = parsed.blocks.find(b => b.unclosed)
+    if (broken) {
+      return refuse('unclosed', file.path + ' 第 ' + broken.startLine + ' 行开始的冲突缺少结束标记 >>>>>>>，请先检查原文。',
+        { startLine: broken.startLine, blockId: broken.id, remaining: parsed.count })
+    }
+    let proposal, result, retry
+    if (body.action === 'applyConflictProposal') {
+      proposal = findProposal(queue, body.id)
+      if (proposal?.kind !== 'conflict' || proposal.path !== file.path) {
+        return refuse('stale-proposal', '没有对应的冲突建议，合并时可手动选择或重新请求 AI 建议。')
+      }
+      if (!Array.isArray(body.decisions) || !body.decisions.length) return refuse('no-decisions', '没有可应用的冲突决策。')
+      if (proposal.version !== file.version) {
+        removeProposal(queue, proposal.id)
+        return refuse('stale-proposal', '冲突文件已变化，请重新获取建议。', { remaining: parsed.count })
+      }
+      const selected = GPROPOSALS.selectConflictDecisions(proposal, body)
+      if (!selected) return refuse('stale-proposal', '部分选择与当前建议不符，整批未写入。', { remaining: parsed.count })
+      result = GCONFLICT.resolveBlocks(file.text, selected)
+    } else if (body.action === 'retryConflictStage') {
+      retry = queue.stageRetries.get(file.path)
+      if (!retry || retry.token !== body.retryToken || retry.version !== file.version || parsed.count) {
+        if (retry && retry.version !== file.version) queue.stageRetries.delete(file.path)
+        return refuse('changed', '没有可安全重试的暂存结果，请重新检查文件。', { remaining: parsed.count })
+      }
+      result = { ok: true, remaining: 0, text: file.text }
+    } else {
+      if (body.version !== undefined && body.version !== file.version) {
+        return refuse('changed', '冲突文件已变化，请刷新后重试。', { remaining: parsed.count })
+      }
+      const choice = String(body.choice || 'ours')
+      result = body.action === 'resolveConflict'
+        ? GCONFLICT.resolveBlock(file.text, body.blockId, choice)
+        : GCONFLICT.resolveAll(file.text, choice)
+    }
+    const written = await writeConflict(entry, queue, file, result, proposal, retry)
+    if (proposal && written.ok) written.snapshot = await entry.service.snapshot()
+    return written
   }
 
   // ── Agent tool ──────────────────────────────────────────────────────────
@@ -548,11 +649,13 @@ export function apply(ctx, config = {}) {
   async function diffForPath(entry, item, cap) {
     const diffs = []
     if (item.staged) {
-      const staged = await entry.executor.runSafe(['diff', '--cached', '--unified=2', '--', item.path])
+      const paths = item.x === 'R' && item.renameFrom ? [item.renameFrom, item.path] : [item.path]
+      const staged = await entry.executor.runSafe(['diff', '--cached', '-M', '--unified=2', '--', ...paths], { env: guard.literal })
       if (staged.ok && staged.stdout) diffs.push(staged.stdout)
     }
     if (!item.untracked && (item.unstaged || !item.staged)) {
-      const worktree = await entry.executor.runSafe(['diff', '--unified=2', '--', item.path])
+      const paths = item.y === 'R' && item.renameFrom ? [item.renameFrom, item.path] : [item.path]
+      const worktree = await entry.executor.runSafe(['diff', '-M', '--unified=2', '--', ...paths], { env: guard.literal })
       if (worktree.ok && worktree.stdout) diffs.push(worktree.stdout)
     }
     let text = diffs.join('\n')
@@ -648,8 +751,10 @@ export function apply(ctx, config = {}) {
         return { ok: false, cwd, error: 'no-conflicts', message: '这个文件里没有冲突块。' }
       }
       request.path = file.path
+      request.version = file.version
       prompt = GPROPOSALS.buildSmartConflictPrompt({
         cwd,
+        rebasing: snapshot.headState?.mode === 'rebasing',
         path: file.path,
         requestId: request.id,
         blocks: parsed.blocks,
@@ -694,7 +799,15 @@ export function apply(ctx, config = {}) {
       if (!instruction) return { ok: false, cwd, error: 'no-instruction', message: '请先写下想怎么改。' }
       request.refineOf = old.id
       request.proposalType = proposalType
-      const cfg = configFor(cwd)
+      if (proposalType === 'conflict') {
+        request.path = old.path
+        request.version = old.version
+        if (readWorkspaceFile(cwd, old.path).version !== old.version) {
+          removeProposal(queueFor(entry, request.sessionId), old.id)
+          return { ok: false, cwd, error: 'stale-proposal', message: '冲突文件已变化，请重新获取建议。' }
+        }
+      }
+      const cfg = await configFor(entry.executor)
       prompt = GPROPOSALS.buildRefineProposalPrompt({
         proposalId: old.id,
         proposalType,
@@ -731,7 +844,7 @@ export function apply(ctx, config = {}) {
       }
       let recoveryLabel = String(body.recoveryLabel || '').trim()
       if (!recoveryLabel) {
-        const latest = await latestAgentRecoveryFor(entry, snapshot)
+        const { latestAgentRecovery: latest } = await protection.state(entry, request.sessionId, snapshot)
         recoveryLabel = String(latest?.label || '')
       }
       prompt = GPROPOSALS.buildSummarizeTurnPrompt({
@@ -746,12 +859,12 @@ export function apply(ctx, config = {}) {
         return { ok: false, cwd, error: 'no-changes', message: '当前没有未提交改动，不需要分析。' }
       }
       const diffSnippets = await collectDiffSnippets(entry, entries, 6000)
-      const cfg = configFor(cwd)
+      const cfg = await configFor(entry.executor)
       prompt = kind === 'smartSave'
         ? GPROPOSALS.buildSmartSavePrompt({
             cwd, requestId: request.id,
             branch: snapshot.branch,
-            isMerging: mergeInProgress(cwd),
+            isMerging: !!(await inProgressMode(entry.executor)),
             entries,
             diffSnippets,
             commitStyle: cfg.commitStyle,
@@ -885,10 +998,8 @@ export function apply(ctx, config = {}) {
     },
     execute: withJsonOutput(async (args, execCtx) => {
       const action = String(args?.action || '')
-      const sessionIds = [execCtx?.agent?.id, execCtx?.agent?.session?.id, execCtx?.sessionId, execCtx?.session?.id]
-        .filter(id => typeof id === 'string' && id)
-      const sessionId = sessionIds[0] || ''
-      if (sessionIds.some(id => id !== sessionId)) {
+      const [sessionId = '', otherSession] = sessionIds(execCtx)
+      if (otherSession) {
         return { ok: false, error: 'wrong-session', message: '工具上下文中的会话标识不一致。' }
       }
       const requestId = args?.requestId
@@ -970,12 +1081,15 @@ export function apply(ctx, config = {}) {
         case 'conflicts': {
           const file = readWorkspaceFile(cwd, String(args?.path || ''))
           if (!file.ok) return file
-          const parsed = GCONFLICT.parseConflicts(file.text)
-          return { ok: true, cwd, path: file.path, count: parsed.count, blocks: GCONFLICT.summarize(file.text).blocks }
+          queue.conflictReads.set(file.path, file.version)
+          return { ok: true, cwd, path: file.path, version: file.version, ...GCONFLICT.summarize(file.text), ...await conflictSides(executor) }
         }
         case 'recoveries': {
-          const list = await GINTENT.loadRecoveries(executor)
-          return { ok: true, cwd, list }
+          try {
+            return { ok: true, cwd, list: await GINTENT.loadRecoveries(executor) }
+          } catch (err) {
+            return { ok: false, cwd, reason: messageOf(err) }
+          }
         }
         case 'stashList': {
           const stashes = await service.stashList()
@@ -986,13 +1100,16 @@ export function apply(ctx, config = {}) {
             label: String(args?.label || 'Agent 主动存档'),
             source: 'agent',
           })
-          if (result?.recovery) entryFor(cwd).hub.bump('checkpoint')
-          return { ok: true, cwd, checkpoint: result?.recovery || null, reason: result?.reason || null }
+          if (result.recovery) {
+            protection.explicit(entry, sessionId, result.recovery)
+            entry.hub.bump('checkpoint')
+          }
+          return { ok: result.ok, cwd, checkpoint: result.recovery || null, reason: result.reason || null }
         }
         case 'create_branch': {
           const snapshot = await service.snapshot()
           const plan = await planFor('branch', { branchName: String(args?.branch || '') }, snapshot, executor)
-          if (!plan.ok) return { ok: false, cwd, needInput: true, missing: plan.missing || [], error: plan.error }
+          if (!plan.ok) return { ok: false, cwd, needInput: true, missing: plan.missing || [], error: plan.error, message: plan.message }
           const result = await GINTENT.executePlan(executor, plan, { confirmed: true })
           return { ok: result.ok, cwd, result, plan }
         }
@@ -1011,10 +1128,15 @@ export function apply(ctx, config = {}) {
         }
         case 'propose_commits': {
           const normalized = GPROPOSALS.normalizeCommitProposal(cwd, args, {
-            isMerging: mergeInProgress(cwd),
+            isMerging: !!(await inProgressMode(executor)),
           })
           if (!normalized.ok) {
             return { ok: false, cwd, error: normalized.error, message: normalized.message }
+          }
+          try {
+            await attachRenames(executor, normalized.proposal.groups)
+          } catch (error) {
+            return { ok: false, cwd, error: 'rename-check', message: messageOf(error) }
           }
           const taskKind = pending?.kind
           const proposal = addProposal(queue, { ...normalized.proposal, source: 'agent', taskKind, requestId },
@@ -1026,15 +1148,21 @@ export function apply(ctx, config = {}) {
           }
         }
         case 'propose_conflict_resolution': {
+          const sides = await conflictSides(executor)
           const file = readWorkspaceFile(cwd, args?.path)
           if (!file.ok) return { ok: false, cwd, ...file }
+          const expected = pending?.version || queue.conflictReads.get(file.path)
+          if ((expected && expected !== file.version) || (args.version !== undefined && args.version !== file.version) ||
+              (requestId && pending !== agentRequests.get(requestId))) {
+            return { ok: false, cwd, error: 'stale-proposal', message: '冲突文件或请求已变化，请重新读取冲突块再给出建议。' }
+          }
           const normalized = GPROPOSALS.normalizeConflictProposal(file.path, file.text, args)
           if (!normalized.ok) {
             return { ok: false, cwd, error: normalized.error, message: normalized.message }
           }
           const proposal = addProposal(
             queue,
-            { ...normalized.proposal, source: 'agent', requestId },
+            { ...normalized.proposal, ...sides, source: 'agent', requestId },
             GPROPOSALS.replaceForProposal('conflict', { refineOf: pending?.refineOf, path: normalized.proposal.path }),
           )
           if (requestId) agentRequests.delete(requestId)
@@ -1129,7 +1257,7 @@ export function apply(ctx, config = {}) {
     const queued = requestedId ? findProposal(queue, requestedId) : null
     if (requestedId && queued?.kind !== 'commits') return { ok: false, cwd, error: 'not-found', message: '当前会话和仓库里没有这条存档提议。' }
     const rawGroups = Array.isArray(body.groups) ? body.groups : (queued?.groups || [])
-    const isMerging = mergeInProgress(cwd)
+    const isMerging = !!(await inProgressMode(executor))
     const normalized = GPROPOSALS.normalizeCommitProposal(cwd, {
       groups: rawGroups,
       summary: body.summary || queued?.summary,
@@ -1171,6 +1299,11 @@ export function apply(ctx, config = {}) {
         : '无法建立存档前保护点，已停止提交。' + (protect.reason || '')
       return { ok: false, cwd, error: 'recovery-failed', message }
     }
+    try {
+      await attachRenames(executor, groups, protect.recovery, queued?.groups)
+    } catch (error) {
+      return { ok: false, cwd, error: 'rename-check', message: messageOf(error) }
+    }
     const logs = []
     const completed = []
     const skipped = []
@@ -1195,7 +1328,7 @@ export function apply(ctx, config = {}) {
         continue
       }
       head = result.hash
-      completed.push({ message: group.message, paths: group.paths, hash: head })
+      completed.push({ message: group.message, paths: group.paths, renames: group.renames, hash: head })
       logs.push({ group: group.message, hash: head })
       if (result.error) {
         failed = failureOf(group, null, result.error)
@@ -1302,16 +1435,16 @@ export function apply(ctx, config = {}) {
         const snapshot = await nextEntry.service.snapshot()
         return {
           ok: true, cwd: nextEntry.cwd, selected: backToRoot ? null : target, snapshot,
-          version: nextEntry.hub.version(), config: configFor(next),
+          version: nextEntry.hub.version(), config: await configFor(nextEntry.executor),
         }
       }
       case 'snapshot': {
         const snapshot = await service.snapshot()
-        const latestAgentRecovery = await latestAgentRecoveryFor(entry, snapshot)
+        const agent = await protection.state(entry, sessionId, snapshot)
         return {
-          ok: true, cwd: entry.cwd, snapshot, version: hub.version(), config: configFor(cwd),
-          proposals: queue.items,
-          latestAgentRecovery, aiAvailable,
+          ok: true, cwd: entry.cwd, snapshot, version: hub.version(), config: await configFor(executor),
+          proposals: currentProposals(queue),
+          ...agent, aiAvailable,
           latestCommit: snapshot.head ? { subject: snapshot.head.subject, date: snapshot.head.date } : null,
         }
       }
@@ -1326,13 +1459,12 @@ export function apply(ctx, config = {}) {
       }
       case 'waitChange': {
         const waited = await hub.wait(body.version, body.timeoutMs)
-        return { ok: true, cwd, ...waited, config: configFor(cwd) }
+        return { ok: true, cwd, ...waited, config: await configFor(executor) }
       }
       case 'config': {
         const patch = {}
         if (typeof body.autoCheckpointBeforeAgent === 'boolean') {
           patch.autoCheckpointBeforeAgent = body.autoCheckpointBeforeAgent
-          settings.autoCheckpointBeforeAgent = body.autoCheckpointBeforeAgent
         }
         if (typeof body.commitStyle === 'string') {
           const nextStyle = body.commitStyle.trim()
@@ -1345,10 +1477,14 @@ export function apply(ctx, config = {}) {
           patch.commitStyleCustom = body.commitStyleCustom.trim().slice(0, GSTYLE.CUSTOM_LIMIT)
         }
         if (Object.keys(patch).length > 0) {
-          writeConfig(cwd, patch)
+          try {
+            writeConfig(await gitDirPath(executor), patch)
+          } catch (err) {
+            return { ok: false, cwd, error: 'config-write-failed', message: '无法保存仓库配置。' + messageOf(err) }
+          }
           hub.bump('config')
         }
-        return { ok: true, cwd, config: configFor(cwd) }
+        return { ok: true, cwd, config: await configFor(executor) }
       }
       case 'expandDir': {
         const result = await service.expandDir(String(body.dir ?? ''))
@@ -1364,25 +1500,23 @@ export function apply(ctx, config = {}) {
         const file = readWorkspaceFile(cwd, String(body.path ?? ''))
         if (!file.ok) return { ok: false, cwd, ...file }
         const summary = GCONFLICT.summarize(file.text)
+        const retry = queue.stageRetries.get(file.path)
+        if (retry && retry.version !== file.version) queue.stageRetries.delete(file.path)
         return {
-          ok: true, cwd, path: file.path, ...summary,
+          ok: true, cwd, path: file.path, version: file.version, ...summary,
+          ...(summary.count ? await conflictSides(executor) : {}),
+          retryToken: queue.stageRetries.get(file.path)?.token,
           // 冲突原文（截断）给「发给 AI 诊断」用，前端不再自己读文件。
           text: file.text.length > 20000 ? file.text.slice(0, 20000) : file.text,
           truncated: file.text.length > 20000,
         }
       }
+      case 'retryConflictStage':
+      case 'applyConflictProposal':
       case 'resolveConflict':
       case 'resolveAllConflicts': {
-        const file = readWorkspaceFile(cwd, body.path)
-        if (!file.ok) return { ok: false, cwd, ...file }
-        const choice = String(body.choice || 'ours')
-        const result = action === 'resolveConflict'
-          ? GCONFLICT.resolveBlock(file.text, body.blockId, choice)
-          : GCONFLICT.resolveAll(file.text, choice)
-        const written = await writeConflict(entry, file, result)
-        if (!written.ok) return written
-        hub.bump('conflict')
-        return { ...written, cwd, path: file.path, remaining: result.remaining, resolved: result.resolved, rounds: result.rounds }
+        const result = await resolveFile(entry, queue, body)
+        return { ...result, proposals: currentProposals(queue) }
       }
       case 'checkpoint': {
         const result = await GINTENT.makeRecovery(executor, {
@@ -1448,6 +1582,7 @@ export function apply(ctx, config = {}) {
         try {
           if (kind === 'conflict') {
             prompt = GCONFLICT.buildDiagnosisPrompt({
+              rebasing: Boolean(body.rebasing),
               path: String(body.path || ''),
               count: Number(body.count || 0),
               text: String(body.text || ''),
@@ -1648,7 +1783,7 @@ export function apply(ctx, config = {}) {
       }
       case 'suggestMessage': {
         const snapshot = await service.snapshot()
-        const suggestion = GMSG.generateCommitMessage(snapshot, configFor(cwd))
+        const suggestion = GMSG.generateCommitMessage(snapshot, await configFor(executor))
         return { ok: true, cwd, suggestion }
       }
       case 'nlIntent': {
@@ -1722,43 +1857,6 @@ export function apply(ctx, config = {}) {
           entry.applyingCommits = false
         }
       }
-      case 'applyConflictProposal': {
-        const id = String(body.id || '')
-        const file = readWorkspaceFile(cwd, body.path)
-        if (!file.ok) return { ok: false, cwd, ...file }
-        const decisions = Array.isArray(body.decisions) ? body.decisions : []
-        if (decisions.length === 0) {
-          return { ok: false, cwd, error: 'no-decisions', message: '没有可应用的冲突决策。' }
-        }
-        const queued = id
-          ? findProposal(queue, id)
-          : queue.items.find(proposal => proposal.kind === 'conflict' && proposal.path === file.path) || null
-        if (id && (queued?.kind !== 'conflict' || queued.path !== file.path)) {
-          return { ok: false, cwd, error: 'not-found', message: '当前会话和文件没有这条冲突提议。' }
-        }
-        const result = GCONFLICT.resolveBlocks(file.text, decisions)
-        const written = await writeConflict(entry, file, result, true)
-        if (!written.ok) return written
-        if (result.remaining === 0) {
-          queue.items = queue.items.filter(
-            proposal => !(proposal.kind === 'conflict' && proposal.path === file.path),
-          )
-          entry.hub.bump('proposal')
-        } else if (queued) {
-          const resolvedIds = new Set(result.applied.map(item => Number(item.blockId)))
-          queued.decisions = (queued.decisions || []).filter(
-            decision => !resolvedIds.has(Number(decision.blockId)),
-          )
-          entry.hub.bump('proposal')
-        }
-        hub.bump('conflict')
-        const fresh = await service.snapshot()
-        return {
-          ok: result.failed.length === 0, cwd, path: file.path,
-          applied: result.applied, failed: result.failed, remaining: result.remaining,
-          recovery: written.recovery, snapshot: fresh,
-        }
-      }
       case 'applyActionProposal': {
         const id = String(body.id || '')
         const proposal = findProposal(queue, id)
@@ -1826,7 +1924,7 @@ export function apply(ctx, config = {}) {
       }
       case 'recoveries': {
         const list = await GINTENT.loadRecoveries(executor)
-        return { ok: true, cwd, list, config: configFor(cwd) }
+        return { ok: true, cwd, list, config: await configFor(executor) }
       }
       case 'recoveryDetail': {
         const id = String(body.id ?? '')
@@ -1838,10 +1936,20 @@ export function apply(ctx, config = {}) {
       }
       case 'restoreRecovery': {
         const id = String(body.id ?? '')
-        const list = await GINTENT.loadRecoveries(executor)
-        const recovery = list.find(x => x.id === id) || null
+        let recovery
+        if (body.agentTurn === true) {
+          const snapshot = await service.snapshot()
+          const { latestAgentRecovery } = await protection.state(entry, sessionId, snapshot)
+          if (!latestAgentRecovery || latestAgentRecovery.id !== id) {
+            return { ok: false, cwd, error: 'stale-agent-recovery', message: '无法确认本轮 AI 改动的起点，请刷新后检查保险箱。' }
+          }
+          recovery = latestAgentRecovery
+        } else {
+          recovery = (await GINTENT.loadRecoveries(executor)).find(x => x.id === id)
+        }
         if (!recovery) return { ok: false, cwd, error: '找不到这个恢复点（可能已被清理）' }
         const applied = await GINTENT.applyRecovery(executor, recovery)
+        if (applied.ok) protection.restored(entry)
         hub.bump('recovery')
         const fresh = await service.snapshot()
         return { ok: applied.ok, cwd, applied, snapshot: fresh }
@@ -1889,7 +1997,7 @@ export function apply(ctx, config = {}) {
         const finalCwd = r.ok && wantDir ? targetCwd : cwd
         return {
           ok: r.ok, cwd: finalCwd, result: r, snapshot: fresh,
-          version: targetEntry.hub.version(), config: configFor(finalCwd),
+          version: targetEntry.hub.version(), config: await configFor(targetEntry.executor),
         }
       }
       default:

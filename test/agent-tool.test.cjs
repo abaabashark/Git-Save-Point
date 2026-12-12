@@ -191,6 +191,162 @@ test('tools/pre-execute 钩子：写文件类工具前自动拍保护点，且�
   H.cleanup(root2)
 })
 
+function turnRepo(t) {
+  const root = H.makeRepo()
+  t.after(() => H.cleanup(root))
+  const write = text => H.writeFile(root, 'file.txt', text)
+  const read = () => fs.readFileSync(path.join(root, 'file.txt'), 'utf8')
+  const git = (...args) => H.gitSync(root, args)
+  write('base')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  return { root, write, read, git }
+}
+
+test('18 同 HEAD 两轮写入以各自第一次写入为准，旧确认不得还原，干净起点还原到 HEAD', async t => {
+  const { root, write, read, git } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  const pre = events.get('tools/pre-execute')[0]
+  const stop = events.get('agent/turn-stopping')[0]
+  const agent = { id: 'A', session: { id: 'A' } }
+  const snapshot = () => call({ action: 'snapshot', sessionId: 'A' })
+  const undo = id => call({ action: 'restoreRecovery', sessionId: 'A', id, agentTurn: true })
+  write('abandoned')
+  await pre({ agent, name: 'edit' }, () => write('first'))
+  stop({ agent, turn: 1 })
+  const first = (await snapshot()).latestAgentRecovery
+  assert.equal(git('show', first.ref + ':file.txt'), 'abandoned')
+  git('restore', '--', 'file.txt')
+  await pre({ agent, name: 'edit' }, () => write('second'))
+  stop({ agent, turn: 2 })
+  const second = (await snapshot()).latestAgentRecovery
+  assert.ok(second)
+  assert.notEqual(second.id, first.id)
+  assert.equal(git('show', second.ref + ':file.txt'), 'base')
+  assert.equal((await undo(first.id)).ok, false)
+  assert.equal(read(), 'second')
+  assert.equal((await undo(second.id)).ok, true)
+  assert.equal(read(), 'base')
+  assert.equal(git('status', '--porcelain'), '')
+  const restored = await snapshot()
+  assert.equal(restored.latestAgentRecovery, null)
+  assert.equal(restored.agentProtection, undefined)
+})
+
+test('18 真实 pre-step 轮次跨多步和并行工具共用起点，下一轮不受冷却影响', async t => {
+  const { root, write, git } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  const agent = { id: 'A' }
+  const step = async (turn, step) => {
+    const pass = { kind: 'enter' }
+    assert.equal(await events.get('agent/pre-step')[0]({ agent, turn, step }, () => pass), pass)
+  }
+  const edit = value => events.get('tools/pre-execute')[0]({ agent, name: 'write' }, () => write(value))
+  const snapshot = () => call({ action: 'snapshot', sessionId: 'A' })
+  write('draft')
+  await step(1, 1)
+  await Promise.all([edit('a'), edit('b')])
+  await step(1, 2)
+  await edit('last')
+  const one = (await snapshot()).latestAgentRecovery
+  assert.equal(git('show', one.ref + ':file.txt'), 'draft')
+  assert.equal((await call({ action: 'recoveries' })).list.length, 1)
+  await step(2, 1)
+  await edit('new turn')
+  const two = (await snapshot()).latestAgentRecovery
+  assert.notEqual(two.id, one.id)
+  assert.equal(git('show', two.ref + ':file.txt'), 'last')
+})
+
+test('18 同仓库不同会话和宿主重载不猜测旧起点，旧点仍可从保险箱读取', async t => {
+  const { root, write, git } = turnRepo(t)
+  const host = await mountRepo(root)
+  const edit = host.events.get('tools/pre-execute')[0]
+  const latest = async sessionId => (await host.call({ action: 'snapshot', sessionId })).latestAgentRecovery
+  write('before A')
+  await edit({ sessionId: 'A', name: 'edit', turn: 1 }, () => write('after A'))
+  const a = await latest('A')
+  assert.ok(a)
+  assert.equal(await latest('B'), null)
+  const reboot = await mountRepo(root)
+  assert.equal((await reboot.call({ action: 'snapshot', sessionId: 'A' })).latestAgentRecovery, null)
+  assert.equal((await reboot.call({ action: 'recoveries' })).list[0].id, a.id)
+  await edit({ sessionId: 'B', name: 'edit', turn: 1 }, () => write('after B'))
+  const b = await latest('B')
+  assert.notEqual(b.id, a.id)
+  assert.equal(git('show', b.ref + ':file.txt'), 'after A')
+  assert.equal(await latest('A'), null)
+  git('update-ref', '-d', b.ref)
+  assert.equal(await latest('B'), null)
+})
+
+test('18 自动保护失败或关闭均放行 AI，明确报告状态，本轮不再用中途版本冒充起点', async t => {
+  const { root, write, read } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  const edit = (turn, text) => events.get('tools/pre-execute')[0]({ name: 'edit', turnId: turn }, () => write(text))
+  write('before')
+  await edit('one', 'after')
+  const lock = '.git/git-save-point-recoveries.json.lock'
+  H.writeFile(root, lock, 'locked')
+  await edit('two', 'still works')
+  assert.equal(read(), 'still works')
+  let out = await call({ action: 'snapshot' })
+  assert.equal(out.latestAgentRecovery, null)
+  assert.equal(out.agentProtection.status, 'failed')
+  assert.match(out.agentProtection.reason, /EEXIST|锁/)
+  H.rmFile(root, lock)
+  await edit('two', 'middle')
+  assert.equal((await call({ action: 'snapshot' })).latestAgentRecovery, null)
+  await call({ action: 'config', autoCheckpointBeforeAgent: false })
+  await edit('three', 'disabled')
+  out = await call({ action: 'snapshot' })
+  assert.equal(read(), 'disabled')
+  assert.equal(out.agentProtection.status, 'disabled')
+  assert.equal(out.latestAgentRecovery, null)
+  assert.equal((await call({ action: 'recoveries' })).list.length, 1)
+})
+
+test('18 同一 HEAD 切换分支后不能用原分支的确认撤回', async t => {
+  const { root, git, write, read } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  await events.get('tools/pre-execute')[0]({ name: 'edit' }, () => write('changed'))
+  const { latestAgentRecovery } = await call({ action: 'snapshot' })
+  assert.ok(latestAgentRecovery)
+  git('switch', '-qc', 'other')
+  assert.equal((await call({ action: 'snapshot' })).latestAgentRecovery, null)
+  assert.equal((await call({ action: 'restoreRecovery', id: latestAgentRecovery.id, agentTurn: true })).ok, false)
+  assert.equal(read(), 'changed')
+})
+
+test('18 放弃本轮改动后再手工编辑，同 HEAD 不再显示旧起点', async t => {
+  const { root, git, write } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  write('draft')
+  await events.get('tools/pre-execute')[0]({ name: 'edit', turn: 1 }, () => write('ai'))
+  events.get('agent/turn-stopping')[0]({ turn: 1 })
+  assert.ok((await call({ action: 'snapshot' })).latestAgentRecovery)
+  git('restore', '--', 'file.txt')
+  assert.equal((await call({ action: 'snapshot' })).snapshot.summary.changed, 0)
+  write('manual')
+  assert.equal((await call({ action: 'snapshot' })).latestAgentRecovery, null)
+})
+
+test('18 缺少轮次边界时不猜测第二次写入的起点，不接纳冲突的会话标识', async t => {
+  const { root, write, read } = turnRepo(t)
+  const { call, events } = await mountRepo(root)
+  const edit = events.get('tools/pre-execute')[0]
+  write('before')
+  await edit({ name: 'edit' }, () => write('one'))
+  await edit({ name: 'edit' }, () => write('two'))
+  const out = await call({ action: 'snapshot' })
+  assert.equal(out.latestAgentRecovery, null)
+  assert.equal(out.agentProtection.status, 'uncertain')
+  await edit({ name: 'edit', sessionId: 'A', agent: { id: 'B' } }, () => write('three'))
+  assert.equal(read(), 'three')
+  assert.equal((await call({ action: 'snapshot', sessionId: 'A' })).latestAgentRecovery, null)
+  assert.equal((await call({ action: 'snapshot', sessionId: 'B' })).latestAgentRecovery, null)
+})
+
 test('config 路由：读写 autoCheckpointBeforeAgent 并持久化', async () => {
   const root = H.makeRepo()
   const { call } = await mountRepo(root, { autoCheckpointBeforeAgent: false })
