@@ -152,6 +152,9 @@ test('父目录是仓库时：子目录 initRepo 真正创建独立仓库，绝�
   assert.ok(paths.includes('child.js'), '应包含子目录自己的文件')
   assert.ok(!paths.some(p => p.includes('parent-dirty.txt') || p.includes('parent-only.txt')), '绝不能泄露上级目录的文件')
 
+  // 临时子仓库有独立配置，测试不依赖用户的全局身份。
+  H.gitSync(child, ['config', '--local', 'user.name', 'GSP Tester'])
+  H.gitSync(child, ['config', '--local', 'user.email', 'test@example.invalid'])
   // 在子目录里存档应成功，不受上级目录影响
   const saved = await call({ action: 'execute', actionKey: 'save', input: { message: '子仓首次存档' }, confirmed: true })
   assert.equal(saved.ok, true, JSON.stringify(saved))
