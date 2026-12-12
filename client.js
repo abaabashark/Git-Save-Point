@@ -257,6 +257,7 @@ window.__ModuleLoader__.load({
         'recovery.files': '{n} 个文件',
         'recovery.detailLoading': '读取恢复点内容…',
         'recovery.legacy': '旧版恢复点（stash 快照）',
+        'recovery.legacyBytes': '旧恢复点没有保存原始字节。还原后的正文或换行可能与当时不同。',
         'initRepo.busy': '正在开启版本保护…',
         'done.selectedCleared': '',
       },
@@ -490,6 +491,7 @@ window.__ModuleLoader__.load({
         'recovery.files': '{n} files',
         'recovery.detailLoading': 'Reading snapshot…',
         'recovery.legacy': 'Legacy (stash) snapshot',
+        'recovery.legacyBytes': 'This older snapshot lacks the original bytes. Restored text or line endings may differ.',
         'initRepo.busy': 'Enabling version protection…',
         'done.selectedCleared': '',
       },
@@ -1109,6 +1111,7 @@ window.__ModuleLoader__.load({
       'rollback.backup': '正在创建安全恢复点…',
       'rollback.checkout': '正在写回目标版本…',
       'rollback.prune': '正在清理多余文件（{done}/{total}）…',
+      'rollback.retained': '清理移走的文件保留在 {dir}。如果编辑器仍在写入，请停止编辑，按 manifest.json 的路径和编号核对原件，再复制到仓库外。',
       'rollback.commit': '正在保存读档结果…',
       'rollback.refresh': '正在刷新仓库状态…',
       'busy.saved': '已存档',
@@ -1159,6 +1162,7 @@ window.__ModuleLoader__.load({
       'rollback.backup': 'Creating a recovery point…',
       'rollback.checkout': 'Restoring the selected version…',
       'rollback.prune': 'Cleaning up extra files ({done}/{total})…',
+      'rollback.retained': 'Files moved during cleanup are kept in {dir}. If an editor is still writing, stop editing, match paths to numbered files in manifest.json and copy the files outside the repository.',
       'rollback.commit': 'Saving the restored version…',
       'rollback.refresh': 'Refreshing repository status…',
       'busy.saved': 'Saved',
@@ -1925,7 +1929,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 .gsp-conflict-guide{margin:8px 0;padding:8px 12px;border-radius:var(--gsp-radius-card);background:color-mix(in srgb, var(--gsp-warn) 10%, var(--gsp-surface))}
 .gsp-note{font-size:12px;color:var(--gsp-text2);padding:4px 2px}
 .gsp-hist{padding:0 4px}
-.gsp-hist .gsp-err{overflow-wrap:anywhere}
+.gsp-hist .gsp-err,.gsp-hist .gsp-note,.gsp-runresult .gsp-err,.gsp-runresult .gsp-note{overflow-wrap:anywhere}
 .gsp-hist-item{background:var(--gsp-surface);border-radius:var(--gsp-radius-card);margin-bottom:8px;overflow:hidden}
 .gsp-hist-row{display:flex;align-items:center;gap:8px;padding:12px 12px;cursor:pointer}
 .gsp-hist-row:hover{background:var(--gsp-elevated)}
@@ -4365,6 +4369,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const r = (out.result || {})
       const logs = (out.logs || []).filter(line => line.cmd || line.stderr || line.stdout)
       const notes = []
+      if (r.cleanup?.directory && !r.cleanup.affected.length) notes.push(h('div', { className: 'gsp-note', key: 'retained' },
+        fmt(t, 'rollback.retained', { dir: r.cleanup.directory })))
       if (out.completed?.length) {
         notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'commits' },
           fmt(t, 'agent.savedGroups', { n: out.completed.length }),
@@ -5082,9 +5088,16 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             // A missing response may still have created a reference. Recheck before repeating the write.
             setNotice(missingReceipt(out) ? { text: fmt(t, 'busy.network'), check: true, error: true }
               : { text, retry: !id, error: true })
+            if (out?.applied?.cleanup) {
+              onMutated()
+              await load()
+            }
             return
           }
-          if (id) onMutated()
+          if (id) {
+            if (out.applied?.cleanup?.directory) setNotice({ text: fmt(t, 'rollback.retained', { dir: out.applied.cleanup.directory }) })
+            onMutated()
+          }
           else setList(prev => [...(prev || []).filter(r => r.id !== out.recovery.id), out.recovery])
           await load()
         } finally {
@@ -5122,6 +5135,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               [r.kind === 'stash' && fmt(t, 'recovery.legacy'),
                 r.createdAt && fmt(t, 'recovery.at', { time: shortDate(r.createdAt) })].filter(Boolean).join(' · '))),
           h('div', { className: 'gsp-hist-detail' },
+            r.format === undefined ? h('div', { className: 'gsp-note' }, fmt(t, 'recovery.legacyBytes')) : null,
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('button', { className: 'gsp-btn gsp-go', disabled: !!busyId, onClick: () => writeRecovery(r.id) },
                 busyId === r.id ? fmt(t, 'recovery.restoring') : fmt(t, 'recovery.restore')),
@@ -6886,7 +6900,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       const outcome = (out, actionKey, input) => {
         const failed = out && out.failed
-        const errorText = (failed && (failed.error || failed.message)) || out?.message || out?.error?.message || out?.error || ''
+        const errorText = (failed && (failed.error || failed.message)) || out?.message || out?.result?.error || out?.error?.message || out?.error || ''
         return {
           ...(out || {}),
           ok: !!(out && out.ok),
@@ -7053,7 +7067,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (st.snap?.root !== root) return
         if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
         if (out && out.ok) {
-          setAgentNote({ ok: true, text: fmt(t, 'agent.restored') })
+          const dir = out.applied?.cleanup?.directory
+          setAgentNote({ ok: true, text: fmt(t, 'agent.restored') + (dir ? ' ' + fmt(t, 'rollback.retained', { dir }) : '') })
           onMutated()
         } else {
           const stale = out?.error === 'stale-agent-recovery'
@@ -7240,7 +7255,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
-        onRetry: result._actionKey && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
+        onRetry: result._actionKey && !result.result?.cleanup && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
           ? () => {
             setResult(null)
             if (SYNC_ACTIONS.has(result._actionKey) || DRAFT_ACTIONS[result._actionKey] ||

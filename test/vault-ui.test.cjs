@@ -42,6 +42,7 @@ for (const lang of ['zh', 'en']) for (const gitMode of [false, true]) {
     assert.equal(git('show', ':draft.txt'), 'staged\n')
     assert.deepEqual(rows().map(r => r.props.key), [refs()[0].split('/').pop()])
     assert.ok(rows()[0].text.includes(t('recovery.source.manual')))
+    assert.ok(!rows()[0].text.includes(t('recovery.legacyBytes')))
   })
 }
 
@@ -81,6 +82,7 @@ test('20/28 旧清单中同 ID 的无日期记录可见一次，合并中还原�
     assert.throws(() => git('merge', 'incoming-change'))
   })
   assert.deepEqual(rows().map(r => r.props.key), ['old'])
+  assert.ok(rows()[0].text.includes(t('recovery.legacyBytes')))
   const marker = git('rev-parse', 'MERGE_HEAD')
   const stages = git('ls-files', '-u')
   assert.equal(stages.trim().split('\n').length, 3)

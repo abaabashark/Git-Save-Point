@@ -60,6 +60,24 @@ test('AI 分组仅提交所选文件，未选文件的独立暂存版本同时�
   assert.equal(git('show', out.recovery.indexTree + ':a.txt'), 'INDEX-ONLY\n')
 })
 
+test('03 AI 分组按属性提交 LF，保护点另存原始混合行尾及独立暂存内容', async t => {
+  const { git, write, read, save } = await setup(t)
+  write('.gitattributes', 'a.txt text eol=lf\n')
+  git('add', '.gitattributes')
+  git('commit', '-qm', 'attributes')
+  write('a.txt', 'staged\n')
+  git('add', 'a.txt')
+  const work = Buffer.from('工作区\r\n第二行\n')
+  write('a.txt', work)
+  const out = await save('a.txt')
+  assert.ok(out.ok, JSON.stringify(out.failed))
+  assert.equal(git('show', 'HEAD:a.txt'), '工作区\n第二行\n')
+  assert.equal(git('rev-parse', 'HEAD^{tree}').trim(), out.recovery.tree)
+  assert.equal(git('show', out.recovery.ref + '^2:a.txt'), 'staged\n')
+  assert.deepEqual(Buffer.from(git('show', out.recovery.rawTree + ':a.txt')), work)
+  assert.deepEqual(read('a.txt'), work)
+})
+
 for (const problem of ['missing-file', 'rejected-commit', 'failed-backup']) {
   test('AI 分组失败后保留 HEAD、暂存区和工作区原内容 · ' + problem, async t => {
     const { git, write, read, head, save, hook } = await setup(t)

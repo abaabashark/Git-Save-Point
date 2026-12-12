@@ -11,6 +11,9 @@ const ENV_BASE = { ...process.env, LC_ALL: 'C', GIT_OPTIONAL_LOCKS: '0' }
 
 /** Bare-Node spawn adapter: argv[0] is the executable. Resolves {code, stdout, stderr}. */
 function nodeSpawn(argv, opts = {}) {
+  if (opts.input !== undefined || opts.onStdout) {
+    return require('../lib/git-exec.cjs').defaultSpawn(argv, opts)
+  }
   return new Promise((resolve, reject) => {
     if (!Array.isArray(argv) || argv.length === 0) {
       reject(new TypeError('nodeSpawn: argv must be a non-empty array'))
