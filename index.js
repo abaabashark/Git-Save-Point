@@ -28,7 +28,9 @@ const { metadataPath } = require('./lib/storage-names.cjs')
 const GINTENT = require('./lib/intent.cjs')
 const GMSG = require('./lib/commit-message.cjs')
 const GCONFLICT = require('./lib/conflict.cjs')
+const guard = require('./lib/write-guard.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
+const { commitGroup } = require('./lib/commit-group.cjs')
 const GSAFETY = require('./lib/safety-scan.cjs')
 const GSTYLE = require('./lib/commit-style.cjs')
 
@@ -432,15 +434,16 @@ export function apply(ctx, config = {}) {
   // ── Conflict helpers ────────────────────────────────────────────────────
 
   function readWorkspaceFile(cwd, relPath) {
-    const abs = within(cwd, relPath)
+    const abs = guard.validPath(relPath) && within(cwd, relPath)
     if (!abs) return { ok: false, error: 'bad-path', message: '这个路径不在仓库里，已忽略。' }
     try {
-      const stat = fs.statSync(abs)
+      guard.checkFile(cwd, relPath)
+      const stat = fs.lstatSync(abs)
       if (!stat.isFile()) return { ok: false, error: 'not-file', message: '这不是一个文件。' }
       if (stat.size > 2 * 1024 * 1024) {
         return { ok: false, error: 'too-large', message: '文件太大了（超过 2MB），冲突工具只处理普通源码文件。' }
       }
-      const text = fs.readFileSync(abs, 'utf8')
+      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(abs))
       return { ok: true, path: relPath, abs, text }
     } catch (err) {
       return { ok: false, error: 'read', message: messageOf(err) }
@@ -448,14 +451,56 @@ export function apply(ctx, config = {}) {
   }
 
   function writeWorkspaceFile(abs, text) {
-    const tmp = `${abs}.gsp-${process.pid}.tmp`
+    const tmp = `${abs}.gsp-${randomUUID()}.tmp`
     try {
-      fs.writeFileSync(tmp, text, 'utf8')
+      fs.writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' })
       fs.renameSync(tmp, abs)
       return { ok: true }
     } catch (err) {
-      try { fs.rmSync(tmp, { force: true }) } catch { /* best effort */ }
+      try { if (err.code !== 'EEXIST') fs.rmSync(tmp, { force: true }) } catch { /* best effort */ }
       return { ok: false, error: messageOf(err) }
+    }
+  }
+
+  async function writeConflict(entry, file, result, ai = false) {
+    const { cwd, executor } = entry
+    const fail = (error, message, extra) => ({ ok: false, cwd, path: file.path, error, message, ...extra })
+    if (result.reason === 'unclosed') {
+      return fail('unclosed', file.path + ' 第 ' + result.startLine + ' 行开始的冲突缺少结束标记 >>>>>>>，请先检查原文。',
+        { startLine: result.startLine, blockId: result.blockId, applied: [], failed: result.failed })
+    }
+    if (!result.ok || result.rounds === 0 || !result.text.isWellFormed()) {
+      return fail(result.reason || 'no-applied', '无法安全应用冲突选择，请刷新后重试。', { applied: [], failed: result.failed })
+    }
+    try {
+      return await guard.withLockedIndex(executor, async env => {
+        const rows = await guard.git(executor,
+          ['ls-files', '--stage', '--others', '--exclude-standard', '-z', '--', file.path], { env })
+        const entries = rows.split('\0')
+        if (entries.pop() !== '' || !entries.length || entries.some(r =>
+          r !== file.path && r.slice(r.indexOf('\t') + 1) !== file.path)) {
+          return fail('bad-path', '文件已被忽略或无法确认路径，已停止写入。')
+        }
+        // 手动选择可直接解决 Git 的未合并条目。普通文件的独立暂存版及 AI 写回必须先保护。
+        const unmerged = entries.some(r => /^\d+ [a-f0-9]+ [123]\t/.test(r) && r !== file.path)
+        let recovery = null
+        if (ai || !unmerged) {
+          const protect = await GINTENT.makeRecovery(executor, {
+            label: (ai ? 'AI 解决冲突前：' : '解决冲突前：') + file.path, source: 'auto',
+          })
+          if (!protect.ok) return fail('recovery-failed', '无法备份，已停止写入。' + protect.reason +
+            (unmerged ? '可以手动选择要保留的内容。' : ''))
+          recovery = protect.recovery
+        }
+        const current = readWorkspaceFile(cwd, file.path)
+        if (!current.ok || current.text !== file.text) return fail('changed', '冲突文件已变化，请刷新后重试。')
+        const written = writeWorkspaceFile(file.abs, result.text)
+        if (!written.ok) return fail('write', written.error)
+        if (result.remaining === 0) await guard.git(executor, ['add', '--', file.path], { env })
+        return { ok: true, recovery }
+      })
+    } catch (err) {
+      return fail('conflict-write', messageOf(err))
     }
   }
 
@@ -587,7 +632,7 @@ export function apply(ctx, config = {}) {
     if (!snapshot.repo) return { ok: false, cwd, error: 'not-repo', message: snapshot.plain || '当前目录不是 Git 仓库。' }
     let prompt = ''
     if (kind === 'smartConflict') {
-      let targetPath = String(body.path || '').trim()
+      let targetPath = body.path
       if (!targetPath) {
         const first = ((snapshot && snapshot.entries) || [])
           .find(item => item && item.state === 'conflict')
@@ -602,7 +647,7 @@ export function apply(ctx, config = {}) {
       if (!parsed.count) {
         return { ok: false, cwd, error: 'no-conflicts', message: '这个文件里没有冲突块。' }
       }
-      request.path = GPROPOSALS.normalizeRelPath(file.path)
+      request.path = file.path
       prompt = GPROPOSALS.buildSmartConflictPrompt({
         cwd,
         path: file.path,
@@ -856,7 +901,7 @@ export function apply(ctx, config = {}) {
         if (action !== expectedProposalAction(pending) && !READ_TOOL_ACTIONS.has(action)) {
           return { ok: false, error: 'wrong-action', message: '这个工具操作与面板请求的任务类型不符。' }
         }
-        if (action === 'propose_conflict_resolution' && GPROPOSALS.normalizeRelPath(args.path) !== pending.path) {
+        if (action === 'propose_conflict_resolution' && args.path !== pending.path) {
           return { ok: false, error: 'wrong-path', message: '这条冲突提议的文件与面板所选文件不符。' }
         }
       } else if (Array.from(agentRequests.values()).some(r => r.sessionId === sessionId && action === expectedProposalAction(r))) {
@@ -981,7 +1026,7 @@ export function apply(ctx, config = {}) {
           }
         }
         case 'propose_conflict_resolution': {
-          const file = readWorkspaceFile(cwd, String(args?.path || ''))
+          const file = readWorkspaceFile(cwd, args?.path)
           if (!file.ok) return { ok: false, cwd, ...file }
           const normalized = GPROPOSALS.normalizeConflictProposal(file.path, file.text, args)
           if (!normalized.ok) {
@@ -1113,69 +1158,50 @@ export function apply(ctx, config = {}) {
           })
         })
       : []
-    const snapshot = await service.snapshot()
+    if (isMerging) {
+      return { ok: false, cwd, error: 'in-progress', message: '请先完成当前合并、变基或拣选，再执行分组存档。' }
+    }
     const protect = await GINTENT.makeRecovery(executor, {
       label: 'AI 智能存档前保护点',
       source: 'auto',
     })
+    if (!protect.ok || !protect.recovery?.indexTree || !protect.recovery.tree) {
+      const message = protect.reason === 'nothing-to-save'
+        ? '当前没有可存档的改动，请重新检查方案。'
+        : '无法建立存档前保护点，已停止提交。' + (protect.reason || '')
+      return { ok: false, cwd, error: 'recovery-failed', message }
+    }
     const logs = []
     const completed = []
     const skipped = []
     let failed = null
     let needsConfig = null
     let remainingGroups = []
-    // 空仓库第一笔提交成功后 HEAD 就存在了，后续组必须改用 reset，绝不能
-    // 再 rm --cached（那会把上一组刚提交的文件从索引里删掉）。
-    let hasHead = !(snapshot.emptyRepo || !snapshot.head)
+    let head = protect.recovery.head
     for (let index = 0; index < groups.length; index += 1) {
       const group = groups[index]
-      if (!isMerging) {
-        const reset = hasHead
-          ? await executor.runSafe(['reset', '-q'])
-          : await executor.runSafe(['rm', '-r', '--cached', '-q', '--ignore-unmatch', '--', '.'])
-        if (!reset.ok) {
-          failed = failureOf(group, reset, '重置暂存区失败')
-          needsConfig = failed.needsConfig
-          remainingGroups = groups.slice(index)
-          break
-        }
-      }
-      const staged = await executor.runSafe(['add', '-A', '--', ...group.paths])
-      if (!staged.ok) {
-        failed = failureOf(group, staged, '暂存文件失败')
+      let result
+      try {
+        result = await commitGroup(executor, group, protect.recovery, head)
+      } catch (error) {
+        failed = failureOf(group, { error }, '提交失败')
         needsConfig = failed.needsConfig
         remainingGroups = groups.slice(index)
         break
       }
-      const names = await executor.runSafe(['diff', '--cached', '--name-only'])
-      if (!names.ok) {
-        failed = failureOf(group, names, '读取暂存区失败')
-        needsConfig = failed.needsConfig
-        remainingGroups = groups.slice(index)
-        break
-      }
-      if (!String(names.stdout || '').trim()) {
+      if (!result) {
         skipped.push({ message: group.message, paths: group.paths, reason: 'nothing-to-commit' })
         logs.push({ group: group.message, skipped: true })
         continue
       }
-      const commit = await executor.runSafe(['commit', '-m', group.message])
-      if (!commit.ok) {
-        failed = failureOf(group, commit, '提交失败')
-        needsConfig = failed.needsConfig
-        remainingGroups = groups.slice(index)
+      head = result.hash
+      completed.push({ message: group.message, paths: group.paths, hash: head })
+      logs.push({ group: group.message, hash: head })
+      if (result.error) {
+        failed = failureOf(group, null, result.error)
+        remainingGroups = groups.slice(index + 1)
         break
       }
-      let hash = ''
-      try {
-        const head = await executor.runSafe(['rev-parse', 'HEAD'])
-        hash = head.ok ? String(head.stdout || '').trim() : ''
-      } catch {
-        hash = ''
-      }
-      completed.push({ message: group.message, paths: group.paths, hash })
-      logs.push({ group: group.message, hash })
-      hasHead = true
     }
 
     const remaining = [...untouched, ...remainingGroups]
@@ -1345,26 +1371,18 @@ export function apply(ctx, config = {}) {
           truncated: file.text.length > 20000,
         }
       }
-      case 'resolveConflict': {
-        const file = readWorkspaceFile(cwd, String(body.path ?? ''))
-        if (!file.ok) return { ok: false, cwd, ...file }
-        const resolved = GCONFLICT.resolveBlock(file.text, body.blockId, String(body.choice || 'ours'))
-        if (!resolved.ok) return { ok: false, cwd, error: resolved.reason }
-        const written = writeWorkspaceFile(file.abs, resolved.text)
-        if (!written.ok) return { ok: false, cwd, error: 'write', message: written.error }
-        if (resolved.remaining === 0) await executor.runSafe(['add', '--', file.path])
-        hub.bump('conflict')
-        return { ok: true, cwd, path: file.path, remaining: resolved.remaining, resolved: resolved.resolved }
-      }
+      case 'resolveConflict':
       case 'resolveAllConflicts': {
-        const file = readWorkspaceFile(cwd, String(body.path ?? ''))
+        const file = readWorkspaceFile(cwd, body.path)
         if (!file.ok) return { ok: false, cwd, ...file }
-        const all = GCONFLICT.resolveAll(file.text, String(body.choice || 'ours'))
-        const written = writeWorkspaceFile(file.abs, all.text)
-        if (!written.ok) return { ok: false, cwd, error: 'write', message: written.error }
-        if (all.remaining === 0) await executor.runSafe(['add', '--', file.path])
+        const choice = String(body.choice || 'ours')
+        const result = action === 'resolveConflict'
+          ? GCONFLICT.resolveBlock(file.text, body.blockId, choice)
+          : GCONFLICT.resolveAll(file.text, choice)
+        const written = await writeConflict(entry, file, result)
+        if (!written.ok) return written
         hub.bump('conflict')
-        return { ok: true, cwd, path: file.path, remaining: all.remaining, rounds: all.rounds }
+        return { ...written, cwd, path: file.path, remaining: result.remaining, resolved: result.resolved, rounds: result.rounds }
       }
       case 'checkpoint': {
         const result = await GINTENT.makeRecovery(executor, {
@@ -1502,14 +1520,13 @@ export function apply(ctx, config = {}) {
       }
       case 'restoreFile': {
         const hash = String(body.hash ?? '')
-        const filePath = String(body.path ?? '')
-        const protect = await GINTENT.makeRecovery(executor, { label: '还原文件前：' + filePath })
-        const restored = await service.restoreFile(hash, filePath)
+        const restored = await service.restoreFile(hash, body.path)
+        if (!restored.ok) return { ok: false, cwd, restored, error: restored.error, message: restored.plain }
         hub.bump('restore-file')
         const fresh = await service.snapshot()
         return {
           ok: !!restored.ok, cwd, restored, snapshot: fresh,
-          recoveryId: protect && protect.recovery ? protect.recovery.id : null,
+          recoveryId: restored.recoveryId,
         }
       }
       case 'undoLastSave': {
@@ -1677,6 +1694,10 @@ export function apply(ctx, config = {}) {
             error: plan.error || 'bad-plan', plan,
           }
         }
+        if (body.previewScripts !== undefined && ['restore', 'revert', 'discard'].includes(actionKey) &&
+            JSON.stringify(body.previewScripts) !== JSON.stringify(plan.scripts)) {
+          return { ok: false, cwd, result: { ok: false, error: '文件跟踪状态已变化，请重新确认。' }, logs: [], plan, snapshot }
+        }
         const logs = []
         const result = await GINTENT.executePlan(executor, plan, {
           confirmed,
@@ -1703,7 +1724,7 @@ export function apply(ctx, config = {}) {
       }
       case 'applyConflictProposal': {
         const id = String(body.id || '')
-        const file = readWorkspaceFile(cwd, String(body.path || ''))
+        const file = readWorkspaceFile(cwd, body.path)
         if (!file.ok) return { ok: false, cwd, ...file }
         const decisions = Array.isArray(body.decisions) ? body.decisions : []
         if (decisions.length === 0) {
@@ -1715,21 +1736,10 @@ export function apply(ctx, config = {}) {
         if (id && (queued?.kind !== 'conflict' || queued.path !== file.path)) {
           return { ok: false, cwd, error: 'not-found', message: '当前会话和文件没有这条冲突提议。' }
         }
-        const protect = await GINTENT.makeRecovery(executor, {
-          label: `AI 解决冲突前：${file.path}`,
-          source: 'auto',
-        })
         const result = GCONFLICT.resolveBlocks(file.text, decisions)
-        if (result.applied.length === 0) {
-          return {
-            ok: false, cwd, path: file.path, error: 'no-applied',
-            applied: [], failed: result.failed, remaining: result.remaining,
-          }
-        }
-        const written = writeWorkspaceFile(file.abs, result.text)
-        if (!written.ok) return { ok: false, cwd, error: 'write', message: written.error }
+        const written = await writeConflict(entry, file, result, true)
+        if (!written.ok) return written
         if (result.remaining === 0) {
-          await executor.runSafe(['add', '--', file.path])
           queue.items = queue.items.filter(
             proposal => !(proposal.kind === 'conflict' && proposal.path === file.path),
           )
@@ -1746,7 +1756,7 @@ export function apply(ctx, config = {}) {
         return {
           ok: result.failed.length === 0, cwd, path: file.path,
           applied: result.applied, failed: result.failed, remaining: result.remaining,
-          recovery: protect?.recovery || null, snapshot: fresh,
+          recovery: written.recovery, snapshot: fresh,
         }
       }
       case 'applyActionProposal': {
@@ -1765,6 +1775,10 @@ export function apply(ctx, config = {}) {
             ok: false, cwd, needInput: true, missing: plan.missing || [],
             error: plan.error || 'bad-plan', plan,
           }
+        }
+        if (proposal.plan?.scripts && ['restore', 'revert', 'discard'].includes(proposal.actionKey) &&
+            JSON.stringify(proposal.plan.scripts) !== JSON.stringify(plan.scripts)) {
+          return { ok: false, cwd, error: 'stale-plan', message: '文件跟踪状态已变化，请重新确认。' }
         }
         const result = await GINTENT.executePlan(executor, plan, { confirmed: true })
         if (result.ok) removeProposal(queue, id)

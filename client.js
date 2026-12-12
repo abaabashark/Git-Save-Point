@@ -95,9 +95,9 @@ window.__ModuleLoader__.load({
         'history.you': '（你）',
         'history.loadingDetail': '正在读取改动…',
         'history.rollback': '读档',
-        'history.rollback.git': 'checkout <hash> -- .',
+        'history.rollback.git': 'checkout-index',
         'history.rollbackSave': '读档并新建存档',
-        'history.rollbackSave.git': 'checkout + commit',
+        'history.rollbackSave.git': 'checkout-index + commit',
         'actions.save': '保存当前进度（存档）',
         'actions.save.git': '提交 Commit',
         'actions.quickSave': '快速存档',
@@ -295,9 +295,9 @@ window.__ModuleLoader__.load({
         'history.you': '(you)',
         'history.loadingDetail': 'Loading changes…',
         'history.rollback': 'Load save',
-        'history.rollback.git': 'checkout <hash> -- .',
+        'history.rollback.git': 'checkout-index',
         'history.rollbackSave': 'Load and create a new save',
-        'history.rollbackSave.git': 'checkout + commit',
+        'history.rollbackSave.git': 'checkout-index + commit',
         'actions.save': 'Save progress (checkpoint)',
         'actions.save.git': 'Commit',
         'actions.quickSave': 'Quick save',
@@ -447,6 +447,7 @@ window.__ModuleLoader__.load({
       'nl.danger': '这条指令会改动文件，执行前请看一遍下面的真实命令。',
       'nl.needInput': '这条指令还缺点信息，我先打开确认卡片让你补全。',
       'conflict.resolveTitle': '这个文件有 {n} 处冲突，挑一边保留即可',
+      'conflict.unclosed': '第 {n} 行开始的冲突缺少结束标记 >>>>>>>。请先在编辑器里检查并补全标记。',
       'conflict.block': '冲突 {n}',
       'conflict.oursLabel': '我的',
       'conflict.theirsLabel': '对方',
@@ -489,6 +490,7 @@ window.__ModuleLoader__.load({
       'nl.danger': 'This will touch files — read the real command below first.',
       'nl.needInput': 'A few details are missing; opening the confirm card for you.',
       'conflict.resolveTitle': '{n} conflict(s) in this file — pick a side to keep',
+      'conflict.unclosed': 'The conflict starting on line {n} is missing its >>>>>>> end marker. Check the file in your editor before resolving it.',
       'conflict.block': 'Conflict {n}',
       'conflict.oursLabel': 'Mine',
       'conflict.theirsLabel': 'Theirs',
@@ -628,6 +630,7 @@ window.__ModuleLoader__.load({
       'home.files.restore.git': 'restore 旧版',
       'home.files.discard': '丢弃改动',
       'home.files.discard.git': 'restore 丢弃',
+      'home.files.ignoredHint': '请先取消勾选已忽略的文件，再恢复或丢弃改动。',
       'home.files.none': '没有改动，工作区是干净的',
       'home.files.ctx': '勾选要打包进本次存档的文件（其余保持不动）',
       'home.branch.current': '当前分支',
@@ -854,6 +857,7 @@ window.__ModuleLoader__.load({
       'home.files.restore.git': 'restore old version',
       'home.files.discard': 'Discard changes',
       'home.files.discard.git': 'restore discard',
+      'home.files.ignoredHint': 'Deselect ignored files before restoring or discarding changes.',
       'home.files.none': 'No changes — the working tree is clean',
       'home.files.ctx': 'Tick the files to pack into this save (others stay put)',
       'home.branch.current': 'Current branch',
@@ -2040,9 +2044,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer.openCopy': '从此处开新副本',
         'graph.drawer.openCopy.git': 'git checkout -b',
         'graph.drawer.load': '读档',
-        'graph.drawer.load.git': 'git checkout {hash} -- .',
+        'graph.drawer.load.git': 'read-tree {hash} + checkout-index',
         'graph.drawer.loadSave': '读档并新建存档',
-        'graph.drawer.loadSave.git': 'checkout + commit',
+        'graph.drawer.loadSave.git': 'checkout-index + commit',
         'graph.drawer.loadHint': '读档会把文件恢复到所选版本。',
         'graph.drawer.keepCurrentSave': '当前存档 #{n} 和其他已有存档都会保留。',
         'graph.drawer.keepSaves': '所有已有存档都会保留。',
@@ -2153,9 +2157,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         'graph.drawer.openCopy': 'New save slot from here',
         'graph.drawer.openCopy.git': 'git checkout -b',
         'graph.drawer.load': 'Load save',
-        'graph.drawer.load.git': 'git checkout {hash} -- .',
+        'graph.drawer.load.git': 'read-tree {hash} + checkout-index',
         'graph.drawer.loadSave': 'Load and create a new save',
-        'graph.drawer.loadSave.git': 'checkout + commit',
+        'graph.drawer.loadSave.git': 'checkout-index + commit',
         'graph.drawer.loadHint': 'Loading restores your files to the selected version.',
         'graph.drawer.keepCurrentSave': 'Your current save #{n} and all other saves will be kept.',
         'graph.drawer.keepSaves': 'All existing saves will be kept.',
@@ -2693,6 +2697,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     function DiffView({ diff, path, onBack, t, gitMode, mode, onDiffMode, canStage, api2, onMutated, proposal, onAgentTask, onApplyConflict, conflictData, onAskContext, branch }) {
       const [conf, setConf] = useState(conflictData || null)
       const [busy, setBusy] = useState(false)
+      const unclosed = conf?.blocks?.find(b => b.unclosed)
+      const disabled = busy || Boolean(unclosed)
       const aiDecisions = proposal && Array.isArray(proposal.decisions) ? proposal.decisions : []
       const aiFor = id => aiDecisions.find(d => Number(d.blockId) === Number(id)) || null
 
@@ -2714,8 +2720,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setBusy(true)
         const out = await api2('resolveConflict', { path, blockId, choice })
         setBusy(false)
-        if (!(out && out.ok)) return
         await loadConf()
+        if (!out?.ok) return
         if (onMutated) onMutated()
       }, [api2, busy, path, loadConf, onMutated])
 
@@ -2724,8 +2730,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setBusy(true)
         const out = await api2('resolveAllConflicts', { path, choice })
         setBusy(false)
-        if (!(out && out.ok)) return
         await loadConf()
+        if (!out?.ok) return
         if (onMutated) onMutated()
       }, [api2, busy, path, loadConf, onMutated])
 
@@ -2734,8 +2740,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         setBusy(true)
         const out = await onApplyConflict(payload)
         setBusy(false)
+        await loadConf()
         if (out && out.ok) {
-          await loadConf()
           if (onMutated) onMutated()
         }
         return out
@@ -2775,7 +2781,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
       // 冲突是"选择"，不是"报错"：每个块给三个按钮，选完立刻写回文件。
       const conflictCard = conf && conf.count > 0 ? h('div', { className: 'gsp-conflict-card' },
-        h('div', { className: 'gsp-cblock-head', style: { fontWeight: 600 } }, fmt(t, 'conflict.resolveTitle', { n: conf.count })),
+        unclosed
+          ? h('div', { className: 'gsp-err', role: 'alert' }, fmt(t, 'conflict.unclosed', { n: unclosed.startLine }))
+          : h('div', { className: 'gsp-cblock-head', style: { fontWeight: 600 } }, fmt(t, 'conflict.resolveTitle', { n: conf.count })),
         conf.blocks.map(b => h('div', { className: 'gsp-cblock', key: 'cb' + b.id },
           h('div', { className: 'gsp-cblock-head' },
             fmt(t, 'conflict.block', { n: (b.id || 0) + 1 }) + ' · L' + b.startLine + '–' + b.endLine),
@@ -2786,9 +2794,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             h('span', null, fmt(t, 'conflict.theirsLabel') + (b.theirsLabel ? '（' + b.theirsLabel + '）' : '') + '：'),
             h('span', { className: 'gsp-cprev' }, b.theirsPreview || '…')),
           h('div', { className: 'gsp-cbtns' },
-            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
-            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
-            h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'ours') }, fmt(t, 'conflict.keepOurs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'theirs') }, fmt(t, 'conflict.keepTheirs')),
+            h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolve(b.id, 'both') }, fmt(t, 'conflict.keepBoth'))),
           (() => {
             const d = aiFor(b.id)
             if (!d) return null
@@ -2802,20 +2810,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 : null,
               h('div', { className: 'gsp-cai-actions' },
                 h('button', {
-                  className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
+                  className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
                   onClick: () => applyAI({ id: proposal.id, path, decisions: [d] }),
                 }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAccept'))))
           })())),
         h('div', { className: 'gsp-cbtns' },
-          h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
-          h('button', { className: 'gsp-btn gsp-small', disabled: busy, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
+          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('ours') }, fmt(t, 'conflict.keepAllOurs')),
+          h('button', { className: 'gsp-btn gsp-small', disabled, onClick: () => resolveAll('theirs') }, fmt(t, 'conflict.keepAllTheirs')),
           h('button', {
-            className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
+            className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
             onClick: () => onAgentTask && onAgentTask('smartConflict', { path }),
           }, h(GspIcon, { name: 'sparkles', size: 14 }), tl(t, gitMode, 'diff.aiSuggest')),
           proposal && aiDecisions.length > 0
             ? h('button', {
-              className: 'gsp-btn gsp-small gsp-tone-ai', disabled: busy,
+              className: 'gsp-btn gsp-small gsp-tone-ai', disabled,
               onClick: () => applyAI({ id: proposal.id, path, decisions: aiDecisions }),
             }, h(GspIcon, { name: 'check', size: 14 }), fmt(t, 'diff.aiAcceptAll'))
             : null,
@@ -2940,6 +2948,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const [files, setFiles] = useState(null)
       const [openFile, setOpenFile] = useState(null)
       const [busyPath, setBusyPath] = useState(null)
+      const [restoreErr, setRestoreErr] = useState(null)
       const [tagName, setTagName] = useState('')
       const [tagErr, setTagErr] = useState('')
       const [undoAsk, setUndoAsk] = useState(false)
@@ -2980,6 +2989,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         let alive = true
         setFiles(null)
         setOpenFile(null)
+        setRestoreErr(null)
         api2('commitDetail', { hash }).then(out => {
           if (!alive) return
           setFiles((out && out.detail && out.detail.files) || [])
@@ -2989,11 +2999,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const num = '#' + saveNumber(row, total)
       const restoreOne = async (path) => {
         setBusyPath(path)
+        setRestoreErr(null)
         const out = await api2('restoreFile', { hash, path })
         setBusyPath(null)
         if (out && out.ok) {
           onRestored && onRestored(path, num)
           onMutated && onMutated()
+        } else {
+          setRestoreErr({ path, message: out?.message || out?.error?.message || fmt(t, 'agent.restoreFailed') })
         }
       }
       const createTag = async () => {
@@ -3251,8 +3264,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                 f.binary ? null : h('button', {
                   className: 'gsp-viewbtn gsp-small', type: 'button',
                   disabled: busyPath === f.path,
-                  onClick: (e) => { e.stopPropagation(); restoreOne(f.path) },
+                  onClick: (e) => { e.stopPropagation(); return restoreOne(f.path) },
                 }, busyPath === f.path ? fmt(t, 'common.loading') : fmt(t, 'graph.drawer.restoreFile'))),
+              restoreErr?.path === f.path ? h('div', { className: 'gsp-err', role: 'alert' }, restoreErr.message) : null,
               openFile === f.path && !f.binary
                 ? h(FileHistoryDiff, { api2, t, hash, path: f.path, parents: row.parents })
                 : null)))),
@@ -3709,6 +3723,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     // ── Phase 3: action flow (plan → confirm → execute → result) ───────────────
     // 立刻执行（无需确认）的动作：只读或只动索引/工作区、不丢内容。
     const IMMEDIATE = new Set(['stage', 'unstage', 'pull'])
+    const RESTORE_ACTIONS = new Set(['revert', 'restore', 'discard'])
 
     /** 面板内的小工具：把文本复制到剪贴板，返回是否成功（失败时 UI 给可全选文本框）。*/
     async function copyText(text) {
@@ -5747,6 +5762,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
 
     function FilesPanel({ id, t, gitMode, snap, showChangedOnly, onToggleChanged, selected, treeCtx, onStart, onOpenStash, onStashUnselected, latest, onOpenLatest }) {
       const hasSel = !!(selected && selected.size > 0)
+      // status may report only an ignored parent for files picked in an expanded directory.
+      const hasIgnored = hasSel && (snap?.entries || []).some(e => e.ignored &&
+        (selected.has(e.path) || (e.dir && [...selected].some(p => p.startsWith(e.path + '/')))))
+      const ignoredHint = hasIgnored ? fmt(t, 'home.files.ignoredHint') : undefined
       const summary = (snap && snap.summary) || {}
       const restCount = Math.max(0, (summary.changed || 0) - (selected ? selected.size : 0))
       const root = (snap && snap.tree) || { children: [] }
@@ -5778,8 +5797,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               h('span', { className: 'gsp-batchbar-n' }, fmt(t, 'home.files.ready', { n: selected.size, m: restCount })),
               h('button', { className: 'gsp-btn gsp-tone-save', onClick: () => onStart('stage', {}) }, tl(t, gitMode, 'home.files.stage')),
               h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: () => onStart('unstage', {}) }, tl(t, gitMode, 'home.files.unstage')),
-              h('button', { className: 'gsp-btn gsp-tone-warn', onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
-              h('button', { className: 'gsp-btn gsp-tone-danger', onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
+              h('button', { className: 'gsp-btn gsp-tone-warn', disabled: hasIgnored, title: ignoredHint, onClick: () => onStart('restore', {}) }, tl(t, gitMode, 'home.files.restore')),
+              h('button', { className: 'gsp-btn gsp-tone-danger', disabled: hasIgnored, title: ignoredHint, onClick: () => onStart('discard', {}) }, tl(t, gitMode, 'home.files.discard')),
               restCount > 0 && onStashUnselected ? h('button', { className: 'gsp-btn gsp-tone-neutral', onClick: onStashUnselected }, tl(t, gitMode, 'home.files.stashRest')) : null)
             : null),
         h('div', { className: 'gsp-file-tree' }, rows),
@@ -5979,10 +5998,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         refreshSnapshot(sessionId, 'mutation')
       }, [sessionId])
 
-      const executeAction = useCallback(async (actionKey, input, afterRemote) => {
+      const executeAction = useCallback(async (actionKey, input, afterRemote, previewScripts) => {
         const root = st.snap?.root
         setFlow(f => (f ? { ...f, busy: true } : f))
-        const out = await api2('execute', { actionKey, input, confirmed: true })
+        const out = await api2('execute', { actionKey, input, confirmed: true, previewScripts })
         if (st.snap?.root !== root) return
         if (afterRemote && out?.ok && out.result?.ok) {
           return executeAction(afterRemote.actionKey, afterRemote.input)
@@ -6492,13 +6511,18 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           ? applyAction({ id: flow.proposalId, input: flow.input || {} })
           : flow.actionKey === 'save'
             ? checkSafety(flow.input || {})
-            : executeAction(flow.actionKey, flow.input || {}, flow.afterRemote),
+            : executeAction(flow.actionKey, flow.input || {}, flow.afterRemote,
+              RESTORE_ACTIONS.has(flow.actionKey) ? flow.plan?.scripts : undefined),
       }) : null
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
         onRetry: result._actionKey && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
-          ? () => { setResult(null); return executeAction(result._actionKey, result._input || {}, result._afterRemote) }
+          ? () => {
+            setResult(null)
+            if (RESTORE_ACTIONS.has(result._actionKey)) return startAction(result._actionKey, result._input || {})
+            return executeAction(result._actionKey, result._input || {}, result._afterRemote)
+          }
           : null,
       }) : null
       const id = 'gsp-workbench-' + encodeURIComponent(sessionId || 'default')

@@ -85,19 +85,17 @@ describe('intent · buildPlan', { skip: !hasGit }, () => {
     assert.ok(/保存当前进度/.test(commit), commit)
   })
 
-  it('revert：对指定文件先取消暂存再恢复内容（两步等价语义）', () => {
+  it('revert：指定路径的暂存版和工作区一起恢复', () => {
     const plan = I.buildPlan('revert', { paths: ['a.txt'] }, snap)
     assert.deepStrictEqual(plan.scripts, [
-      'git restore --staged -- a.txt',
-      'git restore -- a.txt',
+      'git --literal-pathspecs restore --source=HEAD --staged --worktree -- a.txt',
     ])
   })
 
   it('revert：不带 paths 时恢复全部（不带危险通配可读）', () => {
     const plan = I.buildPlan('revert', {}, snap)
     assert.deepStrictEqual(plan.scripts, [
-      'git restore --staged -- .',
-      'git restore -- .',
+      'git --literal-pathspecs restore --source=HEAD --staged --worktree -- .',
     ])
   })
 
@@ -129,12 +127,12 @@ describe('intent · buildPlan', { skip: !hasGit }, () => {
     assert.strictEqual(bad.error, 'need-paths')
   })
 
-  it('rollback：生成 checkout <hash> -- . 计划且标记破坏性；坏 hash 报 need-hash', () => {
+  it('rollback：生成临时索引读档计划且标记破坏性；坏 hash 报 need-hash', () => {
     const plan = I.buildPlan('rollback', { hash: 'abcd1234' }, snap)
     assert.strictEqual(plan.ok, true)
-    // 回档 = checkout 该存档 + 清理之后新增的文件 + 回到"待确认态"（不自动提交）。
-    assert.strictEqual(plan.scripts[0], 'git checkout abcd1234 -- .')
-    assert.ok(/^git clean -fd/.test(plan.scripts[1]), plan.scripts[1])
+    // 工作区读档通过独立索引写出，不清空真实暂存区。
+    assert.match(plan.scripts[0], /read-tree abcd1234/)
+    assert.doesNotMatch(plan.scripts.join('\n'), /git (reset|clean|add -A)/)
     assert.strictEqual(plan.steps[1].internal, 'prune')
     assert.strictEqual(plan.destructive, true)
     assert.strictEqual(plan.title, '读档（abcd123）')
