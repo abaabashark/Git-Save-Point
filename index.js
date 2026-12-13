@@ -32,6 +32,7 @@ const GCONFLICT = require('./lib/conflict.cjs')
 const guard = require('./lib/write-guard.cjs')
 const GPROPOSALS = require('./lib/proposals.cjs')
 const { previewGroups, commitGroup } = require('./lib/commit-group.cjs')
+const { branchOf } = require('./lib/commit-ref.cjs')
 const savePlan = require('./lib/save-plan.cjs')
 const GSTYLE = require('./lib/commit-style.cjs')
 
@@ -911,11 +912,11 @@ export function apply(ctx, config = {}) {
     const draft = GINTENT.STASH_ACTIONS.includes(plan.action)
     const sync = plan.action === 'sync' || plan.action === 'push'
     if (!draft && !sync) return
-    if ((plan.action === 'stashDrop' || input.force) && body.confirmed !== true) {
+    if ((draft || input.force) && body.confirmed !== true) {
       return { ok: false, needConfirm: true, danger: GINTENT.isDangerous(plan.action, input) }
     }
-    if (draft && (!plan.ok || !input.oid || !input.ref || (proposal &&
-        (proposal.plan?.oid !== plan.oid || proposal.plan.ref !== plan.ref || proposal.plan.subject !== plan.subject)))) {
+    if (draft && (!plan.ok || !input.oid || !input.ref || !input.stashId || input.stashId !== plan.stashId || (proposal &&
+        (proposal.plan?.stashId !== plan.stashId || proposal.plan.oid !== plan.oid || proposal.plan.ref !== plan.ref || proposal.plan.subject !== plan.subject)))) {
       const message = plan.message || '草稿已失效，请刷新后重新选择。'
       return { ok: false, error: plan.error || 'stale-stash', message, result: { ok: false, error: message } }
     }
@@ -1304,13 +1305,18 @@ export function apply(ctx, config = {}) {
     if (isMerging) {
       return { ok: false, cwd, error: 'in-progress', message: '请先完成当前合并、变基或拣选，再执行分组存档。' }
     }
-    const stale = message => ({ ok: false, cwd, error: 'stale-proposal', message: message || '方案已变化，请重新生成存档方案。' })
+    const previous = commitReviews.get(queued)
+    const stale = async message => ({
+      ok: false, cwd, error: 'stale-proposal', message: message || '方案已变化，请重新生成存档方案。',
+      targetBranch: previous?.branch, actualBranch: await branchOf(executor).catch(() => null),
+      status: 'not-committed', completed: [], remaining: queued?.groups || groups,
+      nextStep: '请核对当前分支和版本后重新生成存档方案。',
+    })
     // 当前会话已有待审阅的方案时，省略 id 也不能绕过这份方案的版本校验。
     if (!requestedId && queue.items.some(item => item.kind === 'commits')) return stale()
     // 可整组勾选或修改说明。不能用相同 id 或说明替换路径，也不接受已完成的组重放。
     const key = group => group.paths.join('\0')
     const pending = new Map((queued?.groups || []).map(group => [key(group), group]))
-    const previous = commitReviews.get(queued)
     if (queued && (!previous || previous.error || groups.some(group => !pending.has(key(group))))) {
       return stale(previous?.error)
     }
@@ -1351,6 +1357,7 @@ export function apply(ctx, config = {}) {
         result = await commitGroup(executor, group, protect.recovery, head, preview)
       } catch (error) {
         failed = failureOf(group, { error }, '提交失败')
+        failed.committed = false
         needsConfig = failed.needsConfig
         break
       }
@@ -1361,10 +1368,12 @@ export function apply(ctx, config = {}) {
         continue
       }
       head = result.hash
-      completed.push({ message: group.message, paths: result.paths, renames: group.renames, hash: head })
+      completed.push({ message: group.message, paths: result.paths, renames: group.renames, hash: head,
+        branch: result.branch, synced: result.synced })
       logs.push({ group: group.message, hash: head })
       if (result.error) {
         failed = failureOf(group, null, result.error)
+        failed.committed = true
         break
       }
     }
@@ -1388,6 +1397,11 @@ export function apply(ctx, config = {}) {
     const fresh = await service.snapshot()
     return {
       ok: !failed, cwd, completed, skipped, failed,
+      targetBranch: preview.branch, actualBranch: await branchOf(executor).catch(() => null),
+      status: failed?.committed ? 'committed-unsynced' : !failed ? 'complete' : completed.length ? 'partial' : 'not-committed',
+      nextStep: !failed ? null : failed.committed
+        ? '请先核对已生成的提交及暂存内容，不要重复提交已完成的组。'
+        : '请核对分支和文件，处理报错后只重试剩余组。',
       remaining, needsConfig, logs,
       recovery: protect?.recovery || null,
       snapshot: fresh,
@@ -1415,7 +1429,7 @@ export function apply(ctx, config = {}) {
     try {
       const result = await GINTENT.executePlan(entry.executor, plan, options)
       if (proposal && result.code === 'save-risk') return { result }
-      if (proposal && result.ok) removeProposal(queue, proposal.id)
+      if (proposal && (result.ok || result.applied)) removeProposal(queue, proposal.id)
       entry.hub.bump('execute')
       options.onProgress?.({ phase: 'refresh' })
       return { result, fresh: await entry.service.snapshot() }
@@ -2018,7 +2032,7 @@ export function apply(ctx, config = {}) {
         return { ok: !stashes.error, cwd, stashes }
       }
       case 'stashDetail': {
-        const detail = await service.stashDetail(String(body.ref ?? 'stash@{0}'), body.oid, body.subject)
+        const detail = await service.stashDetail(String(body.ref ?? 'stash@{0}'), body.oid, body.subject, body.stashId)
         return { ok: !detail.error, cwd, detail }
       }
       case 'repoConfig': {

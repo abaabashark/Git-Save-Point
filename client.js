@@ -179,7 +179,8 @@ window.__ModuleLoader__.load({
         'stash.busy': '草稿箱正在操作，请刷新后重试。',
         'stash.count': '将收起以下 {n} 项，其他文件及其暂存内容保留在原处。',
         'stash.auto': 'Git Save Point 草稿',
-        'stash.kept': '改动已放回，草稿编号已变化，未删除草稿。',
+        'stash.kept': '改动已放回，未能删除草稿。请核对刷新后的列表，仅重新确认删除，勿重复放回。',
+        'stash.retryDrop': '重新确认删除',
         'stash.dropRisk': '删除后无法从草稿箱找回这条记录。改动不会放回项目。',
         'stash.index': 'Git 另存的暂存区差异，可能包含当时留在工作区的文件',
         'stash.scope': '下方显示草稿相对原提交的内容。按文件收起时，未选文件和它们的暂存内容保留在原处。',
@@ -413,7 +414,8 @@ window.__ModuleLoader__.load({
         'stash.busy': 'Another draft operation is in progress. Refresh and try again.',
         'stash.count': 'Stash these {n} paths. Other files and their staged changes stay in place.',
         'stash.auto': 'Git Save Point draft',
-        'stash.kept': 'The changes were restored. The draft number changed, so no draft was dropped.',
+        'stash.kept': 'Changes were restored, but the drop did not finish. Check the refreshed list and confirm only the drop. Do not apply again.',
+        'stash.retryDrop': 'Review drop',
         'stash.dropRisk': 'This permanently removes the draft from the list without restoring its changes.',
         'stash.index': 'Staged changes saved by Git. Some files may have stayed in the project.',
         'stash.scope': 'Changes are shown against the original commit. When you stash selected files here, other files and their staged changes stay in place.',
@@ -1130,6 +1132,10 @@ window.__ModuleLoader__.load({
       'agent.chatSent': '请求已送达，分析结果会显示在当前对话。',
       'agent.deliveryFailed': '发送失败：{reason}',
       'agent.savedGroups': '已存档 {n} 组',
+      'agent.saveBranches': '审阅分支 {target} · 当前分支 {current}',
+      'agent.unknownBranch': '游离或无法确认',
+      'agent.groupStopped': '本组未提交。请核对分支和文件，处理报错后只重试剩余组。',
+      'agent.groupUnsynced': '本组已提交，暂存区未同步。请先核对分支和暂存内容，不要重复提交已完成的组。',
       'agent.skippedGroups': '{n} 组文件已无改动',
       'agent.verifyResult': '未收到提交回执。请查看存档历史确认结果。{reason}',
       'agent.proposalClosed': '当前没有待审阅的 AI 方案。',
@@ -1181,6 +1187,10 @@ window.__ModuleLoader__.load({
       'agent.chatSent': 'Request accepted. The analysis will appear in this conversation.',
       'agent.deliveryFailed': 'Could not send: {reason}',
       'agent.savedGroups': 'Saved {n} groups',
+      'agent.saveBranches': 'Reviewed branch {target} · Current branch {current}',
+      'agent.unknownBranch': 'detached or unknown',
+      'agent.groupStopped': 'This group was not committed. Check the branch and files, resolve the error, then retry only the remaining groups.',
+      'agent.groupUnsynced': 'Committed without syncing the index. Check the branch and staged files before retrying only the remaining groups.',
       'agent.skippedGroups': '{n} groups had no changes',
       'agent.verifyResult': 'No commit receipt arrived. Check the save history before retrying. {reason}',
       'agent.proposalClosed': 'There are no AI proposals awaiting review.',
@@ -4371,6 +4381,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const notes = []
       if (r.cleanup?.directory && !r.cleanup.affected.length) notes.push(h('div', { className: 'gsp-note', key: 'retained' },
         fmt(t, 'rollback.retained', { dir: r.cleanup.directory })))
+      if (out.targetBranch) {
+        notes.push(h('div', { className: 'gsp-note', key: 'branches' }, fmt(t, 'agent.saveBranches', {
+          target: out.targetBranch, current: out.actualBranch || fmt(t, 'agent.unknownBranch'),
+        })))
+        if (!ok) notes.push(h('div', { className: 'gsp-note', key: 'retryGroups' },
+          fmt(t, out.status === 'committed-unsynced' ? 'agent.groupUnsynced' : 'agent.groupStopped')))
+      }
       if (out.completed?.length) {
         notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'commits' },
           fmt(t, 'agent.savedGroups', { n: out.completed.length }),
@@ -4386,7 +4403,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       if (r.recoveryId) notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
       if (ok && r.recoveryFailed) notes.push(h('div', { className: 'gsp-err', key: 'recf' }, fmt(t, 'result.recoveryFailed')))
       if (!ok) {
-        const why = r.code === 'stash-busy' ? fmt(t, 'stash.busy')
+        const why = r.applied ? fmt(t, 'stash.kept') : r.code === 'stash-busy' ? fmt(t, 'stash.busy')
           : out.error === 'stale-plan' && (SYNC_ACTIONS.has(out._actionKey) || out._input?.previewId)
           ? fmt(t, 'sync.stale') : out.error === 'stale-stash' || r.code === 'stale-stash'
             ? fmt(t, r.executed ? 'stash.kept' : 'stash.stale')
@@ -4404,7 +4421,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           h('span', { className: ok ? 'gsp-ok' : 'gsp-bad' }, unknown ? fmt(t, 'busy.unknown')
             : h('span', null, h(GspIcon, { name: ok ? 'check' : 'close', size: 14 }), ' ', fmt(t, ok ? 'result.ok' : 'result.failed'))),
           h('span', { style: { flex: 1 } }),
-          !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, 'result.retry')) : null,
+          !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, r.applied ? 'stash.retryDrop' : 'result.retry')) : null,
           h('button', { className: 'gsp-btn gsp-small', onClick: onClose, 'aria-label': fmt(t, 'busy.close') }, h(GspIcon, { name: 'close', size: 14 }))),
         notes,
         needs && onRetry ? h(ConfigFix, { t, api2, needs, onRetry }) : null,
@@ -4924,8 +4941,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       return fmt(t, count === 1 ? 'stash.file' : 'stash.files', { n: count }) + ' +' + adds + ' -' + dels
     }
 
-    function stashInput({ ref, oid, subject }) {
-      return { ref, oid, subject }
+    function stashInput({ ref, oid, subject, stashId }) {
+      return { ref, oid, subject, ...(stashId && { stashId }) }
     }
 
     /** 草稿清单：空列表也保留标题和空提示，跟“可收起的改动”明确分开。*/
@@ -4946,7 +4963,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
               h('span', { className: 'gsp-stash-subj', title: it.subject }, it.subject || fmt(t, 'stash.title')),
               h('span', { className: 'gsp-stash-meta' },
                 Number.isInteger(it.files) ? stashStats(t, it.files, it.adds || 0, it.dels || 0) + ' · ' : '', shortDate(it.date)),
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref, it.oid, it.subject) }, tl(t, gitMode, 'stash.preview')),
+              h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref, it.oid, it.subject, it.stashId) }, tl(t, gitMode, 'stash.preview')),
               h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', stashInput(it)) }, tl(t, gitMode, 'stash.pop')),
               h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', stashInput(it)) }, tl(t, gitMode, 'stash.apply')),
               h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => onRun('stashDrop', stashInput(it)) }, tl(t, gitMode, 'stash.drop'))))),
@@ -4981,11 +4998,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (!detail && listRef.current) listRef.current.scrollTop = listScroll.current
       }, [detail])
 
-      async function preview(ref, oid, subject) {
+      async function preview(ref, oid, subject, stashId) {
         listScroll.current = listRef.current?.scrollTop || 0
         const pending = { ref, loading: true }
         setDetail(pending)
-        const out = await api2('stashDetail', { ref, oid, subject })
+        const out = await api2('stashDetail', { ref, oid, subject, stashId })
         if (out?.detail?.error === 'stale-stash') load()
         const error = out?.ok && out.detail && !out.detail.error ? ''
           : out?.detail?.error === 'stale-stash' ? fmt(t, 'stash.stale')
@@ -5000,7 +5017,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           if (!hunks.has(hunk.path)) hunks.set(hunk.path, [])
           hunks.get(hunk.path).push(hunk)
         }
-        const stale = d.oid && items && !items.some(it => it.ref === d.ref && it.oid === d.oid && it.subject === d.subject)
+        const stale = d.oid && items && !items.some(it => it.ref === d.ref && it.oid === d.oid && it.subject === d.subject && it.stashId === d.stashId)
         return h('div', { className: 'gsp-body' },
           h('div', { className: 'gsp-diff-head' },
             h('button', { className: 'gsp-btn', onClick: () => { setDetail(null); load() } }, h(GspIcon, { name: 'arrow', direction: 'left', size: 14 }), fmt(t, 'stash.back')),
@@ -6982,7 +6999,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         const root = st.snap?.root
         const out = await api2('applyActionProposal', payload)
         if (st.snap?.root !== root || proposalRisk(out, payload)) return out
-        if (out?.error === 'stale-stash' || out?.error === 'stale-plan' || out?.result?.code === 'stale-stash') {
+        if (out?.error === 'stale-stash' || out?.error === 'stale-plan' || DRAFT_ACTIONS[out?.plan?.action] || out?.result?.code === 'stale-stash') {
           setFlow(null)
           setVaultRefresh(n => n + 1)
         }
@@ -7242,7 +7259,11 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         flow: flow.proposalId && pending.some(op => op.action === 'applyActionProposal') ? { ...flow, busy: true } : flow,
         t, gitMode, snap, api2, onInput: onCardInput, onAgentTask: (kind, extra) => kind === 'nlOrchestrate' ? aiTask(kind, extra) : runAgentTask(kind, extra),
         commitStyle, commitStyleCustom, onSaveStyle: saveCommitStyle,
-        onCancel: () => { planRequest.current++; setFlow(null) },
+        onCancel: () => {
+          planRequest.current++
+          if (DRAFT_ACTIONS[flow.actionKey]) setVaultRefresh(n => n + 1)
+          setFlow(null)
+        },
         onConfirm: () => flow.proposalId
           ? applyAction({ id: flow.proposalId, input: confirmedInput(flow), token: flow.plan?.token, confirmed: true, previewId: flow.plan?.previewId })
           : flow.actionKey === 'save'
@@ -7255,7 +7276,10 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
-        onRetry: result._actionKey && !result.result?.cleanup && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
+        onRetry: result.result?.applied
+          ? result.plan?.input && result.result.code === 'stash-busy' ? () => startAction('stashDrop', result.plan.input) : null
+          : result._actionKey && !['stash-apply', 'stale-stash'].includes(result.result?.code) && result.error !== 'stale-stash' &&
+            !result.result?.cleanup && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
           ? () => {
             setResult(null)
             if (SYNC_ACTIONS.has(result._actionKey) || DRAFT_ACTIONS[result._actionKey] ||

@@ -243,19 +243,19 @@ test('AI 回执逐笔列出树中实际变化的路径，包括重命名两端�
   assert.deepEqual(actual, ['a.txt', 'new.txt'])
 })
 
-test('提交钩子改写本组树时按实际提交报告并停止下一组，保留真实索引', async t => {
-  const { git, write, hook, saveGroups } = await setup(t)
+test('提交钩子改写本组树时拒绝发布，保留原提交、全部待处理组与真实索引', async t => {
+  const { git, write, hook, saveGroups, head } = await setup(t)
   write('b.txt', 'one')
   write('c.txt', 'two')
   write('hook.txt', 'extra')
   hook('pre-commit', 'git add -- hook.txt')
   const out = await saveGroups([{ message: 'one', paths: ['b.txt'] }, { message: 'two', paths: ['c.txt'] }])
   assert.equal(out.ok, false)
-  assert.equal(out.completed.length, 1)
-  assert.equal(out.completed[0].hash, git('rev-parse', 'HEAD').trim())
-  assert.deepEqual(out.completed[0].paths, ['b.txt', 'hook.txt'])
-  assert.equal(git('show', 'HEAD:hook.txt'), 'extra')
-  assert.deepEqual(out.remaining.map(g => g.paths), [['c.txt']])
+  assert.deepEqual(out.completed, [])
+  assert.match(out.failed.error, /钩子/)
+  assert.equal(git('rev-parse', 'HEAD').trim(), head)
+  assert.equal(git('ls-tree', '--name-only', 'HEAD'), 'a.txt\n')
+  assert.deepEqual(out.remaining.map(g => g.paths), [['b.txt'], ['c.txt']])
   assert.deepEqual(git('ls-files', '-z'), 'a.txt\0')
 })
 
