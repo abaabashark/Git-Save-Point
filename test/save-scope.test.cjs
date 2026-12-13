@@ -177,7 +177,7 @@ test('07 切换分支前自动存档同样拦截敏感文件，不影响已暂�
   assert.equal(git('show', ':a.txt'), 'staged')
 })
 
-test('16 快存遇到提交钩子改写候选树时，报出实际哈希和路径，不写回真实索引', async t => {
+test('16 快存遇到提交钩子改树时，报告原 HEAD 和实际路径，不发布提交和索引', async t => {
   const { git, call, save, write, head } = await setup(t)
   write('a.txt', 'staged')
   git('add', 'a.txt')
@@ -185,8 +185,11 @@ test('16 快存遇到提交钩子改写候选树时，报出实际哈希和路�
   git('config', 'core.hooksPath', '.git/hooks')
   fs.chmodSync(write('.git/hooks/pre-commit', '#!/bin/sh\ngit add -- other.txt\n'), 0o755)
   const check = await call('preSaveCheck')
+  const before = head()
   const out = await save(check.token)
   assert.equal(out.ok, false)
+  assert.equal(head(), before)
+  assert.equal(out.result.committed, false)
   assert.equal(out.result.hash, head())
   assert.deepEqual(out.result.paths, ['a.txt', 'other.txt'])
   assert.equal(git('ls-files'), 'a.txt\n')

@@ -389,22 +389,60 @@ test('conflicts / resolveConflict / resolveAllConflicts 路由真正改文件', 
   H.cleanup(root)
 })
 
-test('waitChange 长轮询：执行操作后立刻唤醒，而不是干等 8 秒', async () => {
-  const root = H.makeRepo()
-  H.writeFile(root, 'x.txt', 'hello\n')
-  const { call } = await mountRepo(root)
-  const first = await call({ action: 'snapshot' })
-  const version = first.version
-  assert.ok(version >= 0)
+for (const slow of [false, true]) {
+  test('waitChange 长轮询：' + (slow ? '拍点跨过超时后唤醒续询' : '保护点登记后唤醒等待者'), async t => {
+    const root = H.makeRepo()
+    t.after(() => H.cleanup(root))
+    H.writeFile(root, 'x.txt', 'hello\n')
+    const { call } = await mountRepo(root)
+    const { version } = await call({ action: 'snapshot' })
+    assert.ok(version >= 0)
 
-  const pending = call({ action: 'waitChange', version, timeoutMs: 5000 })
-  const write = call({ action: 'checkpoint', label: '变化' })
-  const [changed] = await Promise.all([pending, write])
-  assert.equal(changed.ok, true)
-  assert.equal(changed.changed, true)
-  assert.ok(changed.version > version)
-  H.cleanup(root)
-})
+    // 5000 ms 限制的是单次轮询。先让真实 Git 完成对象回读，在登记清单前挂起轮询。
+    // 慢拍点还要等第一轮实际超时，确认登记前没有通知，续询能收到同一次拍点的变化。
+    const poll = () => call({ action: 'waitChange', version, timeoutMs: 5000 })
+    const bytes = require('../lib/recovery-bytes.cjs')
+    const readBlobs = bytes.readBlobs
+    const start = performance.now()
+    const first = slow ? poll() : null
+    let pending, pollingAt
+    t.mock.method(bytes, 'readBlobs', async (...args) => {
+      await readBlobs(...args)
+      if (first) await first
+      pollingAt = performance.now()
+      pending = poll()
+      await new Promise(setImmediate) // 让路由在清单写入前处理轮询请求
+    }, { times: 1 })
+
+    const write = await call({ action: 'checkpoint', label: '变化' })
+    const savedAt = performance.now()
+    assert.equal(write.ok, true, write.reason)
+    assert.ok(write.recovery?.id)
+    assert.ok(pending, '未命中保护点登记前的对象回读')
+    if (first) {
+      const expired = await first
+      assert.equal(expired.ok, true)
+      assert.equal(expired.changed, false)
+      assert.equal(expired.reason, 'timeout')
+      assert.equal(expired.version, version)
+    }
+    const changed = await pending
+    assert.equal(changed.ok, true)
+    assert.equal(changed.changed, true)
+    assert.equal(changed.reason, 'checkpoint')
+    assert.equal(changed.version, version + 1)
+    assert.ok(changed.waited < 5000)
+    const next = await poll()
+    assert.equal(next.ok, true)
+    assert.equal(next.changed, true)
+    assert.equal(next.version, changed.version)
+    assert.equal(next.waited, 0)
+    assert.deepEqual((await call({ action: 'recoveries' })).list, [write.recovery])
+    assert.equal(H.gitSync(root, ['show', write.recovery.ref + ':x.txt']), 'hello\n')
+    t.diagnostic(JSON.stringify({ id: write.recovery.id, version, slow, pollingMs: pollingAt - start,
+      checkpointMs: savedAt - start, waited: changed.waited, notified: changed.version, next: next.version }))
+  })
+}
 
 test('diagnose：把上下文塞进当前会话；没有 Agent 时降级返回 prompt', async () => {
   const root = H.makeRepo()

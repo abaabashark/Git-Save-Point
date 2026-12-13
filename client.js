@@ -181,6 +181,17 @@ window.__ModuleLoader__.load({
         'stash.auto': 'Git Save Point 草稿',
         'stash.kept': '改动已放回，未能删除草稿。请核对刷新后的列表，仅重新确认删除，勿重复放回。',
         'stash.retryDrop': '重新确认删除',
+        'stash.staged': '含独立暂存快照（{n} 项）',
+        'stash.created': '已创建草稿 · {oid}',
+        'stash.partialTitle': '草稿已创建，清理待核对',
+        'stash.partial': '草稿已创建，清理未完成或无法核实。请在保险箱核对草稿和当前文件，勿重复收起。',
+        'stash.replayed': '这次操作已创建草稿，未重复收起。请核对草稿和当前文件。',
+        'stash.unknown': '无法核实草稿状态。请先核对草稿和当前文件，勿重复收起。',
+        'stash.restoreBoth': '将放回工作版和独立暂存版。当前暂存区有改动或无法安全核对时，保留草稿。',
+        'stash.popRisk': '放回成功后将删除这条草稿。需要留下副本时，请选「保留备份」。',
+        'stash.keepRisk': '放回后仍保留这条草稿。',
+        'stash.changed': '放回后文件或暂存版本已变化，已保留草稿。请核对两版，勿重复放回。',
+        'stash.work': '工作区差异',
         'stash.dropRisk': '删除后无法从草稿箱找回这条记录。改动不会放回项目。',
         'stash.index': 'Git 另存的暂存区差异，可能包含当时留在工作区的文件',
         'stash.scope': '下方显示草稿相对原提交的内容。按文件收起时，未选文件和它们的暂存内容保留在原处。',
@@ -416,6 +427,17 @@ window.__ModuleLoader__.load({
         'stash.auto': 'Git Save Point draft',
         'stash.kept': 'Changes were restored, but the drop did not finish. Check the refreshed list and confirm only the drop. Do not apply again.',
         'stash.retryDrop': 'Review drop',
+        'stash.staged': 'Includes staged snapshot ({n})',
+        'stash.created': 'Draft created · {oid}',
+        'stash.partialTitle': 'Draft created. Review cleanup',
+        'stash.partial': 'Draft created. Cleanup is incomplete or unverified. Check the draft in the Vault and compare your files before taking further action.',
+        'stash.replayed': 'This request already created a draft. No duplicate was created. Review the draft and current files.',
+        'stash.unknown': 'Could not verify the draft. Check the list and your files before taking further action.',
+        'stash.restoreBoth': 'Restore both working and staged versions. If the index has changes or verification fails, the draft will be kept.',
+        'stash.popRisk': 'A successful restore deletes this draft. Choose “keep backup” to retain a copy.',
+        'stash.keepRisk': 'The draft stays in the list after restore.',
+        'stash.changed': 'Files or staged versions changed after restore. The draft was kept. Review both versions before taking another action.',
+        'stash.work': 'Working tree changes',
         'stash.dropRisk': 'This permanently removes the draft from the list without restoring its changes.',
         'stash.index': 'Staged changes saved by Git. Some files may have stayed in the project.',
         'stash.scope': 'Changes are shown against the original commit. When you stash selected files here, other files and their staged changes stay in place.',
@@ -1113,6 +1135,7 @@ window.__ModuleLoader__.load({
       'rollback.backup': '正在创建安全恢复点…',
       'rollback.checkout': '正在写回目标版本…',
       'rollback.prune': '正在清理多余文件（{done}/{total}）…',
+      'rollback.writeback': '写回前移走的原件保留在 {dir}。旧写入可能仍在那里继续。停止编辑后按 manifest.json 的路径和编号查找，分别复制到仓库外。',
       'rollback.retained': '清理移走的文件保留在 {dir}。如果编辑器仍在写入，请停止编辑，按 manifest.json 的路径和编号核对原件，再复制到仓库外。',
       'rollback.commit': '正在保存读档结果…',
       'rollback.refresh': '正在刷新仓库状态…',
@@ -1168,6 +1191,7 @@ window.__ModuleLoader__.load({
       'rollback.backup': 'Creating a recovery point…',
       'rollback.checkout': 'Restoring the selected version…',
       'rollback.prune': 'Cleaning up extra files ({done}/{total})…',
+      'rollback.writeback': 'Replaced files are kept in {dir}. An open editor may still write there. Stop editing, match paths to numbered files in manifest.json and copy each version outside the repository.',
       'rollback.retained': 'Files moved during cleanup are kept in {dir}. If an editor is still writing, stop editing, match paths to numbered files in manifest.json and copy the files outside the repository.',
       'rollback.commit': 'Saving the restored version…',
       'rollback.refresh': 'Refreshing repository status…',
@@ -1437,7 +1461,8 @@ window.__ModuleLoader__.load({
         if ((st.snap?.root || '') !== root) return out
         if (action === 'refresh' && !out?.ok) return out // 快照错误有独立的重试入口
         // 冲突面板单独报告写盘和暂存的结果，避免再显示笼统的失败提示。
-        const targetError = out?.error === 'stale-stash' || ['stale-stash', 'stash-busy'].includes(out?.result?.code) ||
+        const targetError = ['stash-incomplete', 'stash-unknown', 'stash-replayed'].includes(out?.result?.code) ||
+          out?.error === 'stale-stash' || ['stale-stash', 'stash-busy'].includes(out?.result?.code) ||
           (out?.error === 'stale-plan' && payload.previewId)
         if ((out?.ok === false || out?.result?.ok === false) && !targetError && !out.needInput && out.error !== 'save-risk' && (label !== 'busy.conflict' || missingReceipt(out))) {
           const message = out.message || out.failed?.error || out.result?.error || out.error?.message || out.error
@@ -1679,7 +1704,7 @@ window.__ModuleLoader__.load({
 
     function committedWarning(t, receipt) {
       return h('div', { role: 'alert', className: 'gsp-safety-err' },
-        fmt(t, 'safety.committed'), ' ', receipt.hash, savePaths(receipt.paths))
+        fmt(t, 'safety.committed'), ' ', receipt.branch, ' ', receipt.hash, savePaths(receipt.paths))
     }
 
     async function checkQuickSave(api2, expectedToken, t) {
@@ -3363,6 +3388,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         const out = await api2('restoreFile', { hash, path })
         setBusyPath(null)
         if (out && out.ok) {
+          const dir = out.restored?.writeback?.directory
+          if (dir) setRestoreErr({ path, note: true, message: fmt(t, 'rollback.writeback', { dir }) })
           onRestored && onRestored(path, num)
           onMutated && onMutated()
         } else {
@@ -3629,7 +3656,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
                   disabled: busyPath === f.path,
                   onClick: (e) => { e.stopPropagation(); return restoreOne(f.path) },
                 }, busyPath === f.path ? fmt(t, 'common.loading') : fmt(t, 'graph.drawer.restoreFile'))),
-              restoreErr?.path === f.path ? h('div', { className: 'gsp-err', role: 'alert' }, restoreErr.message) : null,
+              restoreErr?.path === f.path ? h('div', restoreErr.note
+                ? { className: 'gsp-note', role: 'status' } : { className: 'gsp-err', role: 'alert' }, restoreErr.message) : null,
               openFile === f.path && !f.binary
                 ? h(FileHistoryDiff, { api2, t, hash, path: f.path, parents: row.parents })
                 : null)))),
@@ -4372,6 +4400,13 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       return cmd
     }
 
+    function retainedNotice(t, applied) {
+      const dir = applied?.writeback?.directory
+      const removed = applied?.cleanup?.directory
+      return [dir && fmt(t, 'rollback.writeback', { dir }), removed && fmt(t, 'rollback.retained', { dir: removed })]
+        .filter(Boolean).join(' ')
+    }
+
     function RunResult({ out, t, api2, onClose, onRetry }) {
       if (!out) return null
       const ok = !!(out.ok && out.result && out.result.ok)
@@ -4379,6 +4414,8 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const r = (out.result || {})
       const logs = (out.logs || []).filter(line => line.cmd || line.stderr || line.stdout)
       const notes = []
+      if (r.writeback?.directory && !r.writeback.affected.length) notes.push(h('div', { className: 'gsp-note', key: 'writeback' },
+        fmt(t, 'rollback.writeback', { dir: r.writeback.directory })))
       if (r.cleanup?.directory && !r.cleanup.affected.length) notes.push(h('div', { className: 'gsp-note', key: 'retained' },
         fmt(t, 'rollback.retained', { dir: r.cleanup.directory })))
       if (out.targetBranch) {
@@ -4403,7 +4440,9 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       if (r.recoveryId) notes.push(h('div', { className: 'gsp-note gsp-ok', key: 'rec' }, fmt(t, 'result.recoveryNote')))
       if (ok && r.recoveryFailed) notes.push(h('div', { className: 'gsp-err', key: 'recf' }, fmt(t, 'result.recoveryFailed')))
       if (!ok) {
-        const why = r.applied ? fmt(t, 'stash.kept') : r.code === 'stash-busy' ? fmt(t, 'stash.busy')
+        const why = r.code === 'stash-incomplete' ? fmt(t, 'stash.partial')
+          : r.code === 'stash-replayed' ? fmt(t, 'stash.replayed') : r.code === 'stash-unknown' ? fmt(t, 'stash.unknown')
+          : r.code === 'stash-changed' ? fmt(t, 'stash.changed') : r.applied ? fmt(t, 'stash.kept') : r.code === 'stash-busy' ? fmt(t, 'stash.busy')
           : out.error === 'stale-plan' && (SYNC_ACTIONS.has(out._actionKey) || out._input?.previewId)
           ? fmt(t, 'sync.stale') : out.error === 'stale-stash' || r.code === 'stale-stash'
             ? fmt(t, r.executed ? 'stash.kept' : 'stash.stale')
@@ -4414,11 +4453,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (r.failedStep) notes.push(h('div', { className: 'gsp-note', key: 'step' }, h(GspIcon, { name: 'close', size: 14 }), rollbackStep(t, out.plan, r.failedStep)))
         if (r.hint && !needs) notes.push(h('div', { className: 'gsp-note', key: 'hint' }, r.hint))
       }
+      if (r.oid && out.plan?.action === 'stash') notes.push(h('div', { className: 'gsp-note gsp-stash-target', key: 'draft' },
+        fmt(t, 'stash.created', { oid: r.oid })))
       const rawFromLogs = logs.map(l => (l && (l.stderr || l.stdout)) || '').filter(Boolean).join('\n')
       const rawErr = focusErrorLines(rawFromLogs || r.raw || (out.error && out.error.message) || r.error || '', 2000)
       return h('div', { className: 'gsp-runresult' },
         h('div', { className: 'gsp-runresult-head' },
-          h('span', { className: ok ? 'gsp-ok' : 'gsp-bad' }, unknown ? fmt(t, 'busy.unknown')
+          h('span', { className: ok ? 'gsp-ok' : 'gsp-bad' }, r.code === 'stash-incomplete' ? fmt(t, 'stash.partialTitle')
+            : unknown ? fmt(t, 'busy.unknown')
             : h('span', null, h(GspIcon, { name: ok ? 'check' : 'close', size: 14 }), ' ', fmt(t, ok ? 'result.ok' : 'result.failed'))),
           h('span', { style: { flex: 1 } }),
           !ok && onRetry ? h('button', { className: 'gsp-btn gsp-small', onClick: onRetry }, fmt(t, r.applied ? 'stash.retryDrop' : 'result.retry')) : null,
@@ -4552,6 +4594,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
     // 空说明也沿用预览的默认值，避免跨分钟执行时重新生成。
     function confirmedInput(flow) {
       const input = flow.input || {}
+      if (flow.actionKey === 'stash' && flow.plan?.input?.stashToken) return flow.plan.input
       return (flow.actionKey === 'save' || flow.actionKey === 'stash') && !String(input.message || '').trim()
         ? { ...input, message: flow.plan?.message } : input
     }
@@ -4579,7 +4622,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const rollbackTitle = rollback && tl(t, gitMode, 'history.' + actionKey) + ' ' + (plan.hash || '').slice(0, 7)
       const needsSavePlan = actionKey === 'save' || (actionKey === 'switchBranch' && input.mode === 'save')
       const unavailable = isStash ? !plan.ok : sync ? (!plan.ok || !plan.previewId || !target)
-        : needsSavePlan ? !plan.token || plan.scope === 'nothing' : draft && !plan.oid
+        : actionKey === 'rollbackSave' ? !plan.token : needsSavePlan ? !plan.token || plan.scope === 'nothing' : draft && !plan.oid
       const paths = input.paths || []
       const branches = ((snap && snap.branches) || []).filter(b => !b.current)
       const hint = flow.hint || null
@@ -4654,9 +4697,19 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       if (draft) {
         if (plan.oid) rows.push(h('div', { className: 'gsp-note', key: 'draft' },
           [plan.ref, plan.oid, plan.subject].filter(Boolean).join(' · ')))
+        if (plan.staged?.length) rows.push(h('div', { className: 'gsp-note', key: 'staged' },
+          fmt(t, 'stash.staged', { n: plan.staged.length }), savePaths(plan.staged),
+          actionKey !== 'stashDrop' ? fmt(t, 'stash.restoreBoth') : null))
+        if (actionKey === 'stashPop' || actionKey === 'stashApply') rows.push(h('div',
+          { className: actionKey === 'stashPop' ? 'gsp-err' : 'gsp-note', key: 'after' },
+          fmt(t, actionKey === 'stashPop' ? 'stash.popRisk' : 'stash.keepRisk')))
         if (actionKey === 'stashDrop') rows.push(h('div', { className: 'gsp-err', key: 'drop' }, fmt(t, 'stash.dropRisk')))
         if (!plan.oid) rows.push(h('div', { className: 'gsp-err', key: 'expired' }, fmt(t, 'stash.stale')))
       } else if (rollback) {
+        if (plan.commitTarget) rows.push(h('div', { className: 'gsp-note', key: 'ref' },
+          plan.commitTarget.branch, ' ', plan.commitTarget.head?.slice(0, 12)))
+        if (unavailable) rows.push(h('div', { className: 'gsp-err', key: 'unavailable' },
+          plan.message || fmt(t, 'busy.previewFailed')))
         rows.push(h('div', { className: 'gsp-err', key: 'why' }, fmt(t, 'rollback.risk')))
         rows.push(h('div', { className: 'gsp-note', key: 'advice' }, fmt(t, 'rollback.safety')))
       } else if (danger && !sync) {
@@ -4961,11 +5014,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             : h('div', null, list.slice(0, limit).map(it => h('div', { className: 'gsp-stash-item', key: it.ref + it.oid },
               h('span', { className: 'gsp-stash-ref', title: it.oid }, it.ref, it.oid && ' · ' + it.oid.slice(0, 12)),
               h('span', { className: 'gsp-stash-subj', title: it.subject }, it.subject || fmt(t, 'stash.title')),
+              it.staged ? h('span', { className: 'gsp-stash-meta' }, fmt(t, 'stash.staged', { n: it.staged })) : null,
               h('span', { className: 'gsp-stash-meta' },
                 Number.isInteger(it.files) ? stashStats(t, it.files, it.adds || 0, it.dels || 0) + ' · ' : '', shortDate(it.date)),
               h('button', { className: 'gsp-btn gsp-small', onClick: () => onPreview(it.ref, it.oid, it.subject, it.stashId) }, tl(t, gitMode, 'stash.preview')),
-              h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', stashInput(it)) }, tl(t, gitMode, 'stash.pop')),
-              h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', stashInput(it)) }, tl(t, gitMode, 'stash.apply')),
+              it.staged && !it.dropOnly ? h('div', { className: 'gsp-note' }, fmt(t, 'stash.popRisk')) : null,
+              it.dropOnly ? h('div', { className: 'gsp-note' }, fmt(t, 'stash.kept'))
+                : h('button', { className: 'gsp-btn gsp-small', disabled: busy === 'stashPop', onClick: () => onRun('stashPop', stashInput(it)) }, tl(t, gitMode, 'stash.pop')),
+              it.dropOnly ? null : h('button', { className: 'gsp-btn gsp-small', onClick: () => onRun('stashApply', stashInput(it)) }, tl(t, gitMode, 'stash.apply')),
               h('button', { className: 'gsp-btn gsp-small gsp-act gsp-risk', onClick: () => onRun('stashDrop', stashInput(it)) }, tl(t, gitMode, 'stash.drop'))))),
         list.length > limit ? h('button', { type: 'button', className: 'gsp-btn gsp-stash-more', onClick: onMore },
           tl(t, gitMode, 'stash.list.more')) : null)
@@ -5024,8 +5080,12 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             h('span', { className: 'gsp-diff-path' }, detail.ref)),
           stale ? h('div', { className: 'gsp-err', role: 'alert' }, fmt(t, 'stash.stale')) : null,
           d.oid ? h('div', { className: 'gsp-note gsp-stash-target' }, d.subject, ' · ', d.oid, '\n', fmt(t, 'stash.scope')) : null,
-          d.indexFiles?.length ? h('div', { className: 'gsp-note gsp-stash-target' }, fmt(t, 'stash.index'),
-            d.indexFiles.map(file => h('div', { key: file.path }, file.path))) : null,
+          d.indexFiles?.length ? h('div', { className: 'gsp-note gsp-stash-target' },
+            fmt(t, 'stash.staged', { n: d.indexFiles.length }), '\n', fmt(t, 'stash.index'),
+            d.indexFiles.map(file => h('div', { key: file.path }, file.path)),
+            d.indexHunks?.length ? h(DiffLines, { hunks: d.indexHunks }) : null,
+            fmt(t, 'stash.restoreBoth'), '\n', fmt(t, 'stash.popRisk')) : null,
+          d.files?.length && d.indexFiles?.length ? h('div', { className: 'gsp-note' }, fmt(t, 'stash.work')) : null,
           d.files?.length ? h('div', { className: 'gsp-note' }, stashStats(t, d.files.length,
             d.files.reduce((n, f) => n + (f.adds || 0), 0), d.files.reduce((n, f) => n + (f.dels || 0), 0))) : null,
           !detail.loading && d.files && d.files.length > 0
@@ -5039,7 +5099,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
           detail.error ? h('div', { className: 'gsp-err', role: 'alert' }, detail.error)
           : detail.loading
             ? h('div', { className: 'gsp-loading' }, fmt(t, 'stash.loading'))
-            : d.files?.length ? null : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty')))
+            : d.files?.length || d.indexFiles?.length ? null : h('div', { className: 'gsp-note' }, fmt(t, 'diff.empty')))
       }
 
       const guide = h(StashGuide, { t, gitMode, snap, onStash: input => onStart('stash', input) })
@@ -5101,18 +5161,20 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             const reason = out?.applied?.reason || out?.reason || out?.message || out?.error?.message || out?.error
             const state = String(reason).match(/\b(MERGE_HEAD|REBASE_HEAD|rebase-merge|rebase-apply|CHERRY_PICK_HEAD|REVERT_HEAD)\b/)
             const text = state ? fmt(t, 'recovery.inProgress', { state: state[1] })
-              : [fmt(t, 'result.failed'), reason, out?.applied?.hint].filter(Boolean).join(' · ')
+              : [fmt(t, 'result.failed'), reason, out?.applied?.hint,
+                out?.applied?.stage === 'prune' && retainedNotice(t, { writeback: out.applied.writeback })].filter(Boolean).join(' · ')
             // A missing response may still have created a reference. Recheck before repeating the write.
             setNotice(missingReceipt(out) ? { text: fmt(t, 'busy.network'), check: true, error: true }
               : { text, retry: !id, error: true })
-            if (out?.applied?.cleanup) {
+            if (out?.applied?.cleanup || out?.applied?.writeback) {
               onMutated()
               await load()
             }
             return
           }
           if (id) {
-            if (out.applied?.cleanup?.directory) setNotice({ text: fmt(t, 'rollback.retained', { dir: out.applied.cleanup.directory }) })
+            const text = retainedNotice(t, out.applied)
+            if (text) setNotice({ text })
             onMutated()
           }
           else setList(prev => [...(prev || []).filter(r => r.id !== out.recovery.id), out.recovery])
@@ -5599,7 +5661,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'safety.unavailable': '未能核对存档内容，已停止提交。请刷新后重试。',
       'safety.changed': '仓库、分支或待存内容已变化。请核对新范围后重新确认。',
       'safety.proposalChanged': '仓库或待存内容已变化，请让 AI 重新生成方案。',
-      'safety.committed': 'Git 已创建提交，但无法核实结果与预览一致。请检查提交和暂存区，切勿直接重试。',
+      'safety.committed': 'Git 已创建提交，但未能确认暂存区同步完成。请核对分支、提交和暂存区，切勿直接重试。',
       'safety.groupScope': '每组提交所列文件的工作区版本，包括这些文件中尚未暂存的改动。',
       'safety.tutor': '优先提交暂存内容。暂存区为空时，用 git add -A 纳入全部改动。',
       'safety.ignored': '已更新 .gitignore，尚未提交。请核对新范围后再次存档。',
@@ -5661,7 +5723,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       'safety.unavailable': 'Could not verify the files to save. Save stopped. Refresh and try again.',
       'safety.changed': 'The repository, branch or files have changed. Review the current scope and confirm again.',
       'safety.proposalChanged': 'The repository or files have changed. Ask AI for a new proposal.',
-      'safety.committed': 'Git created a commit but its contents could not be verified against the preview. Check the commit and index before trying again.',
+      'safety.committed': 'Git created a commit. Index synchronization is unconfirmed. Check the branch, commit and index before trying again.',
       'safety.groupScope': 'Each group saves the working copies of its files, including unstaged edits.',
       'safety.tutor': 'Commit staged changes first. If nothing is staged, git add -A includes all changes.',
       'safety.ignored': 'Updated .gitignore. Nothing committed yet. Check the new scope before saving again.',
@@ -6668,7 +6730,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         }
         setFlow(null)
         setResult({ ...(out || {}), _actionKey: actionKey, _input: input, _afterRemote: afterRemote })
-        if (!out?.ok && DRAFT_ACTIONS[actionKey]) setVaultRefresh(n => n + 1)
+        if (!out?.ok && (DRAFT_ACTIONS[actionKey] || actionKey === 'stash')) setVaultRefresh(n => n + 1)
         if (out && out.ok && out.result && out.result.ok) {
           if (actionKey === 'stash' || actionKey === 'stashPop' || actionKey === 'stashApply' || actionKey === 'stashDrop') {
             setVaultRefresh(n => n + 1)
@@ -6999,7 +7061,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         const root = st.snap?.root
         const out = await api2('applyActionProposal', payload)
         if (st.snap?.root !== root || proposalRisk(out, payload)) return out
-        if (out?.error === 'stale-stash' || out?.error === 'stale-plan' || DRAFT_ACTIONS[out?.plan?.action] || out?.result?.code === 'stale-stash') {
+        if (out?.error === 'stale-stash' || out?.error === 'stale-plan' || out?.plan?.action === 'stash' || DRAFT_ACTIONS[out?.plan?.action] || out?.result?.code === 'stale-stash') {
           setFlow(null)
           setVaultRefresh(n => n + 1)
         }
@@ -7021,7 +7083,7 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
       const openProposalAction = useCallback(async (p) => {
         const request = ++planRequest.current
         setResult(null)
-        const input = { ...(DRAFT_ACTIONS[p.actionKey] ? p.plan?.input : p.input) }
+        const input = { ...(p.actionKey === 'stash' || DRAFT_ACTIONS[p.actionKey] ? p.plan?.input : p.input) }
         const out = await trackRequest(st, 'proposalPlan', { id: p.id }, 'busy.plan',
           () => api2('plan', { actionKey: p.actionKey, input }))
         if (!out?.ok || request !== planRequest.current || st.snap?.root !== rootKey) return
@@ -7084,12 +7146,14 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
         if (st.snap?.root !== root) return
         if (out && out.snapshot) applySnapshot(sessionId, out.snapshot, out.version, out.config)
         if (out && out.ok) {
-          const dir = out.applied?.cleanup?.directory
-          setAgentNote({ ok: true, text: fmt(t, 'agent.restored') + (dir ? ' ' + fmt(t, 'rollback.retained', { dir }) : '') })
+          setAgentNote({ ok: true, text: [fmt(t, 'agent.restored'), retainedNotice(t, out.applied)].filter(Boolean).join(' ') })
           onMutated()
         } else {
           const stale = out?.error === 'stale-agent-recovery'
-          const message = stale ? fmt(t, 'home.guard.uncertain') : out?.applied?.reason || out?.message || fmt(t, 'agent.restoreFailed')
+          const message = stale ? fmt(t, 'home.guard.uncertain') : [
+            out?.applied?.reason || out?.message || fmt(t, 'agent.restoreFailed'),
+            out?.applied?.stage === 'prune' && retainedNotice(t, { writeback: out.applied.writeback }),
+          ].filter(Boolean).join(' ')
           setAgentNote({ ok: false, text: message })
           setResult(outcome({ ...out, message }, 'restoreRecovery', { id: recovery.id }))
           refreshSnapshot(sessionId, 'recovery')
@@ -7271,19 +7335,19 @@ header.gsp-head{position:relative;z-index:3;display:flex;align-items:center;gap:
             : executeAction(flow.actionKey, confirmedInput(flow), flow.afterRemote,
               RESTORE_ACTIONS.has(flow.actionKey) || flow.actionKey === 'stash' ? flow.plan?.scripts : undefined,
               SYNC_ACTIONS.has(flow.actionKey) ? { previewId: flow.plan?.previewId }
-                : flow.actionKey === 'switchBranch' && flow.input?.mode === 'save' ? { token: flow.plan?.token || '' } : undefined),
+                : flow.actionKey === 'rollbackSave' || (flow.actionKey === 'switchBranch' && flow.input?.mode === 'save') ? { token: flow.plan?.token || '' } : undefined),
       }) : null
       const resultCard = result ? h(RunResult, {
         out: result, t, api2,
         onClose: () => setResult(null),
         onRetry: result.result?.applied
           ? result.plan?.input && result.result.code === 'stash-busy' ? () => startAction('stashDrop', result.plan.input) : null
-          : result._actionKey && !['stash-apply', 'stale-stash'].includes(result.result?.code) && result.error !== 'stale-stash' &&
-            !result.result?.cleanup && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
+          : result._actionKey && !['stash-apply', 'stash-applied', 'stale-stash', 'stash-incomplete', 'stash-replayed', 'stash-unknown'].includes(result.result?.code) && result.error !== 'stale-stash' &&
+            !result.result?.cleanup && !result.result?.writeback && !result.result?.committed && !missingReceipt(result) && !/^apply/.test(result._actionKey) && result._actionKey !== 'restoreRecovery'
           ? () => {
             setResult(null)
-            if (SYNC_ACTIONS.has(result._actionKey) || DRAFT_ACTIONS[result._actionKey] ||
-                RESTORE_ACTIONS.has(result._actionKey) || result._actionKey === 'save' ||
+            if (result._actionKey === 'stash' || SYNC_ACTIONS.has(result._actionKey) || DRAFT_ACTIONS[result._actionKey] ||
+                RESTORE_ACTIONS.has(result._actionKey) || result._actionKey === 'rollbackSave' || result._actionKey === 'save' ||
                 (result._actionKey === 'switchBranch' && result._input?.mode === 'save')) return startAction(result._actionKey, result._input || {})
             return executeAction(result._actionKey, result._input || {}, result._afterRemote)
           }

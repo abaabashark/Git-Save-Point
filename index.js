@@ -1410,7 +1410,7 @@ export function apply(ctx, config = {}) {
 
   const isRollback = action => action === 'rollback' || action === 'rollbackSave'
 
-  // 读档计划只依赖目标版本。执行时在索引锁内核对目标、清单及备份，
+  // 读档新建在 buildActionPlan 绑定分支和历史树。执行时在索引锁内核对目标、清单及备份，
   // 无需在锁外另算一遍全仓 Diff 和存档范围。
   async function planningSnapshot(service, action) {
     // 快存计划直接使用本次候选树的范围，无需再次读取仅用于展示的全仓快照。
@@ -1429,7 +1429,8 @@ export function apply(ctx, config = {}) {
     try {
       const result = await GINTENT.executePlan(entry.executor, plan, options)
       if (proposal && result.code === 'save-risk') return { result }
-      if (proposal && (result.ok || result.applied)) removeProposal(queue, proposal.id)
+      if (proposal && (result.ok || result.committed || result.applied || (plan.action === 'stash' &&
+          ['stash-incomplete', 'stash-unknown', 'stash-replayed'].includes(result.code)))) removeProposal(queue, proposal.id)
       entry.hub.bump('execute')
       options.onProgress?.({ phase: 'refresh' })
       return { result, fresh: await entry.service.snapshot() }
@@ -1447,7 +1448,7 @@ export function apply(ctx, config = {}) {
     const proposal = action === 'applyActionProposal' && findProposal(queue, String(body.id || ''))
     const key = proposal ? proposal.actionKey : action === 'execute' && body.actionKey
     const saving = action === 'applyCommitProposal' || action === 'amendLastSave' ||
-      key === 'save' || (key === 'switchBranch' && (body.input?.mode ?? proposal?.input?.mode) === 'save')
+      key === 'save' || key === 'rollbackSave' || (key === 'switchBranch' && (body.input?.mode ?? proposal?.input?.mode) === 'save')
     const run = () => handleRequest(entry, queue, body, action, sessionId)
     if (!saving) return run()
     if (entry.applyingCommits) {
@@ -1906,7 +1907,7 @@ export function apply(ctx, config = {}) {
             error: plan.error || 'bad-plan', plan,
           }
         }
-        if (body.previewScripts !== undefined && ['restore', 'revert', 'discard', 'stash'].includes(actionKey) &&
+        if (body.previewScripts !== undefined && ['restore', 'revert', 'discard', 'stash', 'rollbackSave'].includes(actionKey) &&
             JSON.stringify(body.previewScripts) !== JSON.stringify(plan.scripts)) {
           return { ok: false, cwd, result: { ok: false, error: '文件跟踪状态已变化，请重新确认。' }, logs: [], plan, snapshot }
         }
@@ -1930,7 +1931,8 @@ export function apply(ctx, config = {}) {
         if (!proposal || proposal.kind !== 'action') {
           return { ok: false, cwd, error: 'not-found', message: '这条提议已经不存在了。' }
         }
-        const original = GINTENT.STASH_ACTIONS.includes(proposal.actionKey) ? proposal.plan?.input : proposal.input
+        const original = proposal.actionKey === 'stash' || GINTENT.STASH_ACTIONS.includes(proposal.actionKey)
+          ? proposal.plan?.input : proposal.input
         const input = { ...original, ...body.input }
         const snapshot = await planningSnapshot(service, proposal.actionKey)
         const plan = await planFor(proposal.actionKey, input || {}, snapshot, executor)
@@ -1946,7 +1948,7 @@ export function apply(ctx, config = {}) {
             JSON.stringify(proposal.plan.scripts) !== JSON.stringify(plan.scripts)) {
           return { ok: false, cwd, error: 'stale-plan', message: '文件跟踪状态已变化，请重新确认。' }
         }
-        if (plan.save && plan.token !== proposal.plan?.token) {
+        if ((plan.save || plan.commitTarget) && plan.token !== proposal.plan?.token) {
           return { ok: false, cwd, error: 'scope-changed', message: savePlan.stale().message }
         }
         const { result, fresh } = await executeAndRefresh(entry, queue, body, plan, {
