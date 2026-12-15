@@ -3,6 +3,7 @@ node_modules/
 dist/
 build/
 out/
+docs/
 .venv/
 venv/
 __pycache__/
@@ -14,5 +15,3 @@ Thumbs.db
 _work/
 dist
 _work
-# 文档与计划目录不进版本库（本地保留）
-docs/superpowers/
